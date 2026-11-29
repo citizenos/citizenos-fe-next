@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
@@ -35,8 +35,8 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
           <span translate="MSG_INFO_PASSWORD_RESET_SUCCESS"></span>
         </div>
         <div class="form-actions">
-          <cos-button variant="primary" size="lg" [routerLink]="['..', '..', 'login']" [queryParams]="email ? { email } : null">
-             {{ 'VIEWS.PASSWORD_RESET.BTN_BACK' | translate }}
+          <cos-button variant="primary" size="lg" [routerLink]="loginLink" [queryParams]="email ? { email } : null">
+             {{ 'VIEWS.PASSWORD_FORGOT.BTN_BACK' | translate }}
           </cos-button>
         </div>
       } @else {
@@ -199,6 +199,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 export class PasswordResetComponent implements OnInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
+  private translate = inject(TranslateService);
   userStore = inject(UserStore);
 
   success = signal(false);
@@ -212,6 +213,14 @@ export class PasswordResetComponent implements OnInit {
     password: ['', [Validators.required, Validators.minLength(8)]],
     passwordConfirm: ['', [Validators.required]]
   }, { validators: this.passwordMatchValidator });
+
+  get loginLink(): string[] {
+    const langFromRoute = this.route.snapshot.pathFromRoot
+      ?.map(r => r.params?.['lang'])
+      .find(Boolean);
+    const lang = langFromRoute || this.translate.currentLang || this.translate.defaultLang || 'en';
+    return ['/', lang, 'account', 'login'];
+  }
 
   ngOnInit() {
     this.resetCode = this.route.snapshot.params?.['passwordResetCode'] || '';
@@ -247,6 +256,7 @@ export class PasswordResetComponent implements OnInit {
       this.error.set(null);
       try {
         await this.userStore.resetPassword(password!, this.resetCode, targetEmail);
+        this.email = targetEmail;
         this.success.set(true);
       } catch (err: unknown) {
         const error = err as { error?: { status?: { message?: string } } };

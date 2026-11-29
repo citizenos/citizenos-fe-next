@@ -4,9 +4,13 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ActivatedRoute } from '@angular/router';
-import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, signal, NO_ERRORS_SCHEMA } from '@angular/core';
 import { describe, it, expect, beforeEach, vi, Mock } from 'vitest';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+@Component({ standalone: true, template: '<div>Login</div>' })
+class DummyLoginComponent {}
 
 describe('PasswordResetComponent', () => {
   let component: PasswordResetComponent;
@@ -106,5 +110,51 @@ describe('PasswordResetComponent', () => {
     fixture.detectChanges();
     
     expect(component.error()).toBe('Invalid or missing reset code.');
+  });
+});
+
+describe('PasswordResetComponent routing regression', () => {
+  it('should navigate to /:lang/account/login (not /account/password/login) after reset success', async () => {
+    const mockUserStore = {
+      resetPassword: vi.fn().mockResolvedValue({}),
+      isLoading: signal(false)
+    };
+
+    TestBed.configureTestingModule({
+      imports: [PasswordResetComponent, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([
+          {
+            path: ':lang/account',
+            children: [
+              { path: 'login', component: DummyLoginComponent },
+              { path: 'password/reset/:passwordResetCode', component: PasswordResetComponent }
+            ]
+          }
+        ]),
+        { provide: UserStore, useValue: mockUserStore }
+      ]
+    });
+
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/en/account/password/reset/test-code?email=user@example.com', PasswordResetComponent);
+    component.resetForm.patchValue({
+      password: 'newpassword123',
+      passwordConfirm: 'newpassword123'
+    });
+
+    await component.onSubmit();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+
+    const actionButton: HTMLButtonElement | null = harness.routeNativeElement?.querySelector('.form-actions cos-button') ?? null;
+    expect(actionButton).toBeTruthy();
+    expect(actionButton?.textContent?.trim()).toContain('VIEWS.PASSWORD_FORGOT.BTN_BACK');
+
+    actionButton?.click();
+    await harness.fixture.whenStable();
+
+    const router = TestBed.inject(Router);
+    expect(router.url).toBe('/en/account/login?email=user@example.com');
   });
 });
