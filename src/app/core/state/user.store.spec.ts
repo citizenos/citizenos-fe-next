@@ -90,6 +90,18 @@ describe('UserStore', () => {
     expect(res.status.code).toBe(20001);
   });
 
+  it('should call loginIdCardInit', async () => {
+    const promise = store.loginIdCardInit();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/auth/id/init'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({ data: { nonce: 'server-nonce' } });
+
+    const res = await promise;
+    expect(res).toEqual({ nonce: 'server-nonce' });
+  });
+
   it('should call loginIdCard', async () => {
     const authResponse = { response: 'test' };
     const promise = store.loginIdCard(authResponse);

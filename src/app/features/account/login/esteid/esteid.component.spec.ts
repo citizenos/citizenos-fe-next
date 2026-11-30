@@ -27,6 +27,7 @@ describe('EstEidComponent', () => {
       isLoading: vi.fn(() => false),
       loginMobiilIdInit: vi.fn(),
       loginMobiilIdStatus: vi.fn(),
+      loginIdCardInit: vi.fn(),
       loginIdCard: vi.fn(),
       checkStatus: vi.fn()
     };
@@ -89,21 +90,37 @@ describe('EstEidComponent', () => {
   });
 
   it('should call authIdCard', async () => {
+    (mockUserStore as { loginIdCardInit: Mock }).loginIdCardInit.mockResolvedValue({ nonce: 'server-nonce-123' });
     (authenticate as Mock).mockResolvedValue({ response: 'test' });
     (mockUserStore as { loginIdCard: Mock }).loginIdCard.mockResolvedValue(undefined);
 
     await component.authIdCard();
 
-    expect(authenticate).toHaveBeenCalled();
-    expect((mockUserStore as { loginIdCard: Mock }).loginIdCard).toHaveBeenCalledWith({ response: 'test' });
+    expect((mockUserStore as { loginIdCardInit: Mock }).loginIdCardInit).toHaveBeenCalled();
+    expect(authenticate).toHaveBeenCalledWith('server-nonce-123', { lang: 'et' });
+    expect((mockUserStore as { loginIdCard: Mock }).loginIdCard).toHaveBeenCalledWith({ response: 'test', nonce: 'server-nonce-123' });
   });
 
   it('should handle ID-card authentication error', async () => {
+    (mockUserStore as { loginIdCardInit: Mock }).loginIdCardInit.mockResolvedValue({ nonce: 'server-nonce-123' });
     (authenticate as Mock).mockRejectedValue(new Error('Auth failed'));
 
     await component.authIdCard();
 
     expect(component.error()).toBe('Auth failed');
+    expect(component.isLoadingIdCard()).toBeFalsy();
+  });
+
+  it('should handle ID-card API 400 error message', async () => {
+    (mockUserStore as { loginIdCardInit: Mock }).loginIdCardInit.mockResolvedValue({ nonce: 'server-nonce-123' });
+    (authenticate as Mock).mockResolvedValue({ response: 'test' });
+    (mockUserStore as { loginIdCard: Mock }).loginIdCard.mockRejectedValue({
+      error: { status: { message: 'Missing or expired Web-eID authentication challenge.' } }
+    });
+
+    await component.authIdCard();
+
+    expect(component.error()).toBe('Missing or expired Web-eID authentication challenge.');
     expect(component.isLoadingIdCard()).toBeFalsy();
   });
 });

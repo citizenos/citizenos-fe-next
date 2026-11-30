@@ -49,6 +49,18 @@ describe('UserService', () => {
     req.flush({ data: { challengeID: 1234, token: 'xxx' } });
   });
 
+  it('should call loginIdCardInit', () => {
+    let result: unknown;
+    service.loginIdCardInit().subscribe((res) => {
+      result = res;
+    });
+    const req = httpMock.expectOne('https://dev.api.citizenos.com:3003/api/auth/id/init');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({ data: { nonce: 'server-nonce' } });
+    expect(result).toEqual({ data: { nonce: 'server-nonce' } });
+  });
+
   it('should call loginIdCard', () => {
     const mockData = { some: 'cert-data' };
     service.loginIdCard(mockData).subscribe();
