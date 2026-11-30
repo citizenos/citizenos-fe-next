@@ -105,6 +105,10 @@ export class UserService {
   }
 
   // ID-card
+  loginIdCardInit(): Observable<ApiResponse<{ nonce: string }>> {
+    return this.http.get<ApiResponse<{ nonce: string }>>(`${this.apiUrl}/api/auth/id/init`, { withCredentials: true });
+  }
+
   loginIdCard(data: Record<string, unknown>): Observable<unknown> {
     return this.http.post<ApiResponse<unknown>>(`${this.apiUrl}/api/auth/id`, data, { withCredentials: true });
   }

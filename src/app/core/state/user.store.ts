@@ -118,6 +118,11 @@ export const UserStore = signalStore(
         return firstValueFrom(userService.loginSmartIdStatus(token));
       },
 
+      async loginIdCardInit(): Promise<{ nonce: string }> {
+        const res = await firstValueFrom(userService.loginIdCardInit());
+        return (res as { data: { nonce: string } }).data;
+      },
+
       async loginIdCard(data: Record<string, unknown>) {
         patchState(store, { isLoading: true });
         try {

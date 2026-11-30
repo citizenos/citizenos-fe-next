@@ -280,9 +280,13 @@ export class EstEidComponent implements OnDestroy {
     this.error.set(null);
     try {
       const { authenticate } = await import('@web-eid/web-eid-library/web-eid');
-      const nonce = "s26kIBTGw/XlFHtC3LF16i1hAwK9syO5NgcgAL77iu4=";
+      const initRes = await this.userStore.loginIdCardInit();
+      const nonce = initRes?.nonce;
+      if (!nonce) {
+        throw new Error('Failed to initialize ID-card authentication.');
+      }
       const authResponse = await authenticate(nonce, { lang: 'et' });
-      await this.userStore.loginIdCard(authResponse);
+      await this.userStore.loginIdCard({ ...authResponse, nonce });
       const redirectSuccess = this.route.snapshot.queryParams['redirectSuccess'];
       if (redirectSuccess) {
         window.location.href = redirectSuccess;
@@ -290,8 +294,8 @@ export class EstEidComponent implements OnDestroy {
         this.router.navigate(['/']);
       }
     } catch (err: unknown) {
-      const error = err as { message?: string };
-      this.error.set(error.message || 'ID-card authentication failed.');
+      const error = err as { error?: { status?: { message?: string } }; message?: string };
+      this.error.set(error.error?.status?.message || error.message || 'ID-card authentication failed.');
     } finally {
       this.isLoadingIdCard.set(false);
     }
