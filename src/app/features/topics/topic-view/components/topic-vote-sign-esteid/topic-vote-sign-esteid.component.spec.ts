@@ -1,19 +1,21 @@
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { of } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { MissingTranslationHandler, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TopicVoteSignEsteidComponent } from './topic-vote-sign-esteid.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { TopicVoteService } from '../../../../../core/services/topic-vote.service';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
+import { CosMissingTranslationHandler } from '../../../../../core/translate/missing-translation.handler';
 
-const mockData = { topic: { id: 't1', voteId: 'v1' }, options: [{ id: 'o1', value: 'Yes' }] };
+const mockData = { topic: { id: 't1', voteId: 'v1' }, options: [{ id: 'o1', value: 'Yes', selected: true }] };
 const mockDialogRef = { close: vi.fn() };
 const mockTopicVoteService = { cast: vi.fn(), sign: vi.fn(), status: vi.fn(), loadVote$: of(null) };
 const mockTopicService = { reloadTopic: vi.fn() };
-const mockNotification = { success: vi.fn(), error: vi.fn() };
+const mockNotification = { success: vi.fn(), error: vi.fn(), dismiss: vi.fn(), notifications: signal([]) };
 const mockTranslate = { instant: vi.fn((key: string) => key) };
 
 describe('TopicVoteSignEsteidComponent', () => {
@@ -38,6 +40,10 @@ describe('TopicVoteSignEsteidComponent', () => {
     component = TestBed.runInInjectionContext(() => new TopicVoteSignEsteidComponent());
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -47,11 +53,11 @@ describe('TopicVoteSignEsteidComponent', () => {
     expect(mockTopicVoteService.cast).not.toHaveBeenCalled();
   });
 
-  it('doSignWithMobile should set isLoading and call cast when form is valid', () => {
+  it('doSignWithMobile should start polling (isLoading=true) and call cast when form is valid', () => {
     mockTopicVoteService.cast.mockReturnValue(of({ challengeID: 1234, token: 'tok' }));
     component.mobiilIdForm.setValue({ pid: '12345678901', phoneNumber: '+37255555555' });
     component.doSignWithMobile();
-    expect(component.isLoading()).toBe(false);
+    expect(component.isLoading()).toBe(true);
     expect(mockTopicVoteService.cast).toHaveBeenCalledWith(expect.objectContaining({
       topicId: 't1',
       voteId: 'v1',
@@ -67,6 +73,26 @@ describe('TopicVoteSignEsteidComponent', () => {
     expect(component.challengeID()).toBe(9999);
   });
 
+  it('doSignWithMobile polling should wait on status 20001 and close dialog on 20000', () => {
+    vi.useFakeTimers();
+    mockTopicVoteService.cast.mockReturnValue(of({ challengeID: '5555', token: 'tok' }));
+    mockTopicVoteService.status
+      .mockReturnValueOnce(of({ status: { code: 20001 }, data: {} }))
+      .mockReturnValueOnce(of({ status: { code: 20000 }, data: {} }));
+
+    component.mobiilIdForm.setValue({ pid: '12345678901', phoneNumber: '+37255555555' });
+    component.doSignWithMobile();
+
+    vi.advanceTimersByTime(10000);
+    expect(mockDialogRef.close).not.toHaveBeenCalled();
+    expect(component.isLoading()).toBe(true);
+
+    vi.advanceTimersByTime(10000);
+    expect(mockDialogRef.close).toHaveBeenCalledWith(true);
+    expect(mockTopicService.reloadTopic).toHaveBeenCalled();
+    expect(mockNotification.success).toHaveBeenCalledWith('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
+  });
+
   it('getOptionValueText should return option if translation key not found', () => {
     mockTranslate.instant.mockReturnValue('VIEWS.TOPICS_TOPICID.VOTE_LBL_OPTION_YES');
     const result = component.getOptionValueText('Yes');
@@ -80,5 +106,117 @@ describe('TopicVoteSignEsteidComponent', () => {
     const scriptEl = document.querySelector('script[src="assets/libs/hwcrypto-js.js"]');
     expect(scriptEl).toBeTruthy();
     scriptEl?.remove();
+  });
+});
+
+describe('TopicVoteSignEsteidComponent (template)', () => {
+  const enTranslations = {
+    MODALS: {
+      TOPIC_VOTE_SIGN_TXT_VOTING_FOR: "You're voting: {{optionSelected.value}}",
+      TOPIC_VOTE_SIGN_ESTEID_HEADING: 'Choose a signing method',
+      TOPIC_VOTE_SIGN_ESTEID_PLACEHOLDER_PHONE: 'Phone',
+      TOPIC_VOTE_SIGN_ESTEID_PLACEHOLDER_PID: 'PID',
+      TOPIC_VOTE_SIGN_ESTEID_ERROR_PHONE: 'Invalid phone',
+      TOPIC_VOTE_SIGN_ESTEID_ERROR_PID: 'Invalid PID',
+      TOPIC_VOTE_SIGN_ESTEID_BTN_SIGN_MID: 'Sign with Mobiil-ID',
+      TOPIC_VOTE_SIGN_ESTEID_BTN_SIGN_CARD: 'Sign with ID-card'
+    },
+    COMPONENTS: {
+      TOPIC_VOTE_CREATE: {
+        LBL_OPTION_YES: 'Yes'
+      }
+    },
+    VIEWS: {
+      TOPICS_TOPICID: {
+        VOTE_LBL_OPTION_YES: 'Yes'
+      }
+    }
+  };
+
+  const etTranslations = {
+    MODALS: {
+      ...enTranslations.MODALS,
+      TOPIC_VOTE_SIGN_TXT_VOTING_FOR: 'Sinu hääl: {{optionSelected.value}}'
+    },
+    COMPONENTS: {
+      TOPIC_VOTE_CREATE: {
+        LBL_OPTION_YES: 'Jah'
+      }
+    },
+    VIEWS: {
+      TOPICS_TOPICID: {
+        VOTE_LBL_OPTION_YES: 'Jah'
+      }
+    }
+  };
+
+  async function setupTemplateTest(options: { id: string; value: string; selected?: boolean }[], lang = 'en') {
+    vi.clearAllMocks();
+    await TestBed.configureTestingModule({
+      imports: [
+        TopicVoteSignEsteidComponent,
+        TranslateModule.forRoot({
+          missingTranslationHandler: {
+            provide: MissingTranslationHandler,
+            useClass: CosMissingTranslationHandler
+          }
+        })
+      ],
+      providers: [
+        { provide: DIALOG_DATA, useValue: { topic: { id: 't1', voteId: 'v1' }, options } },
+        { provide: DialogRef, useValue: mockDialogRef },
+        { provide: TopicVoteService, useValue: mockTopicVoteService },
+        { provide: TopicService, useValue: mockTopicService },
+        { provide: NotificationService, useValue: mockNotification }
+      ]
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', enTranslations);
+    translate.setTranslation('et', etTranslations);
+    translate.use(lang);
+
+    const fixture = TestBed.createComponent(TopicVoteSignEsteidComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('should render translated voting-for text in English without raw interpolation', async () => {
+    const fixture = await setupTemplateTest([{ id: 'o1', value: 'Yes', selected: true }], 'en');
+    const text = fixture.nativeElement.querySelector('.vote_options')?.textContent || '';
+    expect(text).toContain("You're voting: Yes");
+    expect(text).not.toContain('{{optionSelected.value}}');
+  });
+
+  it('should render translated voting-for text in Estonian (Jah)', async () => {
+    const fixture = await setupTemplateTest([{ id: 'o1', value: 'Yes', selected: true }], 'et');
+    const text = fixture.nativeElement.querySelector('.vote_options')?.textContent || '';
+    expect(text).toContain('Sinu hääl: Jah');
+    expect(text).not.toContain('{{optionSelected.value}}');
+  });
+
+  it('should fall back to raw option value for custom options', async () => {
+    const fixture = await setupTemplateTest([{ id: 'o1', value: 'Custom Choice', selected: true }], 'en');
+    const text = fixture.nativeElement.querySelector('.vote_options')?.textContent || '';
+    expect(text).toContain("You're voting: Custom Choice");
+    expect(fixture.nativeElement.querySelector('.vote_option .checkbox span')?.textContent).toBe('Custom Choice');
+  });
+
+  it('should embed valid PNG base64 images for Mobiil-ID and ID-kaart', async () => {
+    const fixture = await setupTemplateTest([{ id: 'o1', value: 'Yes', selected: true }], 'en');
+    const midImg = fixture.nativeElement.querySelector('#image0_esteid');
+    const idImg = fixture.nativeElement.querySelector('#image0_esteid_card');
+    expect(midImg).toBeTruthy();
+    expect(idImg).toBeTruthy();
+
+    for (const imgEl of [midImg, idImg]) {
+      const href = imgEl.getAttribute('xlink:href') || imgEl.getAttribute('href') || '';
+      expect(href.startsWith('data:image/png;base64,iVBORw0KGgo')).toBe(true);
+      const b64 = href.replace('data:image/png;base64,', '');
+      const decoded = atob(b64);
+      expect(decoded.charCodeAt(0)).toBe(0x89);
+      expect(decoded.slice(1, 4)).toBe('PNG');
+      expect(decoded.endsWith('IEND\xaeB`\x82')).toBe(true);
+    }
   });
 });

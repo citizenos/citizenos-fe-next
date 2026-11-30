@@ -1,8 +1,8 @@
-import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { Component, ChangeDetectionStrategy, inject, HostListener, signal, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, HostListener, signal, PLATFORM_ID, ViewEncapsulation, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { interval, switchMap, takeWhile, take, map, catchError, of } from 'rxjs';
+import { interval, switchMap, takeWhile, take, map, catchError, of, filter } from 'rxjs';
 import { isPlatformBrowser, UpperCasePipe } from '@angular/common';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -32,7 +32,7 @@ import { ButtonComponent } from '../../../../../shared/components/button/button.
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [TranslateModule, ReactiveFormsModule, InputComponent, DialogCloseDirective, UpperCasePipe, NotificationComponent, IconComponent, ButtonComponent],
+  imports: [TranslateModule, ReactiveFormsModule, InputComponent, DialogCloseDirective, UpperCasePipe, NotificationComponent, ButtonComponent],
   templateUrl: './topic-vote-sign-esteid.component.html',
   styleUrls: ['./topic-vote-sign-esteid.component.scss']
 })
@@ -44,6 +44,7 @@ export class TopicVoteSignEsteidComponent {
   private notification = inject(NotificationService);
   private platformId = inject(PLATFORM_ID);
   private translate = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
 
   mobiilIdForm = new FormGroup({
     pid: new FormControl('', [Validators.required, Validators.pattern(/^[0-9]{11}$/)]),
@@ -117,27 +118,34 @@ export class TopicVoteSignEsteidComponent {
         options: this.data.options,
         certificate: certificate.hex
       };
-      this.topicVoteService.cast(userVote).pipe(take(1)).subscribe(async (voteResponse: { signedInfoDigest?: string; token?: string; signedInfoHashType?: string }) => {
-        if (voteResponse?.signedInfoDigest && voteResponse?.token && voteResponse?.signedInfoHashType) {
-          try {
-            const signature = await hwcrypto.sign(certificate, { hex: voteResponse.signedInfoDigest, type: voteResponse.signedInfoHashType }, {});
-            this.topicVoteService.sign({
-              id: this.data.topic.voteId || undefined,
-              topicId: this.data.topic.id,
-              signatureValue: signature.hex,
-              token: voteResponse.token
-            }).pipe(take(1)).subscribe({
-              next: () => {
-                this.isLoadingIdCard.set(false);
-                this.notification.success('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
-                this.dialogRef.close(true);
-              },
-              error: () => this.isLoadingIdCard.set(false)
-            });
-          } catch (err: unknown) {
+      this.topicVoteService.cast(userVote).pipe(take(1)).subscribe({
+        next: async (voteResponse: { signedInfoDigest?: string; token?: string; signedInfoHashType?: string }) => {
+          if (voteResponse?.signedInfoDigest && voteResponse?.token && voteResponse?.signedInfoHashType) {
+            try {
+              const signature = await hwcrypto.sign(certificate, { hex: voteResponse.signedInfoDigest, type: voteResponse.signedInfoHashType }, {});
+              this.topicVoteService.sign({
+                id: this.data.topic.voteId || undefined,
+                topicId: this.data.topic.id,
+                signatureValue: signature.hex,
+                token: voteResponse.token
+              }).pipe(take(1)).subscribe({
+                next: () => {
+                  this.isLoadingIdCard.set(false);
+                  this.notification.success('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
+                  this.dialogRef.close(true);
+                },
+                error: () => this.isLoadingIdCard.set(false)
+              });
+            } catch (err: unknown) {
+              this.isLoadingIdCard.set(false);
+              this.notification.error(this.hwCryptoErrorToTranslationKey(err));
+            }
+          } else {
             this.isLoadingIdCard.set(false);
-            this.notification.error(this.hwCryptoErrorToTranslationKey(err));
           }
+        },
+        error: () => {
+          this.isLoadingIdCard.set(false);
         }
       });
     }, (err: Error | { status?: { message?: string } }) => {
@@ -155,10 +163,13 @@ export class TopicVoteSignEsteidComponent {
   }
 
   private pollMobileStatus(token: string) {
+    this.isLoading.set(true);
     interval(10000).pipe(
       switchMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
       takeWhile((res) => res?.status?.code === 20001, true),
-      map((res) => res?.data || {})
+      filter((res) => res?.status?.code !== 20001),
+      map((res) => res?.data || {}),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
         this.isLoading.set(false);
@@ -194,6 +205,7 @@ export class TopicVoteSignEsteidComponent {
   }
 
   getOptionValueText(option: string): string {
+    if (!option) return '';
     const key = `VIEWS.TOPICS_TOPICID.VOTE_LBL_OPTION_${option}`.toUpperCase();
     const val = this.translate.instant(key);
     return val.indexOf('VIEWS.TOPICS_TOPICID.VOTE_LBL_OPTION_') === -1 ? val : option;
