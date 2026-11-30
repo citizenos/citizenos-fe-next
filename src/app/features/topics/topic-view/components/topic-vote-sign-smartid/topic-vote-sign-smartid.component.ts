@@ -1,9 +1,9 @@
-import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { Component, ChangeDetectionStrategy, inject, HostListener, signal, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, HostListener, signal, PLATFORM_ID, ViewEncapsulation, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isPlatformBrowser, UpperCasePipe } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { interval, switchMap, takeWhile, take, map } from 'rxjs';
+import { interval, switchMap, takeWhile, take, map, filter } from 'rxjs';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
@@ -20,7 +20,7 @@ import { ButtonComponent } from '../../../../../shared/components/button/button.
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [TranslateModule, ReactiveFormsModule, InputComponent, DialogCloseDirective, UpperCasePipe, NotificationComponent, IconComponent, ButtonComponent],
+  imports: [TranslateModule, ReactiveFormsModule, InputComponent, DialogCloseDirective, UpperCasePipe, NotificationComponent, ButtonComponent],
   templateUrl: './topic-vote-sign-smartid.component.html',
   styleUrls: ['./topic-vote-sign-smartid.component.scss']
 })
@@ -32,6 +32,7 @@ export class TopicVoteSignSmartidComponent {
   private topicService = inject(TopicService);
   private notification = inject(NotificationService);
   private translate = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
 
   signForm = new FormGroup({
     pid: new FormControl('', [Validators.required, Validators.pattern(/^[0-9]{11}$/)]),
@@ -72,10 +73,13 @@ export class TopicVoteSignSmartidComponent {
   }
 
   private pollSmartIdStatus(token: string) {
+    this.isLoading.set(true);
     interval(10000).pipe(
       switchMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
       takeWhile((res) => res?.status?.code === 20001, true),
-      map((res) => res?.data || {})
+      filter((res) => res?.status?.code !== 20001),
+      map((res) => res?.data || {}),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
         this.isLoading.set(false);
@@ -92,6 +96,7 @@ export class TopicVoteSignSmartidComponent {
   }
 
   getOptionValueText(option: string): string {
+    if (!option) return '';
     const key = `VIEWS.TOPICS_TOPICID.VOTE_LBL_OPTION_${option}`.toUpperCase();
     const val = this.translate.instant(key);
     return val.indexOf('VIEWS.TOPICS_TOPICID.VOTE_LBL_OPTION_') === -1 ? val : option;
