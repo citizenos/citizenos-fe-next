@@ -4,7 +4,6 @@ import { ArgumentReportComponent } from './argument-report.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Component, Input, output } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
@@ -48,7 +47,7 @@ describe('ArgumentReportComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ArgumentReportComponent,  NoopAnimationsModule],
+      imports: [ArgumentReportComponent],
       providers: [
         provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { argument: { ...MOCK_ARGUMENT }, topicId: 'topic1' } },

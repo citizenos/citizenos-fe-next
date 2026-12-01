@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { provideRouter, RouterModule } from '@angular/router';
+import { provideRouter, RouterLink } from '@angular/router';
 import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { TopicHeaderComponent } from './topic-header.component';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -84,7 +84,7 @@ describe('TopicHeaderComponent', () => {
     .overrideComponent(TopicHeaderComponent, {
       set: {
         imports: [
-          RouterModule,
+          RouterLink,
           UpperCasePipe,
           CosDropdownDirective,
           TourItemDirective,

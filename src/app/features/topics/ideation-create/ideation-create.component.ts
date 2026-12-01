@@ -360,7 +360,6 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
           topicId: t.id || '',
           question: (this.ideationModel().question || '').trim()
         };
-        console.log('BROWSER CONSOLE: onPublish payload.id is:', payload.id);
         const request$ = payload.id && payload.id !== 'undefined'
           ? this.ideationService.update(payload)
           : this.ideationService.save(payload);

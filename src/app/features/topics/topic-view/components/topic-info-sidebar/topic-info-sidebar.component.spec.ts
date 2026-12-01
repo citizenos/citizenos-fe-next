@@ -2,7 +2,6 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input, signal } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { TopicInfoSidebarComponent } from './topic-info-sidebar.component';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -43,7 +42,7 @@ describe('TopicInfoSidebarComponent', () => {
     mockTopicService.canEdit.mockReturnValue(true);
 
     await TestBed.configureTestingModule({
-      imports: [TopicInfoSidebarComponent,  NoopAnimationsModule],
+      imports: [TopicInfoSidebarComponent],
       providers: [
         provideTranslateService(),
         provideRouter([]),

@@ -7,7 +7,7 @@ vi.mock('@web-eid/web-eid-library/web-eid', () => ({
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { authenticate } from '@web-eid/web-eid-library/web-eid';
 import { EstEidComponent } from './esteid.component';
@@ -36,10 +36,10 @@ describe('EstEidComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         EstEidComponent,
-        ReactiveFormsModule, 
-        RouterModule.forRoot([])
+        ReactiveFormsModule
       ],
       providers: [
+        provideRouter([]),
         provideTranslateService(),
         { provide: UserStore, useValue: mockUserStore }
       ]

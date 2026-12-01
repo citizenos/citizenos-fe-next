@@ -8,8 +8,6 @@ globalThis.HTMLElement.prototype.scrollIntoView = vi.fn();
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TopicContentComponent } from './topic-content.component';
 import { provideTranslateService } from '@ngx-translate/core';
-
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Topic } from '../../../../../core/interfaces/topic';
 
 describe('TopicContentComponent', () => {
@@ -20,8 +18,7 @@ describe('TopicContentComponent', () => {
     await TestBed.configureTestingModule({
       providers: [provideTranslateService()],
       imports: [
-        TopicContentComponent, 
-        NoopAnimationsModule
+        TopicContentComponent
       ]
     }).compileComponents();
 

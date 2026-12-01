@@ -8,7 +8,7 @@ import { signal } from '@angular/core';
 describe('StepTopicSettingsComponent (business logic)', () => {
   let component: StepTopicSettingsComponent;
   let fixture: ComponentFixture<StepTopicSettingsComponent>;
-  let mockUserGroupService: any;
+  let mockUserGroupService: { items: ReturnType<typeof signal<unknown[]>> };
 
   beforeEach(async () => {
     mockUserGroupService = {

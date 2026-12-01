@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { form, FormRoot, FormField, required, email, minLength, validate } from '@angular/forms/signals';
-import { Router, RouterModule, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../../core/state/user.store';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
@@ -18,7 +18,6 @@ import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
   imports: [
     FormRoot,
     FormField,
-    RouterModule,
     TranslatePipe,
     ButtonComponent,
     InputComponent,

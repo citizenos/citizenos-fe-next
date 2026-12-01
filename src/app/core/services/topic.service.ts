@@ -76,7 +76,7 @@ export class TopicService {
     return this.loadTopic$.pipe(
       startWith(void 0),
       switchMap(() => this.get(id, params)),
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     );
   }
 

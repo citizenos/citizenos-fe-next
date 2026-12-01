@@ -3,7 +3,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FormsModule, ReactiveFormsModule, UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { ConfigStore } from '../../../state/config.store';
 import { UiStateService } from '../../../services/ui-state.service';
 import { TourService } from '../../../services/tour.service';
@@ -306,9 +306,9 @@ export class HelpComponent {
   public uiState = inject(UiStateService);
   public helptooltip = signal(false);
 
-  helpForm = new UntypedFormGroup({
-    email: new UntypedFormControl(null, Validators.email),
-    description: new UntypedFormControl('', Validators.required),
+  helpForm = new FormGroup({
+    email: new FormControl<string | null>(null, Validators.email),
+    description: new FormControl('', { nonNullable: true, validators: Validators.required }),
   });
 
   urlSafe = computed(() => {

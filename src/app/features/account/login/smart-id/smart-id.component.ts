@@ -1,4 +1,5 @@
 import { Component, inject, input, signal, output, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -224,7 +225,7 @@ export class SmartIdComponent implements OnDestroy {
   });
 
   constructor() {
-    this.smartIdForm.get('countryCode')?.valueChanges.subscribe(value => {
+    this.smartIdForm.get('countryCode')?.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
       if (value && value !== value.toUpperCase()) {
         this.smartIdForm.get('countryCode')?.patchValue(value.toUpperCase(), { emitEvent: false });
       }

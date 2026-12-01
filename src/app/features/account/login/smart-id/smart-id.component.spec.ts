@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { SmartIdComponent } from './smart-id.component';
 import { UserStore } from '../../../../core/state/user.store';
 import { of } from 'rxjs';
@@ -26,10 +26,10 @@ describe('SmartIdComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         SmartIdComponent,
-        ReactiveFormsModule, 
-        RouterModule.forRoot([])
+        ReactiveFormsModule
       ],
       providers: [
+        provideRouter([]),
         provideTranslateService(),
         { provide: UserStore, useValue: mockUserStore }
       ]

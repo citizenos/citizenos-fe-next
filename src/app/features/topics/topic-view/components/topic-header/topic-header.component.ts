@@ -1,6 +1,6 @@
 import { Component, output, inject, ChangeDetectionStrategy, computed, signal, model, HostListener } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -17,7 +17,7 @@ import { ActivitiesButtonComponent } from '../../../../../shared/components/acti
   selector: 'app-topic-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UpperCasePipe, RouterModule, TranslatePipe, TranslateDirective, IconComponent, CosDropdownDirective, TourItemDirective, ButtonComponent, TooltipComponent, ActivitiesButtonComponent],
+  imports: [UpperCasePipe, RouterLink, TranslatePipe, TranslateDirective, IconComponent, CosDropdownDirective, TourItemDirective, ButtonComponent, TooltipComponent, ActivitiesButtonComponent],
   templateUrl: './topic-header.component.html',
   styleUrls: ['./topic-header.component.scss']
 })

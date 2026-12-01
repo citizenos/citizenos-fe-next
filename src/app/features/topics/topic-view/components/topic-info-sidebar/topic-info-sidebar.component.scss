@@ -169,6 +169,17 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      max-height: 1000px;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.2s ease-in-out, max-height 0.2s ease-in-out, visibility 0.2s ease-in-out;
+
+      &.closed {
+        max-height: 0;
+        opacity: 0;
+        visibility: hidden;
+        overflow: hidden;
+      }
       .info_item {
         display: flex;
         gap: 8px;

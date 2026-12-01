@@ -1,6 +1,7 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { Component, input, signal, inject, ChangeDetectionStrategy, OnInit, computed, PLATFORM_ID } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { take, combineLatest } from 'rxjs';
@@ -64,7 +65,7 @@ export class TopicVoteCastComponent implements OnInit {
   editVote = signal(false);
 
   constructor() {
-    this.topicVoteService.loadVote$.subscribe(() => this.checkUserVotingStatus());
+    this.topicVoteService.loadVote$.pipe(takeUntilDestroyed()).subscribe(() => this.checkUserVotingStatus());
   }
 
   ngOnInit() {

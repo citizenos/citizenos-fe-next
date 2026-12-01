@@ -7,7 +7,6 @@ import { of } from 'rxjs';
 import { vi, describe, it, expect, beforeEach, Mock } from 'vitest';
 import { Component, Input } from '@angular/core';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Idea } from '../../../../../core/interfaces/idea';
 import { IdeationFolder } from '../../../../../core/interfaces/ideation';
 
@@ -59,8 +58,7 @@ describe('AddIdeasToFolderComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        AddIdeasToFolderComponent, 
-        NoopAnimationsModule
+        AddIdeasToFolderComponent
       ],
       providers: [
         provideTranslateService(),

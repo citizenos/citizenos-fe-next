@@ -174,8 +174,8 @@ export class ArgumentComponent {
 
   getParentAuthor() {
     const arg = this.argument();
-    if ((arg.parent as any)?.creator?.name) {
-      return (arg.parent as any).creator.name;
+    if (arg.parent?.creator?.name) {
+      return arg.parent.creator.name;
     }
     if (arg.parent?.id === this.root()?.id) {
       return this.root()?.creator?.name || '';

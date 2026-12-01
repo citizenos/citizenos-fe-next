@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, model, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { UpperCasePipe } from '@angular/common';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { Ideation } from '../../../../../core/interfaces/ideation';
@@ -14,7 +14,7 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
   selector: 'cos-step-ideation-settings',
   standalone: true,
   imports: [
-    CommonModule,
+    UpperCasePipe,
     TranslatePipe,
     TranslateDirective,
     FormsModule,

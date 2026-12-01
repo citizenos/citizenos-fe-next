@@ -10,7 +10,6 @@ import { Component, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Idea } from '../../../../../core/interfaces/idea';
 
 @Component({
@@ -63,9 +62,8 @@ describe('EditIdeaFolderComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        EditIdeaFolderComponent, 
-        ReactiveFormsModule,
-        NoopAnimationsModule
+        EditIdeaFolderComponent,
+        ReactiveFormsModule
       ],
       providers: [
         provideTranslateService(),

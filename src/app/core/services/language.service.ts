@@ -19,7 +19,7 @@ export class LanguageService {
     { code: "ay", name: "Aymara", nativeName: "aymar aru" },
     { code: "az", name: "Azerbaijani", nativeName: "azərbaycan dili" },
     { code: "bm", name: "Bambara", nativeName: "bamanankan" },
-    { code: "ba", name: "Bashkir", nativeName: "башҡор特 теле" },
+    { code: "ba", name: "Bashkir", nativeName: "башҡорт теле" },
     { code: "eu", name: "Basque", nativeName: "euskara, euskera" },
     { code: "be", name: "Belarusian", nativeName: "Беларуская" },
     { code: "bn", name: "Bengali", nativeName: "বাংলা" },

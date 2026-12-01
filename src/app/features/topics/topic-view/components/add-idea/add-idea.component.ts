@@ -3,7 +3,8 @@ import { AuthDialogService } from '../../../../../core/services/auth-dialog.serv
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 
 import { Router, ActivatedRoute } from '@angular/router';
-import { Component, input, output, signal, inject, ChangeDetectionStrategy, OnInit, OnDestroy, ElementRef, ViewChild, computed, model, effect } from '@angular/core';
+import { Component, input, output, signal, inject, ChangeDetectionStrategy, OnInit, OnDestroy, DestroyRef, ElementRef, ViewChild, computed, model, effect } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { take, lastValueFrom, Subscription, interval } from 'rxjs';
@@ -19,7 +20,7 @@ import { MarkdownDirective } from '../../../../../shared/directives/markdown.dir
 import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropdown.directive';
 import { TooltipComponent } from '../../../../../shared/components/tooltip/tooltip.component';
 import { municipalities } from '../../../../../core/services/municipality.service';
-import { UpperCasePipe, CommonModule } from '@angular/common';
+import { UpperCasePipe } from '@angular/common';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { DialogService } from '../../../../../shared/dialog';
@@ -31,7 +32,6 @@ import { CloseWithoutSavingDialogComponent } from '../close-without-saving-dialo
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     TranslatePipe,
@@ -107,6 +107,7 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
     const country = this.topic()?.country?.toLowerCase();
     return country === 'ee' || country === 'estonia';
   });
+  private destroyRef = inject(DestroyRef);
   description = signal('');
 
   private previousIsOpen = false;
@@ -123,7 +124,7 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initDemographicsControls();
-    this.ideaForm.get('statement')?.valueChanges.subscribe((val: string) => {
+    this.ideaForm.get('statement')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((val: string) => {
       if (this.isOpen() && val && val.trim().length > 0) {
         const isNotSubscribed = !this.autosaveSubscription || this.autosaveSubscription.closed;
         if (isNotSubscribed) {

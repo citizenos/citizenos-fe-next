@@ -8,7 +8,6 @@ import { UserStore } from '../../../../../core/state/user.store';
 import { Router, ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { IdeaComment } from '../../../../../core/interfaces/ideation';
 
 describe('IdeaReplyFormComponent', () => {
@@ -33,9 +32,8 @@ describe('IdeaReplyFormComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        IdeaReplyFormComponent, 
-        ReactiveFormsModule,
-        NoopAnimationsModule
+        IdeaReplyFormComponent,
+        ReactiveFormsModule
       ],
       providers: [
         provideTranslateService(),

@@ -10,7 +10,6 @@ import { of } from 'rxjs';
 import { signal, NO_ERRORS_SCHEMA, Input, Component, output } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
@@ -70,7 +69,7 @@ describe('TopicShareComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TopicShareComponent,  NoopAnimationsModule, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent],
+      imports: [TopicShareComponent, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         provideTranslateService(),

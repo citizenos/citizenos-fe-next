@@ -1,7 +1,6 @@
 import { Component, signal, ViewChild, ElementRef, AfterViewInit, OnDestroy, inject, ChangeDetectionStrategy, model } from '@angular/core';
 import { NgClass, UpperCasePipe } from '@angular/common';
 import { TranslateDirective } from '@ngx-translate/core';
-import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { timer, take } from 'rxjs';
@@ -14,20 +13,7 @@ import { sanitizeHtml } from '../../../../../core/utils/sanitize-html';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgClass, UpperCasePipe, TranslateDirective, IconComponent],
   templateUrl: './topic-content.component.html',
-  styleUrls: ['./topic-content.component.scss'],
-  animations: [
-    trigger('readMore', [
-      state('open', style({
-        maxHeight: '100%',
-        transition: '0.1s max-height',
-      })),
-      state('closed', style({
-        maxHeight: '384px',
-        transition: '0.1s max-height',
-      })),
-      transition('closed <=> open', animate('100ms ease-in-out')),
-    ])
-  ]
+  styleUrls: ['./topic-content.component.scss']
 })
 export class TopicContentComponent implements AfterViewInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);

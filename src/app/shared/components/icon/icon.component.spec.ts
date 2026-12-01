@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IconComponent } from './icon.component';
 import { IconRegistryService } from './icon.registry';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 describe('IconComponent', () => {
   let component: IconComponent;
@@ -22,11 +22,8 @@ describe('IconComponent', () => {
   });
 
   it('should render SVG content from registry', async () => {
-    await new Promise<void>(resolve => {
-      TestBed.inject(IconRegistryService).isLoaded.subscribe(loaded => {
-        if (loaded) resolve();
-      });
-    });
+    const registry = TestBed.inject(IconRegistryService);
+    await vi.waitFor(() => expect(registry.isLoaded()).toBe(true));
     component.name.set('smart-id');
     fixture.detectChanges();
     
@@ -39,20 +36,16 @@ describe('IconComponent', () => {
     component.name.set('smart-id');
     component.size.set(32);
     fixture.detectChanges();
-    
-    const svgElement = fixture.nativeElement.querySelector('svg');
+
     expect(fixture.nativeElement.style.getPropertyValue('--icon-size')).toBe('32px');
-    
   });
 
   it('should remove width and height attributes when size is "auto" or other string', () => {
     component.name.set('smart-id');
     component.size.set('auto');
     fixture.detectChanges();
-    
-    const svgElement = fixture.nativeElement.querySelector('svg');
+
     expect(fixture.nativeElement.style.getPropertyValue('--icon-size')).toBe('');
-    
   });
 
   it('should render empty content for invalid icon name', () => {

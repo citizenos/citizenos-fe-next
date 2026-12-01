@@ -1,6 +1,6 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, ChangeDetectionStrategy, input, inject, signal, OnInit } from '@angular/core';
-import { RouterModule, Router } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 import { take } from 'rxjs';
@@ -18,7 +18,7 @@ import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropd
   selector: 'app-topic-member-user',
   standalone: true,
   imports: [
-    RouterModule,
+    RouterLink,
     TranslatePipe,
     UpperCasePipe,
     InitialsComponent,

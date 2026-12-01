@@ -1,5 +1,4 @@
 import { Component, input, output, signal, computed, model, effect, ChangeDetectionStrategy } from '@angular/core';
-import { trigger, state, style, transition, animate } from '@angular/animations';
 import { DropdownComponent } from '../dropdown/dropdown.component';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { IconComponent } from '../icon/icon.component';
@@ -47,7 +46,7 @@ export interface FilterConfig {
           </div>
         }
 
-        <div class="extra_area" [@slideInOut]="moreFilters() ? 'open' : 'closed'">
+        <div class="extra_area" [class.open]="moreFilters()">
           @for (row of extraRows(); track $index) {
             <div class="options_row">
               @for (item of row; track ($any(item).key || 'search')) {
@@ -145,24 +144,6 @@ export interface FilterConfig {
       }
     </div>
   `,
-  animations: [
-    trigger('slideInOut', [
-      state('closed', style({
-        height: '0px',
-        opacity: 0,
-        overflow: 'hidden',
-        visibility: 'hidden',
-        marginTop: '0px'
-      })),
-      state('open', style({
-        height: '*',
-        opacity: 1,
-        visibility: 'visible',
-        marginTop: '16px'
-      })),
-      transition('open <=> closed', animate('300ms ease-in-out'))
-    ])
-  ],
   styles: [`
     :host {
       display: block;
@@ -234,6 +215,19 @@ export interface FilterConfig {
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      visibility: hidden;
+      margin-top: 0;
+      transition: max-height 300ms ease-in-out, opacity 300ms ease-in-out, margin-top 300ms ease-in-out, visibility 300ms ease-in-out;
+    }
+    .extra_area.open {
+      max-height: 1000px;
+      opacity: 1;
+      overflow: visible;
+      visibility: visible;
+      margin-top: 16px;
     }
     .font-bold {
       font-weight: 600;

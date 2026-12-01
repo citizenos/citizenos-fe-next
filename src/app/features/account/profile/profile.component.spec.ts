@@ -4,7 +4,7 @@ import { ProfileComponent } from './profile.component';
 import { UserStore } from '../../../core/state/user.store';
 import { TopicNotificationService } from '../../../core/services/topic-notification.service';
 import { ConfigStore } from '../../../core/state/config.store';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { of, BehaviorSubject, Subject } from 'rxjs';
@@ -80,11 +80,11 @@ describe('ProfileComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        ProfileComponent, 
-        FormsModule,
-        RouterModule.forRoot([])
+        ProfileComponent,
+        FormsModule
       ],
       providers: [
+        provideRouter([]),
         provideTranslateService(),
         { provide: UserStore, useValue: mockUserStore },
         { provide: TopicNotificationService, useValue: mockTopicNotificationService },

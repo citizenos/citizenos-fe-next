@@ -2,7 +2,7 @@ import { NoFeatureYetComponent } from '../../../shared/components/no-feature-yet
 import { Component, OnInit, inject, signal, HostListener, ChangeDetectionStrategy, PLATFORM_ID, DestroyRef, computed } from '@angular/core';
 import { rxResource, toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { NgClass, isPlatformBrowser } from '@angular/common';
-import { RouterModule, ActivatedRoute, Router, Params } from '@angular/router';
+import { ActivatedRoute, Router, Params } from '@angular/router';
 import { TranslatePipe, TranslateService, LangChangeEvent } from '@ngx-translate/core';
 import { take, map, of, tap, catchError, switchMap, combineLatest, startWith } from 'rxjs';
 
@@ -48,7 +48,6 @@ import { TopicMemberUser } from '../../../core/services/topic-member-user.servic
   imports: [
     NoFeatureYetComponent,
     NgClass,
-    RouterModule,
     TranslatePipe,
     TopicHeaderComponent,
     TopicContentComponent,

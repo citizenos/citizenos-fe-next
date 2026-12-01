@@ -8,7 +8,6 @@ import { of } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { Component, Input } from '@angular/core';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { IdeationFolder } from '../../../../../core/interfaces/ideation';
 
 @Component({
@@ -47,9 +46,8 @@ describe('AddIdeaFolderComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        AddIdeaFolderComponent, 
-        ReactiveFormsModule,
-        NoopAnimationsModule
+        AddIdeaFolderComponent,
+        ReactiveFormsModule
       ],
       providers: [
         provideTranslateService(),

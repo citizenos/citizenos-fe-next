@@ -2,7 +2,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
 
 import { Component, input, output, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { take } from 'rxjs';
 
@@ -28,7 +28,7 @@ import { EditIdeaComponent } from '../edit-idea/edit-idea.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ideabox',
   standalone: true,
-  imports: [DatePipe, TranslatePipe, RouterModule, InitialsComponent, CosDropdownDirective, TooltipComponent, IconComponent],
+  imports: [DatePipe, TranslatePipe, InitialsComponent, CosDropdownDirective, TooltipComponent, IconComponent],
   templateUrl: './ideabox.component.html',
   styleUrls: ['./ideabox.component.scss'],
 })

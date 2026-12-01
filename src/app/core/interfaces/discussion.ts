@@ -46,7 +46,7 @@ export interface Argument {
   topicId?: string;
   discussionId?: string;
   parentId?: string | null;
-  parent?: { id: string; version: number };
+  parent?: Partial<Omit<Argument, 'id' | 'parent'>> & { id: string; version: number };
   type: string;
   subject?: string | null;
   text?: string | null;

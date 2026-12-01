@@ -8,7 +8,6 @@ import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { of } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IdeaComment } from '../../../../../core/interfaces/ideation';
@@ -50,7 +49,6 @@ describe('IdeaReplyComponent', () => {
         IdeaReplyComponent],
       providers: [
         provideTranslateService(),
-        provideAnimationsAsync(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: UserStore, useValue: mockUserStore },

@@ -1,5 +1,5 @@
 import { Component, input, output, inject, computed, ChangeDetectionStrategy } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -13,7 +13,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
   selector: 'app-topic-tabs',
   standalone: true,
   imports: [
-    RouterModule,
+    RouterLink,
     TranslatePipe,
     ActivitiesButtonComponent,
     TooltipComponent,

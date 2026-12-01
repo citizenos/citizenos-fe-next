@@ -1,4 +1,7 @@
-if (typeof Range !== "undefined") { Range.prototype.getBoundingClientRect = () => ({ width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 } as any); Range.prototype.getClientRects = () => ({ length: 0, item: () => null, [Symbol.iterator]: function*() {} } as any); }
+if (typeof Range !== "undefined") {
+  Range.prototype.getBoundingClientRect = () => ({ width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 } as DOMRect);
+  Range.prototype.getClientRects = () => ({ length: 0, item: () => null, [Symbol.iterator]: () => [][Symbol.iterator]() } as unknown as DOMRectList);
+}
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -6,10 +9,6 @@ import { EditArgumentComponent } from './edit-argument.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { Component, Input } from '@angular/core';
-
-@Component({ selector: 'cos-input', standalone: true, template: '<ng-content></ng-content>' })
-class MockInputComponent { @Input() placeholder = ''; }
 
 const MOCK_ARGUMENT = {
   id: 'arg1',

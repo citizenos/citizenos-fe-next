@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, AsyncPipe, Location } from '@angular/common';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
-import { RouterModule, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { take, Observable, map, of, shareReplay, catchError } from 'rxjs';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 
@@ -66,8 +66,7 @@ export interface IdeaCommentWithParent extends IdeaComment {
     CosDropdownDirective,
     IdeaReplyComponent,
     IdeaReplyFormComponent,
-    EditIdeaComponent,
-    RouterModule
+    EditIdeaComponent
   ],
   templateUrl: './idea-dialog.component.html',
   styleUrls: ['./idea-dialog.component.scss'],

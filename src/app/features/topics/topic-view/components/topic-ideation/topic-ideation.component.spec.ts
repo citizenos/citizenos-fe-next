@@ -9,7 +9,7 @@ import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { AuthDialogService } from '../../../../../core/services/auth-dialog.service';
 import { of, BehaviorSubject } from 'rxjs';
 import { provideTranslateService } from '@ngx-translate/core';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { provideRouter, ActivatedRoute } from '@angular/router';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { Ideation, IdeationFolder, IdeaVoter } from '../../../../../core/interfaces/ideation';
 import { Idea } from '../../../../../core/interfaces/idea';
@@ -63,8 +63,8 @@ describe('TopicIdeationComponent', () => {
     vi.clearAllMocks();
     queryParamsSubject.next({});
     TestBed.configureTestingModule({
-      imports: [ RouterModule.forRoot([])],
       providers: [
+        provideRouter([]),
         provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: TopicService, useValue: mockTopicService },

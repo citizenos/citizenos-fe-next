@@ -3,12 +3,11 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, RouterLink } from '@angular/router';
 
 import { TopicMemberGroupComponent } from './topic-member-group.component';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -84,8 +83,7 @@ describe('TopicMemberGroupComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicMemberGroupComponent, 
-        RouterModule],
+        TopicMemberGroupComponent],
       providers: [
         provideTranslateService(),
         provideHttpClient(),
@@ -97,7 +95,7 @@ describe('TopicMemberGroupComponent', () => {
     })
       .overrideComponent(TopicMemberGroupComponent, {
         set: { imports: [
-          RouterModule,
+          RouterLink,
           UpperCasePipe,
           MockInitialsComponent,
           CosDropdownDirective,

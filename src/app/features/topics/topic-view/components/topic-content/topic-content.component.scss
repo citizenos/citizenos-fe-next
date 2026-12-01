@@ -39,6 +39,12 @@
     padding: 32px;
     overflow: hidden;
     position: relative;
+    max-height: 384px;
+    transition: max-height 100ms ease-in-out;
+
+    &.read_more_open {
+      max-height: 100%;
+    }
 
     .topic_title {
       margin-bottom: 24px;

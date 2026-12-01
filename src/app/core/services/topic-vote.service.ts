@@ -54,7 +54,7 @@ export class TopicVoteService {
   loadVote(params?: VoteParams): Observable<VoteWithOptions> {
     return this.loadVote$.pipe(
       exhaustMap(() => this.get(params)),
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     );
   }
 
