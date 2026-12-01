@@ -3,6 +3,9 @@
 const fs = require('fs');
 const path = require('path');
 
+const ALLOWED_ENVS = new Set(['development', 'test', 'production']);
+const FORBIDDEN_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 const CONFIG_DIR = path.resolve('./src/assets/config');
 const OUTPUT_PATHS = [
   path.resolve('./src/assets/config/config.json'),   // for ng serve (dev)
@@ -17,11 +20,15 @@ function loadJson(filePath) {
   return {};
 }
 
-// Deep merge: source overwrites target
+// Deep merge: source overwrites target (with prototype-pollution guard)
 function deepMerge(target, source) {
   for (const key of Object.keys(source)) {
+    if (FORBIDDEN_MERGE_KEYS.has(key)) continue;
     if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-      target[key] = deepMerge(target[key] || {}, source[key]);
+      if (!Object.prototype.hasOwnProperty.call(target, key) || typeof target[key] !== 'object' || target[key] === null) {
+        target[key] = {};
+      }
+      deepMerge(target[key], source[key]);
     } else {
       target[key] = source[key];
     }
@@ -34,6 +41,7 @@ function deepMerge(target, source) {
 // Supports object with __name and __format: { "__name": "ENV_VAR", "__format": "json" }
 function applyEnvVars(config, mappings) {
   for (const [key, value] of Object.entries(mappings)) {
+    if (FORBIDDEN_MERGE_KEYS.has(key)) continue;
     if (typeof value === 'string') {
       if (process.env[value] !== undefined) {
         config[key] = process.env[value];
@@ -59,10 +67,11 @@ function applyEnvVars(config, mappings) {
   return config;
 }
 
-// Build config: default → production override → env vars
-const NODE_ENV = process.env.NODE_ENV || 'production';
+// Build config: default → environment override → env vars
+const rawEnv = process.env.NODE_ENV || 'production';
+const NODE_ENV = ALLOWED_ENVS.has(rawEnv) ? rawEnv : 'production';
 
-let config = loadJson(path.join(CONFIG_DIR, 'default.json'));
+const config = loadJson(path.join(CONFIG_DIR, 'default.json'));
 const envConfig = loadJson(path.join(CONFIG_DIR, `${NODE_ENV}.json`));
 deepMerge(config, envConfig);
 

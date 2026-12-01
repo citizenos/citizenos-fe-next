@@ -6,7 +6,6 @@ import {
 import { DatePipe, isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { timer, take } from 'rxjs';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -62,7 +61,6 @@ export class ArgumentComponent {
   private argumentService = inject(TopicArgumentService);
   private notification = inject(NotificationService);
   private dialog = inject(DialogService);
-  private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
   private doc = inject(DOCUMENT);
@@ -95,10 +93,6 @@ export class ArgumentComponent {
 
   canEdit() {
     return this.argument().creator?.id === this.userStore.user()?.id && !this.argument().deletedAt;
-  }
-
-  safe(html: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(html || '');
   }
 
   vote(value: number) {

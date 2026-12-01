@@ -9,6 +9,8 @@ import { ImageUploadComponent } from '../../../../../shared/components/image-upl
 import { EtherpadDirective } from '../../../../../shared/directives/etherpad.directive';
 import { TopicAttachmentsComponent } from '../../../../../shared/components/topic-attachments/topic-attachments.component';
 import { TooltipComponent } from '../../../../../shared/components/tooltip/tooltip.component';
+import { ConfigStore } from '../../../../../core/state/config.store';
+import { isAllowedOriginUrl } from '../../../../../core/utils/url-validation';
 
 @Component({
   selector: 'cos-step-topic-info',
@@ -28,6 +30,7 @@ import { TooltipComponent } from '../../../../../shared/components/tooltip/toolt
 })
 export class StepTopicInfoComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
+  private configStore = inject(ConfigStore);
 
   topic = input<Partial<Topic>>({
     title: '',
@@ -82,7 +85,11 @@ export class StepTopicInfoComponent implements OnInit {
 
   sanitizeURL(): SafeResourceUrl {
     const padUrl = this.topic().padUrl;
-    if (padUrl && padUrl !== this._cachedPadUrl) {
+    if (
+      padUrl &&
+      padUrl !== this._cachedPadUrl &&
+      isAllowedOriginUrl(padUrl, this.configStore.etherpad.baseUrl())
+    ) {
       this._cachedPadUrl = padUrl;
       this._cachedSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(padUrl);
     }

@@ -6,6 +6,7 @@ import { Topic } from '../../../../../core/interfaces/topic';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { timer, take } from 'rxjs';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
+import { sanitizeHtml } from '../../../../../core/utils/sanitize-html';
 
 @Component({
   selector: 'app-topic-content',
@@ -77,6 +78,6 @@ export class TopicContentComponent implements AfterViewInit, OnDestroy {
   }
 
   getSafeHtml(html: string | null): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(html || '');
+    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(html));
   }
 }

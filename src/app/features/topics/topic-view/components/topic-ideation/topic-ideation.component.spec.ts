@@ -164,7 +164,7 @@ describe('TopicIdeationComponent', () => {
     const comp = makeComp();
     comp.exportIdeas();
     expect(mockIdeationService.downloadIdeas).toHaveBeenCalledWith('t1', 'i1');
-    expect(openSpy).toHaveBeenCalledWith('https://example.com/download');
+    expect(openSpy).toHaveBeenCalledWith('https://example.com/download', '_blank', 'noopener,noreferrer');
   });
 
   it('addIdea opens login dialog when unauthenticated and opens form on login', () => {

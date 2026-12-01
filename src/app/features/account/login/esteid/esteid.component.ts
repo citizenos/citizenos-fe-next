@@ -7,6 +7,7 @@ import { UserStore } from '../../../../core/state/user.store';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-esteid',
@@ -288,9 +289,9 @@ export class EstEidComponent implements OnDestroy {
       }
       const authResponse = await authenticate(nonce, { lang: 'et' });
       await this.userStore.loginIdCard({ ...authResponse, nonce });
-      const redirectSuccess = this.route.snapshot.queryParams['redirectSuccess'];
-      if (redirectSuccess) {
-        window.location.href = redirectSuccess;
+      const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
+      if (safeRedirect) {
+        window.location.href = safeRedirect;
       } else {
         this.router.navigate(['/']);
       }
@@ -323,9 +324,9 @@ export class EstEidComponent implements OnDestroy {
               // ignore
             }
             this.challengeID.set(null);
-            const redirectSuccess = this.route.snapshot.queryParams['redirectSuccess'];
-            if (redirectSuccess) {
-              window.location.href = redirectSuccess;
+            const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
+            if (safeRedirect) {
+              window.location.href = safeRedirect;
             } else {
               this.router.navigate(['/']);
             }

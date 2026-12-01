@@ -16,6 +16,7 @@ import { TourItemDirective } from '../../shared/directives/tour-item.directive';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../core/components/shell/page-header/page-header.component';
 import { CreateMenuComponent } from '../../shared/components/create-menu/create-menu.component';
+import { isSafeHttpUrl } from '../../core/utils/url-validation';
 
 import { News } from '../../core/interfaces/news';
 
@@ -75,10 +76,10 @@ export class DashboardComponent implements OnInit {
     params: () => null,
     stream: () => this.newsService.get().pipe(
       map((items: News[]) => items.map(item => {
-        const el = document.createElement('div');
-        el.innerHTML = item.content;
-        const img = el.querySelector('img');
-        return img ? { ...item, imageUrl: img.src } : item;
+        if (typeof DOMParser === 'undefined' || !item.content) return item;
+        const doc = new DOMParser().parseFromString(item.content, 'text/html');
+        const imgSrc = doc.querySelector('img')?.getAttribute('src');
+        return isSafeHttpUrl(imgSrc) ? { ...item, imageUrl: imgSrc } : item;
       }))
     )
   });

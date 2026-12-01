@@ -93,12 +93,24 @@ describe('ActivityItemComponent', () => {
     expect(content).toBeTruthy();
   });
 
-  it('should show version diffs when showActivityUpdateVersions returns true', () => {
+  it('should render version diffs when showActivityUpdateVersions returns true', () => {
     mockActivityService.showActivityUpdateVersions.mockReturnValue(true);
     // Re-set the input to trigger OnPush change detection
     componentRef.setInput('activityGroup', { ...SINGLE_GROUP });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.activity_content i')).toBeTruthy();
+  });
+
+  it('should escape HTML/XSS payloads inside activity interpolation values', () => {
+    const xssItem = {
+      ...MOCK_ACTIVITY,
+      values: { className: 'discussion', topicTitle: '<img src=x onerror=alert(1)>' },
+    } as unknown as ActivityItem;
+    const safe = component.translate_activity(xssItem) as {
+      changingThisBreaksApplicationSecurity?: string;
+    };
+    expect(safe.changingThisBreaksApplicationSecurity).not.toContain('onerror');
+    expect(safe.changingThisBreaksApplicationSecurity).not.toContain('<img');
   });
 
   it('should call redirect and close feed when activity link is clicked', () => {

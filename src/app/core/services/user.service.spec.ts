@@ -110,11 +110,16 @@ describe('UserService', () => {
       );
     });
 
-    it('should preserve absolute redirectSuccess', () => {
-      const target = 'https://dev.citizenos.com/en/topics/vote/create';
+    it('should preserve same-origin absolute redirectSuccess and reject external origins', () => {
+      const target = `${window.location.origin}/en/topics/vote/create`;
       const url = service.getPartnerLoginUrl('facebook', target);
       expect(url).toBe(
         `https://dev.api.citizenos.com:3003/api/auth/facebook?redirectSuccess=${encodeURIComponent(target)}`
+      );
+
+      const externalUrl = service.getPartnerLoginUrl('facebook', 'https://evil.example/phish');
+      expect(externalUrl).toBe(
+        `https://dev.api.citizenos.com:3003/api/auth/facebook?redirectSuccess=${encodeURIComponent(`${window.location.origin}/`)}`
       );
     });
 

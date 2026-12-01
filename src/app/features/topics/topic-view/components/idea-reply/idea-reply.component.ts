@@ -16,6 +16,7 @@ import { InitialsComponent } from '../../../../../shared/components/initials/ini
 import { IdeaReplyFormComponent } from '../idea-reply-form/idea-reply-form.component';
 import { IdeaReplyReportComponent } from '../idea-reply-report/idea-reply-report.component';
 import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropdown.directive';
+import { sanitizeHtml } from '../../../../../core/utils/sanitize-html';
 
 interface IdeaCommentWithParent extends IdeaComment {
   parent?: {
@@ -416,7 +417,7 @@ export class IdeaReplyComponent implements OnInit, AfterViewInit {
   }
 
   getSafeHtml(text: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(text || '');
+    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(text));
   }
 
   toggleEdit() {

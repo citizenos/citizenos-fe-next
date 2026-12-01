@@ -553,7 +553,7 @@ export class TopicIdeationComponent {
   exportIdeas() {
     if (isPlatformBrowser(this.platformId)) {
       const url = this.ideationService.downloadIdeas(this.topic().id, this.ideation().id);
-      window.open(url);
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
 

@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { StepTopicInfoComponent } from './step-topic-info.component';
 import { Topic } from '../../../../../core/interfaces/topic';
 
@@ -8,7 +9,9 @@ describe('StepTopicInfoComponent (business logic)', () => {
   let component: StepTopicInfoComponent;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideTranslateService()],
+    });
     component = TestBed.runInInjectionContext(() => new StepTopicInfoComponent());
   });
 

@@ -29,7 +29,7 @@ describe('DownloadDirective', () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
     link.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(openSpy).toHaveBeenCalledWith('http://example.com/file.pdf', '_blank');
+    expect(openSpy).toHaveBeenCalledWith('http://example.com/file.pdf', '_blank', 'noopener,noreferrer');
     openSpy.mockRestore();
   });
 });

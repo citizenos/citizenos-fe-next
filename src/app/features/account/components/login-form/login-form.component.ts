@@ -10,6 +10,7 @@ import { UserService } from '../../../../core/services/user.service';
 import { SmartIdComponent } from '../../login/smart-id/smart-id.component';
 import { EstEidComponent } from '../../login/esteid/esteid.component';
 import { PasswordForgotComponent } from '../../password-forgot/password-forgot.component';
+import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-login-form',
@@ -182,9 +183,9 @@ export class LoginFormComponent {
   }
 
   doLoginPartner(partnerId: string) {
-    const redirect = this.redirectSuccess()
-      || this.route.snapshot.queryParamMap.get('redirectSuccess')
-      || (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
+    const rawRedirect = this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess');
+    const redirect = getSafeRedirectUrl(rawRedirect)
+      ?? (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
     window.location.href = this.userService.getPartnerLoginUrl(partnerId, redirect);
   }
 
@@ -223,9 +224,11 @@ export class LoginFormComponent {
       this.loggedIn.emit();
 
       if (!this.isDialog()) {
-        const redirect = this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess');
-        if (redirect) {
-          window.location.href = redirect;
+        const safeRedirect = getSafeRedirectUrl(
+          this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess')
+        );
+        if (safeRedirect) {
+          window.location.href = safeRedirect;
         } else {
           this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'dashboard']);
         }

@@ -11,6 +11,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { UserService } from '../../../core/services/user.service';
 import { SmartIdComponent } from '../login/smart-id/smart-id.component';
 import { EstEidComponent } from '../login/esteid/esteid.component';
+import { getSafeRedirectUrl } from '../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-register',
@@ -460,8 +461,8 @@ export class RegisterComponent {
   }
 
   doLoginPartner(partnerId: string) {
-    const redirectSuccess = this.route.snapshot.queryParamMap.get('redirectSuccess')
-      || (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
+    const redirectSuccess = getSafeRedirectUrl(this.route.snapshot.queryParamMap.get('redirectSuccess'))
+      ?? (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
     window.location.href = this.userService.getPartnerLoginUrl(partnerId, redirectSuccess);
   }
 
@@ -472,9 +473,9 @@ export class RegisterComponent {
         throw new Error('Must agree to terms');
       }
       await this.userStore.signup(data);
-      const redirectSuccess = this.route.snapshot.queryParamMap.get('redirectSuccess');
-      if (redirectSuccess) {
-        window.location.href = redirectSuccess;
+      const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParamMap.get('redirectSuccess'));
+      if (safeRedirect) {
+        window.location.href = safeRedirect;
       } else {
         this.router.navigate(['/']);
       }

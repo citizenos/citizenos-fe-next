@@ -23,6 +23,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { SeoService } from '../../../core/services/seo.service';
 import { AuthDialogService } from '../../../core/services/auth-dialog.service';
+import { openExternalUrl } from '../../../core/utils/url-validation';
 
 import { TopicHeaderComponent } from './components/topic-header/topic-header.component';
 import { TopicContentComponent } from './components/topic-content/topic-content.component';
@@ -624,9 +625,9 @@ export class TopicViewComponent implements OnInit {
     if (attachment.source === 'upload') {
       const prefix = this.userStore.isAuthenticated() ? '/api/users/self' : '/api';
       const url = `${this.topicService['apiUrl']}${prefix}/topics/${this.topicId}/attachments/${attachment.id}/download`;
-      window.open(url, '_blank');
+      openExternalUrl(url);
     } else {
-      window.open(attachment.link, '_blank');
+      openExternalUrl(attachment.link);
     }
   }
 
