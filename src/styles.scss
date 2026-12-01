@@ -351,16 +351,6 @@ label:has(input:focus-visible) .radio {
   }
 }
 
-/* Typography utilities */
-.small_heading {
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 22px;
-  * { font-size: inherit; line-height: inherit; }
-}
-
-
 /* CDK Dialog overlay */
 .cdk-overlay-container {
   z-index: 2000;

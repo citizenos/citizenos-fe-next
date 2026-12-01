@@ -123,13 +123,13 @@ import { UiStateService } from '../../../services/ui-state.service';
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M15 12V14L19 11.5L15 9V11H6V12H15Z" fill="#2C3B47" />
                   </svg>
-                  <a href="https://citizenos.com/contact/" target="_blank">{{ 'COMPONENTS.ACCESSIBILITY.READ_STATEMENT' | translate }}</a>
+                  <a href="https://citizenos.com/contact/" target="_blank" rel="noopener noreferrer">{{ 'COMPONENTS.ACCESSIBILITY.READ_STATEMENT' | translate }}</a>
                 </div>
                 <div class="row">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M15 12V14L19 11.5L15 9V11H6V12H15Z" fill="#2C3B47" />
                   </svg>
-                  <a href="https://citizenos.com/contact/" target="_blank">{{ 'COMPONENTS.ACCESSIBILITY.CONTACT_US' | translate }}</a>
+                  <a href="https://citizenos.com/contact/" target="_blank" rel="noopener noreferrer">{{ 'COMPONENTS.ACCESSIBILITY.CONTACT_US' | translate }}</a>
                 </div>
               </div>
             </div>

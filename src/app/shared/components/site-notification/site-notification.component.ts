@@ -21,7 +21,7 @@ import { IconComponent } from '../icon/icon.component';
           <div class="title">{{ 'MSG_ISSUE_NOTIFICATION_TITLE' | translate }}</div>
           <div class="content">{{ 'MSG_ISSUE_NOTIFICATION' | translate }}</div>
         </div>
-        <button class="btn_medium_nav icon" (click)="close()">
+        <button type="button" class="btn_medium_nav icon" (click)="close()">
           <cos-icon name="close" [size]="24"></cos-icon>
         </button>
       </div>

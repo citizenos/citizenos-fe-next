@@ -35,7 +35,7 @@ import { NotificationService } from '../../../core/services/notification.service
         </div>
       } @else {
         <div class="image-preview">
-          <img [src]="previewUrl() || imageUrl()" alt="" />
+          <img [src]="previewUrl() || imageUrl()" alt="" loading="lazy"/>
         </div>
       }
 

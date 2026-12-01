@@ -55,7 +55,7 @@ export interface ConfirmDialogData {
           </div>
 
           <div class="dialog_close">
-            <button class="btn_dialog_close" [dialogClose]="undefined" [attr.aria-label]="'BTN_CLOSE' | translate">
+            <button type="button" class="btn_dialog_close" [dialogClose]="undefined" [attr.aria-label]="'BTN_CLOSE' | translate">
               <cos-icon name="nav-close"></cos-icon>
             </button>
           </div>
@@ -100,7 +100,7 @@ export interface ConfirmDialogData {
         <div class="dialog_content no_footer">
           <div class="button_wrap">
             @if (data.confirmBtn) {
-              <button class="btn_big_submit" [dialogClose]="true">{{ data.confirmBtn | translate }}</button>
+              <button type="button" class="btn_big_submit" [dialogClose]="true">{{ data.confirmBtn | translate }}</button>
             }
             @if (data.closeBtn) {
               <a [dialogClose]="false">{{ data.closeBtn | translate }}</a>

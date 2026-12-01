@@ -10,12 +10,12 @@ import {
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { marked } from 'marked';
+import type EasyMDE from 'easymde';
 import { DialogService } from '../dialog/dialog.service';
 import { MarkdownLinkDialogComponent } from './components/markdown-link-dialog/markdown-link-dialog.component';
 import { loadExternalStylesheet } from '../../core/utils/script-loader';
 import { sanitizeHtml } from '../../core/utils/sanitize-html';
 import { isSafeHttpUrl } from '../../core/utils/url-validation';
-import EasyMDE from 'easymde';
 
 type EasyMDEWithToolbar = EasyMDE & {
   toolbarElements?: {
@@ -46,10 +46,20 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
   private dialog = inject(DialogService);
 
   private easymde: EasyMDE | null = null;
+  private easyMDEClass: typeof EasyMDE | null = null;
+  private destroyed = false;
   private readonly CHAR_COUNTER_ELEMENT_CLASS_NAME = 'charCounter';
 
   ngOnInit(): void {
     loadExternalStylesheet('/assets/styles/easymde.css');
+    void this.initEditor();
+  }
+
+  private async initEditor(): Promise<void> {
+    const { default: EasyMDEConstructor } = await import('easymde');
+    if (this.destroyed) return;
+    this.easyMDEClass = EasyMDEConstructor;
+
     const placeholder =
       this.placeholder() ??
       this.el.nativeElement.attributes.getNamedItem('placeholder')?.value;
@@ -65,7 +75,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
           action: (editor: EasyMDE) => {
             const ed = editor as EasyMDEWithToolbar;
             if (ed.isPreviewActive()) {
-              EasyMDE.togglePreview(ed);
+              EasyMDEConstructor.togglePreview(ed);
               ed.toolbarElements?.write?.classList.add('tab-active');
               ed.toolbarElements?.preview?.classList.remove('active');
             }
@@ -79,7 +89,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
           action: (editor: EasyMDE) => {
             const ed = editor as EasyMDEWithToolbar;
             if (!ed.isPreviewActive()) {
-              EasyMDE.togglePreview(ed);
+              EasyMDEConstructor.togglePreview(ed);
               ed.toolbarElements?.write?.classList.remove('tab-active');
               ed.toolbarElements?.preview?.classList.add('active');
             }
@@ -95,13 +105,13 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
         '|',
         {
           name: 'unordered-list',
-          action: EasyMDE.toggleUnorderedList,
+          action: EasyMDEConstructor.toggleUnorderedList,
           className: 'fa md-right fa-list-ul',
           title: this.translate.instant('MDEDITOR_TOOLTIP_UNORDERED_LIST'),
         },
         {
           name: 'ordered-list',
-          action: EasyMDE.toggleOrderedList,
+          action: EasyMDEConstructor.toggleOrderedList,
           className: 'fa md-right fa-list-ol',
           title: this.translate.instant('MDEDITOR_TOOLTIP_ORDERED_LIST'),
         },
@@ -143,7 +153,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
       config.placeholder = this.translate.instant(placeholder);
     }
 
-    this.easymde = new EasyMDE(config as EasyMDE.Options);
+    this.easymde = new EasyMDEConstructor(config as EasyMDE.Options);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.easymde.codemirror.on('beforeChange', (cm: any, change: any) => { // CodeMirror types are complex, keeping any for now but narrowed in logic
@@ -175,6 +185,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     if (this.easymde) {
       this.easymde.toTextArea();
       this.easymde = null;
@@ -195,15 +206,24 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
   }
 
   private toggleStrikethrough() {
-    return () => { this.trimSelection(); if (this.easymde) EasyMDE.toggleStrikethrough(this.easymde); };
+    return () => {
+      this.trimSelection();
+      if (this.easymde && this.easyMDEClass) this.easyMDEClass.toggleStrikethrough(this.easymde);
+    };
   }
 
   private toggleItalic() {
-    return () => { this.trimSelection(); if (this.easymde) EasyMDE.toggleItalic(this.easymde); };
+    return () => {
+      this.trimSelection();
+      if (this.easymde && this.easyMDEClass) this.easyMDEClass.toggleItalic(this.easymde);
+    };
   }
 
   private toggleBold() {
-    return () => { this.trimSelection(); if (this.easymde) EasyMDE.toggleBold(this.easymde); };
+    return () => {
+      this.trimSelection();
+      if (this.easymde && this.easyMDEClass) this.easyMDEClass.toggleBold(this.easymde);
+    };
   }
 
   private toggleLink() {

@@ -67,7 +67,7 @@
             @if (group().imageUrl || uploadedImageUrl()) {
               <div id="image_area">
                 <div id="image_wrap">
-                  <img [src]="uploadedImageUrl() || group().imageUrl" alt="" />
+                  <img [src]="uploadedImageUrl() || group().imageUrl" alt="" loading="lazy"/>
                 </div>
                 <button type="button" class="icon_link" (click)="removeImage()">
                   <span class="bold">{{ 'COMPONENTS.GROUP_SETTINGS.INFO_SETTINGS_BTN_REMOVE_IMAGE' | translate }}</span>

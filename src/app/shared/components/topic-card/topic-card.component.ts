@@ -22,7 +22,7 @@ import { IconComponent } from '../icon/icon.component';
     <!-- Remove from group overlay -->
     @if (removable()) {
       <div class="remove_wrap">
-        <button class="btn_medium_submit" (click)="removeFromGroup($event)">
+        <button type="button" class="btn_medium_submit" (click)="removeFromGroup($event)">
           <cos-icon name="trash-filled" [size]="24" color="white"></cos-icon>
           <span translate="COMPONENTS.TOPICBOX.BTN_REMOVE_FROM_GROUP"></span>
         </button>

@@ -34,7 +34,7 @@
         <div class="delete_info_text bold">{{ 'MODALS.ADD_EMAIL_TXT_VERIFY' | translate }}</div>
       </form>
       <div class="button_wrap">
-        <button class="btn_big_submit" (click)="doUpdateProfile()" [disabled]="form.invalid">
+        <button type="button" class="btn_big_submit" (click)="doUpdateProfile()" [disabled]="form.invalid">
           {{ 'MODALS.ADD_EMAIL_LOG_IN' | translate }}
         </button>
         <button type="button" class="btn_link" (click)="logout()">{{ 'MODALS.ADD_EMAIL_LNK_CANCEL' | translate }}</button>

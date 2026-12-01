@@ -49,7 +49,7 @@ import { NotificationService } from '../../../core/services/notification.service
             }
           </div>
 
-          <button
+          <button type="button"
             class="cos-notification-close"
             (click)="dismiss(n.id)"
             aria-label="Dismiss"

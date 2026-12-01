@@ -43,7 +43,7 @@ import { NotificationComponent } from '../../../../shared/components/notificatio
         </div>
         <div class="dialog_info_wrap">
           <div id="help_us_box_wrap" class="dialog_info">
-            <a href="https://citizenos.com/get-involved/volunteer-translator" target="_blank" class="help_us_box">
+            <a href="https://citizenos.com/get-involved/volunteer-translator" target="_blank" class="help_us_box" rel="noopener noreferrer">
               <div class="illustration_who_politics">
                 <svg width="51" height="48" viewBox="0 0 51 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path fill-rule="evenodd" clip-rule="evenodd" d="M16.7144 31.1427C24.6042 31.1427 31.0001 24.7468 31.0001 16.857C31.0001 8.96722 24.6042 2.57129 16.7144 2.57129C8.82464 2.57129 2.42871 8.96722 2.42871 16.857C2.42871 19.6682 3.24072 22.2898 4.64298 24.4999L2.42871 31.1427L9.07152 28.9284C11.2817 30.3307 13.9032 31.1427 16.7144 31.1427Z" fill="white"/>

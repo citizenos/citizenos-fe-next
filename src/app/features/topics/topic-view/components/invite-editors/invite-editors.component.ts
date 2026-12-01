@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of, take, catchError, map } from 'rxjs';
-import { isEmail } from 'validator';
+import { isValidEmail as isEmail } from '../../../../../core/utils/validation';
 
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicService } from '../../../../../core/services/topic.service';

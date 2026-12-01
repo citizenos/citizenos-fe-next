@@ -64,7 +64,7 @@
       <div id="group_image_wrap">
         <div class="group_circle">
           @if (group.imageUrl) {
-            <img [src]="group.imageUrl" alt="" />
+            <img [src]="group.imageUrl" alt="" loading="lazy"/>
           } @else {
             <cos-initials [name]="group.name" [limit]="1"></cos-initials>
           }
@@ -78,7 +78,7 @@
               <div id="group_image_tablet_wrap">
                 <div class="group_circle">
                   @if (group.imageUrl) {
-                    <img [src]="group.imageUrl" alt="" />
+                    <img [src]="group.imageUrl" alt="" loading="lazy"/>
                   } @else {
                     <cos-initials [name]="group.name" [limit]="1"></cos-initials>
                   }
@@ -381,7 +381,7 @@
           <div class="row">
             <div class="name">
               @if (member.imageUrl) {
-                <img class="member_avatar" [src]="member.imageUrl" [alt]="member.name" />
+                <img class="member_avatar" [src]="member.imageUrl" [alt]="member.name" loading="lazy"/>
               } @else {
                 <cos-initials [name]="member.name" [limit]="1" class="member_initials"></cos-initials>
               }

@@ -13,12 +13,12 @@
               </svg>
       }
       @if (block().headerImage && (topic().imageUrl)) {
-      <button class="btn_medium_close bold" (click)="deleteTopicImage(); $event.stopPropagation();">
+      <button type="button" class="btn_medium_close bold" (click)="deleteTopicImage(); $event.stopPropagation();">
         <span class="link">{{ 'VIEWS.TOPIC_CREATE.HEADER_IMAGE_BTN_REMOVE' | translate }}</span>
         <cos-icon name="trash"></cos-icon>
       </button>
       } @else if (block().headerImage) {
-      <button class="btn_medium_close bold" (click)="toggleBlock('headerImage'); $event.stopPropagation();">
+      <button type="button" class="btn_medium_close bold" (click)="toggleBlock('headerImage'); $event.stopPropagation();">
         <span class="link">{{ 'VIEWS.TOPIC_CREATE.HEADER_IMAGE_BTN_CANCEL' | translate }}</span>
         <cos-icon name="close"></cos-icon>
       </button>

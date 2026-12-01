@@ -351,13 +351,13 @@
         <div class="section_header">
           <div class="small_heading" translate="VIEWS.DASHBOARD.NEWS_HEADER"></div>
           <a href="https://citizenos.com/news" target="_blank"
-            ><span translate="VIEWS.DASHBOARD.NEWS_LNK_VIEW_ALL"></span
+             rel="noopener noreferrer"><span translate="VIEWS.DASHBOARD.NEWS_LNK_VIEW_ALL"></span
             ><cos-icon name="arrow-next"></cos-icon>
           </a>
         </div>
         <div class="news_items_wrap">
           @for (i of [0, 1, 2, 3]; track i) {
-            <a [href]="news[i].link" target="_blank" class="news_item">
+            <a [href]="news[i].link" target="_blank" class="news_item" rel="noopener noreferrer">
               @if (news[i].imageUrl) {
                 <div class="news_image">
                   <img
@@ -383,7 +383,7 @@
         class="btn_medium_submit mobile_show"
         href="https://citizenos.com/news"
         target="_blank"
-      >{{ 'VIEWS.DASHBOARD.NEWS_LNK_VIEW_ALL' | translate }}</a>
+       rel="noopener noreferrer">{{ 'VIEWS.DASHBOARD.NEWS_LNK_VIEW_ALL' | translate }}</a>
       @if (true) {
         <div id="help_us">
           <div id="title" translate="VIEWS.DASHBOARD.HELP_US_HEADER"></div>
@@ -413,7 +413,7 @@
                 <circle cx="32.5" cy="31.5" r="1" fill="#2C3B47" />
               </svg>
               <a href="https://citizenos.com/get-involved/" target="_blank"
-                ><span translate="VIEWS.DASHBOARD.HELP_US_LNK_SHARE_STORY"></span
+                 rel="noopener noreferrer"><span translate="VIEWS.DASHBOARD.HELP_US_LNK_SHARE_STORY"></span
                 ><cos-icon name="arrow-next"></cos-icon>
               </a>
             </div>
@@ -447,7 +447,7 @@
                 />
               </svg>
               <a href="https://citizenos.com/donate/" target="_blank"
-                ><span translate="VIEWS.DASHBOARD.HELP_US_LNK_KEEP_PLATFORM_FREE"></span
+                 rel="noopener noreferrer"><span translate="VIEWS.DASHBOARD.HELP_US_LNK_KEEP_PLATFORM_FREE"></span
                 ><cos-icon name="arrow-next"></cos-icon>
               </a>
             </div>
@@ -509,7 +509,7 @@
                 />
               </svg>
               <a href="https://citizenos.com/get-involved/volunteer-translator" target="_blank"
-                ><span translate="VIEWS.DASHBOARD.HELP_US_LNK_VOLUNTEER_TO_TRANSLATE"></span
+                 rel="noopener noreferrer"><span translate="VIEWS.DASHBOARD.HELP_US_LNK_VOLUNTEER_TO_TRANSLATE"></span
                 ><cos-icon name="arrow-next"></cos-icon>
               </a>
             </div>

@@ -48,7 +48,7 @@ interface IdeaCommentWithParent extends IdeaComment {
             <div class="author_wrap">
               <div class="image_wrap">
                 @if (creator.imageUrl) {
-                  <img class="profile_image" [src]="creator.imageUrl" [alt]="creator.name" />
+                  <img class="profile_image" [src]="creator.imageUrl" [alt]="creator.name" loading="lazy"/>
                 } @else {
                   <div class="profile_image_filler">
                     <cos-initials [name]="creator.name || ''"></cos-initials>

@@ -22,7 +22,7 @@ import { ButtonComponent } from '../button/button.component';
       <div class="group_header">
         <div class="image_area">
           @if (group().imageUrl) {
-            <div class="group_icon"><img [src]="group().imageUrl" [alt]="group().name" /></div>
+            <div class="group_icon"><img [src]="group().imageUrl" [alt]="group().name" loading="lazy"/></div>
           } @else if (group().name) {
             <div class="initial_wrap">
               <cos-initials [name]="group().name" [limit]="1"></cos-initials>

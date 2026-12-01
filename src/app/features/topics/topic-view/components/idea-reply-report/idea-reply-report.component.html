@@ -22,7 +22,7 @@
           </div>
           <div class="profile_image_wrap">
             @if (data.argument.creator?.imageUrl || data.argument.author?.imageUrl) {
-              <img class="profile_image" [src]="data.argument.creator?.imageUrl || data.argument.author?.imageUrl" alt="" />
+              <img class="profile_image" [src]="data.argument.creator?.imageUrl || data.argument.author?.imageUrl" alt="" loading="lazy"/>
             } @else {
               <div class="profile_image_filler">
                 <cos-initials [name]="data.argument.creator?.name || data.argument.author?.name || ''"></cos-initials>

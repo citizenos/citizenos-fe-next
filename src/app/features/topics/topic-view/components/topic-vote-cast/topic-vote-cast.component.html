@@ -284,7 +284,7 @@
                   <div class="bold">{{ 'COMPONENTS.TOPIC_VOTE_CAST.VOTE_DELEGATED_TO' | translate }}</div>
                   <div class="profile_image_wrap">
                     @if (normalizedVote().delegation?.imageUrl) {
-                      <img class="profile_image" [src]="normalizedVote().delegation?.imageUrl" [alt]="normalizedVote().delegation?.name">
+                      <img class="profile_image" [src]="normalizedVote().delegation?.imageUrl" [alt]="normalizedVote().delegation?.name" loading="lazy">
                     } @else {
                       <div class="profile_image_filler">
                         @if (normalizedVote().delegation?.name) {

@@ -70,7 +70,7 @@
               <div class="row_cell_dialog image_cell">
                 <div class="profile_image_wrap">
                   @if (user.imageUrl) {
-                    <img class="profile_image" [src]="user.imageUrl" alt="" />
+                    <img class="profile_image" [src]="user.imageUrl" alt="" loading="lazy"/>
                   } @else {
                     <div class="profile_image_filler">
                       @if (user.name) {

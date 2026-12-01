@@ -98,7 +98,7 @@ export interface TopicInvite {
               <div class="topic_member">
                 <div class="profile_image_wrap">
                   @if (member.imageUrl) {
-                    <img class="profile_image" [src]="member.imageUrl" [attr.alt]="member.name || ''">
+                    <img class="profile_image" [src]="member.imageUrl" [attr.alt]="member.name || ''" loading="lazy">
                   } @else {
                     <div class="profile_image_filler small">
                       @if (member.name) {
@@ -122,7 +122,7 @@ export interface TopicInvite {
               <div class="topic_member disabled">
                 <div class="profile_image_wrap">
                   @if (invite.user?.imageUrl) {
-                    <img class="profile_image" [src]="invite.user!.imageUrl" [attr.alt]="invite.user.name || ''">
+                    <img class="profile_image" [src]="invite.user!.imageUrl" [attr.alt]="invite.user.name || ''" loading="lazy">
                   } @else {
                     <div class="profile_image_filler small">
                       @if (invite.user?.name) {
@@ -139,7 +139,7 @@ export interface TopicInvite {
       }
 
       @if (topicService.canDelete(topic())) {
-        <button class="btn_medium_secondary bold" (click)="inviteEditors.emit()">{{ 'VIEWS.TOPIC_CREATE.BTN_INVITE_CO_EDITORS' | translate }}</button>
+        <button type="button" class="btn_medium_secondary bold" (click)="inviteEditors.emit()">{{ 'VIEWS.TOPIC_CREATE.BTN_INVITE_CO_EDITORS' | translate }}</button>
       }
     </div>
   `,

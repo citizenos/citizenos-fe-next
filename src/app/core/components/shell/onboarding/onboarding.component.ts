@@ -260,7 +260,7 @@ import { UserStore } from '../../../state/user.store';
             </div>
             <div class="dialog_content no_footer">
               <div class="button_wrap">
-                <button class="btn_big_submit" (click)="takeTour()">{{ 'COMPONENTS.ONBOARDING.BTN_SUBMIT' | translate }}</button>
+                <button type="button" class="btn_big_submit" (click)="takeTour()">{{ 'COMPONENTS.ONBOARDING.BTN_SUBMIT' | translate }}</button>
                 <a role="button" tabindex="0" (click)="uiState.showOnboarding.set(false)" (keydown.enter)="uiState.showOnboarding.set(false)">{{ 'COMPONENTS.ONBOARDING.BTN_CANCEL' | translate }}</a>
               </div>
             </div>

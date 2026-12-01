@@ -13,11 +13,11 @@
     >
       <div actions class="buttons_wrap tablet_hidden">
         @if (topic()?.id) {
-          <a class="btn_medium_plain icon" [href]="getDownloadUrl()" target="_blank">
+          <a class="btn_medium_plain icon" [href]="getDownloadUrl()" target="_blank" rel="noopener noreferrer">
             <cos-icon name="download" [size]="24"></cos-icon>
           </a>
           @if (topicService.canDelete($any(topic()))) {
-            <button class="btn_medium_plain icon" (click)="deleteTopic.emit()">
+            <button type="button" class="btn_medium_plain icon" (click)="deleteTopic.emit()">
               <cos-icon name="trash" [size]="24"></cos-icon>
             </button>
           }
@@ -41,11 +41,11 @@
     <div class="items_row">
       <div class="footer-left">
         @if (isEditMode()) {
-          <button class="btn_medium_submit_ghost icon" (click)="footerClose.emit()">
+          <button type="button" class="btn_medium_submit_ghost icon" (click)="footerClose.emit()">
             <cos-icon name="close" [size]="24"></cos-icon>
           </button>
         } @else if (!isFirstStep()) {
-          <button class="btn_medium_submit_ghost icon" (click)="footerBack.emit()">
+          <button type="button" class="btn_medium_submit_ghost icon" (click)="footerBack.emit()">
             <cos-icon name="arrow-left" [size]="24"></cos-icon>
           </button>
         }
@@ -53,11 +53,11 @@
       <div class="footer-right">
         @if (isEditMode()) {
           @if (!isFirstStep()) {
-            <button class="btn_medium_submit_ghost icon" (click)="footerBack.emit()">
+            <button type="button" class="btn_medium_submit_ghost icon" (click)="footerBack.emit()">
               <cos-icon name="arrow-left" [size]="24"></cos-icon>
             </button>
           }
-          <button
+          <button type="button"
             class="btn_medium_submit icon"
             [class.disabled]="isNextDisabled() || isLastStep()"
             [disabled]="isNextDisabled() || isLastStep()"
@@ -65,7 +65,7 @@
           >
             <cos-icon name="arrow-right" [size]="24"></cos-icon>
           </button>
-          <button
+          <button type="button"
             class="btn_medium_submit icon"
             [class.disabled]="isNextDisabled()"
             [disabled]="isNextDisabled()"
@@ -74,10 +74,10 @@
             {{ (domainType() === 'vote' ? 'VIEWS.VOTE_CREATE.FOOTER_BTN_SAVE_CHANGES_AND_PUBLISH' : 'VIEWS.TOPIC_CREATE.FOOTER_BTN_SAVE_CHANGES_AND_PUBLISH') | translate }}
           </button>
         } @else {
-          <button class="btn_medium_secondary" (click)="saveDraft.emit()">
+          <button type="button" class="btn_medium_secondary" (click)="saveDraft.emit()">
             {{ 'VIEWS.TOPIC_CREATE.FOOTER_BTN_SAVE_AS_DRAFT' | translate }}
           </button>
-          <button
+          <button type="button"
             class="btn_medium_submit"
             [class.disabled]="isNextDisabled()"
             [disabled]="isNextDisabled()"

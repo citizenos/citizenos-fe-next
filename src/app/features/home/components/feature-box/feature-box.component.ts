@@ -58,7 +58,7 @@ import { AuthDialogService } from '../../../../core/services/auth-dialog.service
         </div>
         <div [innerHTML]="'VIEWS.HOME.FEATURE_'+feature()+'_FOOTER_INFO' | uppercase | translate"></div>
       </div>
-      <button [ngClass]="'btn_medium_' + feature()" (click)="btnClick()"
+      <button type="button" [ngClass]="'btn_medium_' + feature()" (click)="btnClick()"
         [innerHTML]="'VIEWS.HOME.FEATURE_' + feature() + '_FOOTER_BTN' | uppercase | translate"></button>
     </div>
   `,

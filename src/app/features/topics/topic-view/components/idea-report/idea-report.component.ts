@@ -54,7 +54,7 @@ export interface IdeaReportData {
               </div>
               <div class="profile_image_wrap">
                 @if (data.idea?.author?.imageUrl) {
-                  <img class="profile_image" [src]="data.idea!.author!.imageUrl" alt="" />
+                  <img class="profile_image" [src]="data.idea!.author!.imageUrl" alt="" loading="lazy"/>
                 } @else {
                   <div class="profile_image_filler">
                     <cos-initials [name]="data.idea?.author?.name || ''"></cos-initials>

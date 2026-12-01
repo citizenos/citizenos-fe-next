@@ -80,11 +80,11 @@ export interface FilterConfig {
         </div>
       </div>
       <div class="filter_control_buttons">
-        <button class="btn_big_secondary" (click)="moreFilters.update(v => !v)" aria-label="Toggle Filters">
+        <button type="button" class="btn_big_secondary" (click)="moreFilters.update(v => !v)" aria-label="Toggle Filters">
           <cos-icon [name]="moreFilters() ? 'chevron-up' : 'chevron-down'"></cos-icon>
         </button>
         @if (hasActiveFilters()) {
-          <button class="btn_big_secondary" (click)="clearAll()" aria-label="Reset Filters">
+          <button type="button" class="btn_big_secondary" (click)="clearAll()" aria-label="Reset Filters">
             <cos-icon name="refresh"></cos-icon>
           </button>
         }
@@ -96,7 +96,7 @@ export interface FilterConfig {
       <div class="dropdown mobile_filters_selection" [ngClass]="{'dropdown_active': mobileFiltersOpen()}">
         <div class="selection" tabindex="0" (click)="mobileFiltersOpen.set(!mobileFiltersOpen())" (keydown.enter)="mobileFiltersOpen.set(!mobileFiltersOpen())">
           <div class="selected_item">{{ 'COMPONENTS.PUBLIC_TOPICS.LBL_FILTER' | translate | titlecase }}</div>
-          <button class="btn_medium_plain icon" aria-label="Toggle mobile filter menu">
+          <button type="button" class="btn_medium_plain icon" aria-label="Toggle mobile filter menu">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M17 10L12 15L7 10" stroke="#2C3B47" stroke-width="2" stroke-linecap="round" />
             </svg>

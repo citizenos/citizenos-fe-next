@@ -243,7 +243,7 @@
         @for (image of newImages(); track i; let i = $index) {
           <div class="image">
             <div class="image_data">
-              <img [src]="image.link" [alt]="image.name" />
+              <img [src]="image.link" [alt]="image.name" loading="lazy"/>
               <a class="name">{{ image.name }}</a>
             </div>
             <button type="button" class="btn_small_plain icon" (click)="removeNewImage(i)">
@@ -275,7 +275,7 @@
         @for (image of images(); track image.id; let i = $index) {
           <div class="image">
             <div class="image_data">
-              <img [src]="image.link" [alt]="image.name" />
+              <img [src]="image.link" [alt]="image.name" loading="lazy"/>
               <a class="name">{{ image.name }}</a>
             </div>
             <button type="button" class="btn_small_plain icon" (click)="removeImage(image, i)">

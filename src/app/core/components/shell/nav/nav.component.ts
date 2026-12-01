@@ -31,7 +31,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
         </a>
       </div>
       <div class="nav_mobile_actions">
-        <button class="nav_icon_btn" (click)="uiState.showHelp.update(v => !v)" [attr.aria-label]="'DEFAULT.NAV.LNK_HELP' | translate">
+        <button type="button" class="nav_icon_btn" (click)="uiState.showHelp.update(v => !v)" [attr.aria-label]="'DEFAULT.NAV.LNK_HELP' | translate">
           <div class="icon_wrap">
             <cos-icon name="help" [size]="24"></cos-icon>
             @if (helpExtraInfo()) {
@@ -39,7 +39,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
             }
           </div>
         </button>
-        <button class="nav_icon_btn" (click)="toggleNav()" [attr.aria-label]="'COMPONENTS.ACCESSIBILITY.NAV_TOGGLE' | translate" [attr.aria-expanded]="showNav()"
+        <button type="button" class="nav_icon_btn" (click)="toggleNav()" [attr.aria-label]="'COMPONENTS.ACCESSIBILITY.NAV_TOGGLE' | translate" [attr.aria-expanded]="showNav()"
           [cosTourItem]="{tourid: ['dashboard_mobile', 'dashboard_tablet'], index: 3, position: 'bottom'}">
           @if (!showNav()) {
             <cos-icon name="nav-menu" [size]="24"></cos-icon>
@@ -283,7 +283,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
               </div>
               <span>{{ 'DEFAULT.NAV.LNK_HELP' | translate }}</span>
             </button>
-            <a class="nav_item" [href]="lnkAbout()" target="_blank">
+            <a class="nav_item" [href]="lnkAbout()" target="_blank" rel="noopener noreferrer">
                <div class="icon_wrap">
                 <cos-icon name="about" [size]="16"></cos-icon>
               </div>

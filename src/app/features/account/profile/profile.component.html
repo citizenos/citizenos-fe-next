@@ -44,7 +44,7 @@
           @if (uploadedImage(); as file) {
             <cos-image-editor [width]="160" [heigth]="160" [file]="file" (item)="updateUserImage($event)"></cos-image-editor>
           } @else if (formModel().imageUrl) {
-            <img id="profile_image" [src]="formModel().imageUrl" [alt]="formModel().name">
+            <img id="profile_image" [src]="formModel().imageUrl" [alt]="formModel().name" loading="lazy">
           } @else {
             <div class="profile_image_filler">
               <cos-initials [name]="formModel().name"></cos-initials>
@@ -220,12 +220,12 @@
         @for (topic of topicNotificationService.items(); track topic.topicId) {
         <div class="row_list">
           <div class="row_cell">
-            <a class="blue_link" [routerLink]="['/topics', topic.topicId]" target="_blank">{{topic.title}}</a>
+            <a class="blue_link" [routerLink]="['/topics', topic.topicId]" target="_blank" rel="noopener noreferrer">{{topic.title}}</a>
           </div>
           <div class="row_cell">
             <cos-toggle [textOn]="'TOGGLE_ON' | translate" [textOff]="'TOGGLE_OFF' | translate"
               [model]="topic.allowNotifications" (toggleClick)="toggleTopicNotifications(topic)"></cos-toggle>
-            <button class="btn_medium_plain icon">
+            <button type="button" class="btn_medium_plain icon">
               <cos-icon name="profile-icon-4-legacy" size="16"></cos-icon>
             </button>
           </div>

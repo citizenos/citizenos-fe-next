@@ -62,7 +62,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
         <div id="donate_wrap">
           <div class="donate_item" id="donate_icon"></div>
           <div class="donate_item" id="donate_text">{{ 'DONATE_TXT' | translate }}</div>
-          <a class="donate_item" id="donate_button" target="_blank" [href]="lnkDonate()">{{ 'DONATE_BTN' | translate }}</a>
+          <a class="donate_item" id="donate_button" target="_blank" [href]="lnkDonate()" rel="noopener noreferrer">{{ 'DONATE_BTN' | translate }}</a>
         </div>
       }
 

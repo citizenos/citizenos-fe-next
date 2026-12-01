@@ -23,6 +23,7 @@ import { UserStore } from '../../../../core/state/user.store';
 import { of, switchMap, take } from 'rxjs';
 import { SearchResults } from '../../../../core/interfaces/search';
 import { KeyValuePipe } from '@angular/common';
+import { isValidEmail as isEmail } from '../../../../core/utils/validation';
 
 export interface GroupInviteUser {
   userId: string;
@@ -41,8 +42,6 @@ export interface SearchResultUser {
 }
 
 const EMAIL_SEPARATOR = /[;,\s]/ig;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-function isEmail(s: string) { return EMAIL_RE.test(s.trim()); }
 
 @Component({
   selector: 'cos-group-invite-dialog',

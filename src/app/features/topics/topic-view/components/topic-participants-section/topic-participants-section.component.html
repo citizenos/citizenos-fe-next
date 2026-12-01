@@ -17,7 +17,7 @@
           @if (members()[index]) {
             <div class="avatar">
               @if (members()[index].imageUrl) {
-                <img [src]="members()[index].imageUrl" [alt]="members()[index].name || ''" />
+                <img [src]="members()[index].imageUrl" [alt]="members()[index].name || ''" loading="lazy"/>
               } @else {
                 <div class="profile_image_filler">
                   <cos-initials [name]="members()[index].name || ''" />

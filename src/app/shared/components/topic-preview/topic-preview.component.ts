@@ -47,7 +47,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
       @if (topic(); as t) {
         @if (t.imageUrl) {
           <div class="topic_image">
-            <img [src]="t.imageUrl" [alt]="t.title || ''" />
+            <img [src]="t.imageUrl" [alt]="t.title || ''" loading="lazy"/>
           </div>
         }
 
