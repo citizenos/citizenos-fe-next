@@ -7,10 +7,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```sh
-npm start          # Dev server (ng serve) at http://localhost:4200
-npm run build      # Production build → dist/
+npm run dev        # Dev server (ng serve) at https://dev.citizenos.com:4200
+npm start          # Production Express server (node server.js)
+npm run build      # Generate config.json via prebuild.js + production build → dist/
+npx ng build       # Production build without modifying assets/config/config.json
 npm test           # Run all unit tests via ng test (uses Angular compiler)
-npm run lint       # Run ESLint
+npm run lint       # Run ESLint (0 errors, 0 warnings enforced)
 npm run e2e        # Playwright end-to-end tests
 npm run e2e:ui     # Playwright UI mode (interactive)
 ```
@@ -26,13 +28,18 @@ npx ng test --no-watch --include src/app/path/to/file.spec.ts
 
 Every new or migrated component must satisfy:
 
-- No `CommonModule` import
+- No `CommonModule` import (import explicit pipes/directives instead)
+- No `@angular/animations` or `RouterModule` (use CSS transitions and explicit `RouterLink` / `RouterOutlet` / `RouterLinkActive`)
 - `inject()` DI — no constructor injection
-- `signal()` / `computed()` for local state — no `new BehaviorSubject()` in components
+- `@Service()` for root-provided services
+- `signal()` / `computed()` for local state — no `new BehaviorSubject()` in components or new registries
+- `takeUntilDestroyed()` for RxJS subscriptions in components; `shareReplay({ bufferSize: 1, refCount: true })` for shared streams
 - `@if` / `@for` / `@else` / `@empty` — not `*ngIf` / `*ngFor`
 - `ChangeDetectionStrategy.OnPush` on every component
 - `standalone: true` on every component
 - No unused imports
+- `@ngx-translate` v18 signal API (`translate.currentLang()`, `translate.getFallbackLang()`, `TranslatePipe`, `TranslateDirective`)
+- Sanitize raw HTML with `sanitizeHtml()` (`dompurify` in `src/app/core/utils/sanitize-html.ts`) and validate redirect/external URLs with helpers in `src/app/core/utils/url-validation.ts`
 
 ## Correction: `ItemsListService` has a `reset()` method
 
@@ -45,22 +52,11 @@ Despite what the parent CLAUDE.md says, `ItemsListService` **does** have a `rese
 - Use proper domain interfaces, `Partial<T>`, or explicitly define proper object shapes. If absolutely necessary, cast through `unknown` to a more specific type.
 - When writing tests, supply proper mock objects adhering to strict interface definitions rather than casting partial mock data as `any`.
 
-## Tracking Files
+## Verification Status
 
-- **`MIGRATION-AGENT-CHECKLIST.md`** — per-component migration status (Account, Groups, Topics). Check before starting any migration work.
-- **`ESLINT-CLEANUP.md`** — prioritised ESLint fix list (P0→P3). Mark items `[x]` as done; work top-to-bottom.
-- **`TASKS.md`** (repo root, one level up) — active task tracking for the whole monorepo. Use this instead of TodoWrite.
-
-## Known Pre-existing Test Failures (do not chase)
-
-These fail before your changes and are not your responsibility:
-
-- `page-list-header.component.spec.ts` — NG0950 (4 tests)
-- `list-filter-toolbar.component.spec.ts` — DOM query count (1 test)
-- `create-menu.component.spec.ts` — TranslatePipe mock (3 tests)
-- `pagination.component.spec.ts` — `pages()` returns `[]` (8 tests)
-- `icon.component.spec.ts` — NG0950 (4 tests)
-- `nav.component.spec.ts`, `topic-header.component.spec.ts` — external template resolution
+- Node 26 (`engines.node: 26.x`) is required by Angular CLI 22.
+- All unit test suites (`218` test files, `1788` tests via `npx ng test --watch=false`) and ESLint (`npm run lint`, `0` errors / `0` warnings) pass cleanly.
+- `vitest.config.ts` and `src/test-setup.ts` were removed; unit tests run through `@angular/build:unit-test` configured in `angular.json`.
 
 ## Dialog System Quick Reference
 
