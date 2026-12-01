@@ -20,7 +20,6 @@
       "style-src": [
         "self",
         "inline",
-        "'sha256-PbCqj2GWszK09EPTGc+Y9YN3Gagm6CylUWxhiz+kSvU='",
         "https://fonts.googleapis.com"
       ],
       "script-src-elem": [
