@@ -1,8 +1,8 @@
-import { Service, inject, PLATFORM_ID, DestroyRef } from '@angular/core';
+import { Service, inject, PLATFORM_ID, DestroyRef, DOCUMENT } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { DOCUMENT, Location, PlatformLocation, isPlatformBrowser } from '@angular/common';
+import { Location, PlatformLocation, isPlatformBrowser } from '@angular/common';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SUPPORTED_LANGUAGES } from '../resolvers/language.resolver';
@@ -31,12 +31,14 @@ export class SeoService {
   init() {
     this.translate.addLangs(SUPPORTED_LANGUAGES);
     this.previousPath = (this.router.url || '').split(/[?#]/)[0];
+    this.syncDocumentLang(this.translate.currentLang() || this.translate.getFallbackLang() || 'en');
     this.setDefaultMetaInfo();
 
     // Listen to language changes so titles and descriptions update dynamically
     this.translate.onLangChange
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe((event) => {
+        this.syncDocumentLang(event.lang);
         this.applyTitle();
         this.updateMeta(this.currentDescriptionKey, this.currentKeywordsKey);
         this.createRelUrls();
@@ -110,6 +112,12 @@ export class SeoService {
     });
   }
 
+  private syncDocumentLang(lang: string | null | undefined) {
+    if (lang && this.document?.documentElement) {
+      this.document.documentElement.lang = lang;
+    }
+  }
+
   createRelUrls(url?: string) {
     const currentUrl = url || this.router.url;
     const langs = this.translate.getLangs().length ? this.translate.getLangs() : SUPPORTED_LANGUAGES;
@@ -132,6 +140,29 @@ export class SeoService {
       }
       link.setAttribute('href', fullUrl);
     });
+
+    const defaultParts = currentUrl.split('/');
+    if (defaultParts.length > 1) {
+      defaultParts[1] = 'en';
+    }
+    const defaultUrl = this.getAbsoluteUrl(defaultParts.join('/'));
+    let xDefaultLink: HTMLLinkElement | null = this.document.querySelector('link[rel="alternate"][hreflang="x-default"]');
+    if (!xDefaultLink) {
+      xDefaultLink = this.document.createElement('link');
+      xDefaultLink.setAttribute('rel', 'alternate');
+      xDefaultLink.setAttribute('hreflang', 'x-default');
+      this.document.head.appendChild(xDefaultLink);
+    }
+    xDefaultLink.setAttribute('href', defaultUrl);
+
+    const canonicalUrl = this.getAbsoluteUrl(currentUrl);
+    let canonicalLink: HTMLLinkElement | null = this.document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = this.document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      this.document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
   }
 
   getBaseUrl(): string {

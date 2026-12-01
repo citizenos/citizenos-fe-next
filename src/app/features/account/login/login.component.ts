@@ -65,7 +65,7 @@ import { getSafeRedirectUrl } from '../../../core/utils/url-validation';
             <cos-input
               [placeholder]="'COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_EMAIL' | translate"
               [hasError]="loginForm.email().invalid() && loginForm.email().touched()"
-              [errorMessage]="'Invalid email address'"
+              [errorMessage]="'COMPONENTS.REGISTER_FORM.ERROR_EMAIL' | translate"
             >
               <input type="email" [formField]="loginForm.email" [placeholder]="('COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_EMAIL' | translate) + ' *'">
             </cos-input>
@@ -75,7 +75,7 @@ import { getSafeRedirectUrl } from '../../../core/utils/url-validation';
             <cos-input
               [placeholder]="'COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_PASSWORD' | translate"
               [hasError]="loginForm.password().invalid() && loginForm.password().touched()"
-              [errorMessage]="'Password is required'"
+              [errorMessage]="'COMPONENTS.LOGIN_FORM.ERROR_PASSWORD_REQUIRED' | translate"
             >
               <input [type]="showPassword() ? 'text' : 'password'" [formField]="loginForm.password" [placeholder]="('COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_PASSWORD' | translate) + ' *'">
               <button type="button" class="view_password" (click)="togglePassword()" [attr.aria-label]="(showPassword() ? 'CONTROL.HIDE' : 'CONTROL.SHOW') | translate">

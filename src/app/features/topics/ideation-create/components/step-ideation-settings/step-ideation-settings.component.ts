@@ -175,6 +175,7 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
                 [limit]="0"
                 name="idea_template"
                 id="idea_template"
+                [attr.aria-label]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
                 [item]="ideation().template || ''"
                 (itemChange)="updateTemplate($event)"
                 [placeholder]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"

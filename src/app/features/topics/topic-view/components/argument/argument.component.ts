@@ -1,9 +1,9 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import {
   Component, input, model, output, signal, inject, ChangeDetectionStrategy,
-  ViewChild, ElementRef, forwardRef, computed, PLATFORM_ID
+  ViewChild, ElementRef, forwardRef, computed, PLATFORM_ID, DOCUMENT
 } from '@angular/core';
-import { DatePipe, isPlatformBrowser, DOCUMENT } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { timer, take } from 'rxjs';

@@ -23,6 +23,7 @@ import { NotificationService } from '../../../core/services/notification.service
             #imageUpload
             id="image_upload_input"
             type="file"
+            [attr.aria-label]="'VIEWS.TOPIC_CREATE.HEADER_IMAGE_UPLOAD_BTN' | translate"
             accept="image/gif,image/jpeg,image/png,image/svg+xml"
             (change)="onFileSelect()"
           />

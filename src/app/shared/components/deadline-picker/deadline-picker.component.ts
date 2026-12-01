@@ -37,6 +37,7 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
                   <input
                     class="time_input"
                     type="number"
+                    aria-label="Hours"
                     [min]="minHours()"
                     [max]="maxHours()"
                     [ngModel]="endsAtH()"
@@ -46,6 +47,7 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
                   <input
                     class="time_input"
                     type="number"
+                    aria-label="Minutes"
                     min="0"
                     max="59"
                     step="5"

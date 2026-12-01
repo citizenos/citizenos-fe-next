@@ -1,14 +1,13 @@
 import { NoFeatureYetComponent } from '../../../../../shared/components/no-feature-yet/no-feature-yet.component';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import {
-  Component, input, signal, inject, ChangeDetectionStrategy, computed, effect, PLATFORM_ID
+  Component, input, signal, inject, ChangeDetectionStrategy, computed, effect, PLATFORM_ID, DOCUMENT
 } from '@angular/core';
-import { DatePipe, TitleCasePipe, DOCUMENT } from '@angular/common';
+import { DatePipe, TitleCasePipe, isPlatformBrowser } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { switchMap, of, take, tap, timer } from 'rxjs';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { toSignal, rxResource } from '@angular/core/rxjs-interop';
-import { isPlatformBrowser } from '@angular/common';
 
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicService } from '../../../../../core/services/topic.service';

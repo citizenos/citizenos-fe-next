@@ -1,8 +1,7 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, DOCUMENT } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ConfigStore } from './core/state/config.store';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DOCUMENT } from '@angular/common';
 import { SeoService } from './core/services/seo.service';
 
 @Component({

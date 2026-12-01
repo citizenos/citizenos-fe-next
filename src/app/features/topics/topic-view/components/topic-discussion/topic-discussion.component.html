@@ -245,7 +245,7 @@
 
     <div id="arguments">
       @if (loading() && !arguments().length) {
-      <div class="loading-placeholder">Loading...</div>
+      <div class="loading-placeholder">{{ 'COMPONENTS.TOPIC_DISCUSSION.LBL_LOADING' | translate }}</div>
       }
 
       @for (argument of flattenedArguments(); track argument.id) {

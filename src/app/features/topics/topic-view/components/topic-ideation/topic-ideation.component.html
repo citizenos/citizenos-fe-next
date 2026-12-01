@@ -376,7 +376,7 @@
               </div>
 
               @if (activeMobileFilter() !== null) {
-                <div class="overlay" tabindex="0" role="button" (click)="closeMobileFilter()" (keydown.enter)="closeMobileFilter()"></div>
+                <div class="overlay" tabindex="-1" role="presentation" (click)="closeMobileFilter()"></div>
                 <div class="mobile_filters_wrap filters_wrap active">
                   @if (activeMobileFilter() === 'type') {
                     <div class="options button_options">

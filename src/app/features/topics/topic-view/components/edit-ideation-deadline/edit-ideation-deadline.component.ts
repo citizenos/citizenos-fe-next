@@ -25,7 +25,7 @@ interface EditIdeationDeadlineDialogData {
     DeadlinePickerComponent
   ],
   template: `
-    <div class="overlay" (click)="dialogRef.close()" (keydown.enter)="dialogRef.close()" tabindex="0" role="button"></div>
+    <div class="overlay" (click)="dialogRef.close()" tabindex="-1" role="presentation"></div>
     <div class="dialog_wrap">
       <div class="dialog">
         <div class="dialog_header ideation">

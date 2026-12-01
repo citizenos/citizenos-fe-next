@@ -433,7 +433,7 @@
     }
 
   @if (mobileActions()) {
-    <div class="overlay" (click)="mobileActions.set(false)" (keydown.enter)="mobileActions.set(false)" role="button" tabindex="0" [attr.aria-label]="'BTN_CLOSE' | translate"></div>
+    <div class="overlay" (click)="mobileActions.set(false)" role="presentation" tabindex="-1"></div>
   }
   <div class="mobile_actions_wrap mobile_show" [class.show]="mobileActions()">
     <div class="heading_wrap">

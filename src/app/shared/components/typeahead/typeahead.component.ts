@@ -102,6 +102,7 @@ export class TypeaheadSelectDirective  {
         #input
         type="text"
         autocomplete="off"
+        [attr.aria-label]="placeholder() || ''"
         [placeholder]="placeholder() || ''"
         [ngModel]="term()"
         (ngModelChange)="term.set($event); onQuery()"

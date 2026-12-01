@@ -60,6 +60,7 @@ export default defineConfig({
         'auth-dialog.spec.ts',
         'invitation-join.spec.ts',
         'mobile-responsive.spec.ts',
+        'accessibility.spec.ts',
       ],
     },
 
