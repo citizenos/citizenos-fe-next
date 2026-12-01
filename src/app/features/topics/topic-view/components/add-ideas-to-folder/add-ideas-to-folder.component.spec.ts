@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddIdeasToFolderComponent } from './add-ideas-to-folder.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { of } from 'rxjs';
@@ -59,11 +59,11 @@ describe('AddIdeasToFolderComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        AddIdeasToFolderComponent,
-        TranslateModule.forRoot(),
+        AddIdeasToFolderComponent, 
         NoopAnimationsModule
       ],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DIALOG_DATA, useValue: mockDialogData }

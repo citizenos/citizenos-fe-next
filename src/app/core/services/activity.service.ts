@@ -352,7 +352,7 @@ export class ActivityService {
 
   handleActivityRedirect(activity: ActivityItem): void {
     if (!activity.data) return;
-    const lang = this.translate.currentLang;
+    const lang = (this.translate.currentLang() || 'en');
     const { type: activityType } = activity.data;
     const object = this.getActivityObject(activity);
     const target = activity.data.target;

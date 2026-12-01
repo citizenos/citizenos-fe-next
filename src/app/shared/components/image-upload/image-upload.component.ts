@@ -1,11 +1,11 @@
 import { Component, input, output, signal, inject, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'cos-image-upload',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="image-upload">

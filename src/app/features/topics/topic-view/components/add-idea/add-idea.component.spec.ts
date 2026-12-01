@@ -13,7 +13,7 @@ import { DialogService } from '../../../../../shared/dialog';
 import { AnonymousDialogComponent } from '../anonymous-dialog/anonymous-dialog.component';
 import { CloseWithoutSavingDialogComponent } from '../close-without-saving-dialog/close-without-saving-dialog.component';
 import { of, throwError } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { Ideation } from '../../../../../core/interfaces/ideation';
 import { Idea, IdeaStatus } from '../../../../../core/interfaces/idea';
@@ -69,8 +69,9 @@ describe('AddIdeaComponent', () => {
       close: vi.fn(),
     });
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: UploadService, useValue: { upload: vi.fn() } },
@@ -78,8 +79,7 @@ describe('AddIdeaComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: {} },
         { provide: AuthDialogService, useValue: mockAuthDialog },
-        { provide: DialogService, useValue: mockDialogService },
-      ],
+        { provide: DialogService, useValue: mockDialogService }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

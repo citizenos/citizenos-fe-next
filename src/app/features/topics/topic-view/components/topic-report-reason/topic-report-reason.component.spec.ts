@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { TopicReportReasonComponent } from './topic-report-reason.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -20,13 +20,13 @@ describe('TopicReportReasonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TopicReportReasonComponent, TranslateModule.forRoot()],
+      imports: [TopicReportReasonComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: MOCK_DATA },
-        { provide: DialogRef, useValue: { close: () => { return; } } },
-      ],
+        { provide: DialogRef, useValue: { close: () => { return; } } }],
     })
-      .overrideComponent(TopicReportReasonComponent, { set: { imports: [TranslateModule, UpperCasePipe, MockIconComponent] } })
+      .overrideComponent(TopicReportReasonComponent, { set: { imports: [UpperCasePipe, MockIconComponent, TranslatePipe] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(TopicReportReasonComponent);

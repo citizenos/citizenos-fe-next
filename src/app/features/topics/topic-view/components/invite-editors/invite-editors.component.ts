@@ -2,7 +2,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
 import { Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRef } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of, take, catchError, map } from 'rxjs';
 import { isEmail } from 'validator';
@@ -34,8 +34,16 @@ export interface EditorMember {
   selector: 'app-invite-editors',
   standalone: true,
   imports: [
-    UpperCasePipe, FormsModule, TranslateModule, DialogCloseDirective,
-    InitialsComponent, InputComponent, CosDropdownDirective, PaginationComponent, IconComponent],
+    UpperCasePipe,
+    FormsModule,
+    TranslatePipe,
+    DialogCloseDirective,
+    InitialsComponent,
+    InputComponent,
+    CosDropdownDirective,
+    PaginationComponent,
+    IconComponent
+  ],
   templateUrl: './invite-editors.component.html',
   styleUrls: ['./invite-editors.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

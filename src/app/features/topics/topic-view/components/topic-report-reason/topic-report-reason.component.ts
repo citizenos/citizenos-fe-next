@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -16,7 +16,7 @@ export interface TopicReportReasonData {
 @Component({
   selector: 'app-topic-report-reason',
   standalone: true,
-  imports: [TranslateModule, IconComponent, DialogCloseDirective, UpperCasePipe],
+  imports: [TranslatePipe, IconComponent, DialogCloseDirective, UpperCasePipe],
   templateUrl: './topic-report-reason.component.html',
   styleUrls: ['./topic-report-reason.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

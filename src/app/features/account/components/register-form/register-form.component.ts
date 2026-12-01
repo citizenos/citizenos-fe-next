@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { form, FormRoot, FormField, required, email, minLength, validate } from '@angular/forms/signals';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../../core/state/user.store';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
@@ -18,7 +18,7 @@ import { EstEidComponent } from '../../login/esteid/esteid.component';
     FormRoot,
     FormField,
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonComponent,
     InputComponent,
     IconComponent,
@@ -249,7 +249,7 @@ export class RegisterFormComponent {
   onSwitchToLogin() {
     this.switchToLogin.emit();
     if (!this.isDialog()) {
-      const lang = this.translate.currentLang || this.translate.defaultLang || 'en';
+      const lang = this.translate.currentLang() || this.translate.getFallbackLang() || 'en';
       this.router.navigate(['/', lang, 'account', 'login']);
     }
   }
@@ -286,7 +286,7 @@ export class RegisterFormComponent {
         if (redirect) {
           window.location.href = redirect;
         } else {
-          this.router.navigate(['/', this.translate.currentLang, 'dashboard']);
+          this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'dashboard']);
         }
       }
     } catch {

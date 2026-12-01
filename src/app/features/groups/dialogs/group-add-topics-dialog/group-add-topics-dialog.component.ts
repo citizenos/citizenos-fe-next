@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DialogCloseDirective } from '../../../../shared/dialog';
@@ -19,7 +19,7 @@ const LEVELS = ['read', 'admin'];
   selector: 'cos-group-add-topics-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, TypeaheadComponent, TypeaheadItemDirective, TypeaheadSelectDirective, DropdownComponent, IconComponent, DialogCloseDirective],
+  imports: [TranslatePipe, TypeaheadComponent, TypeaheadItemDirective, TypeaheadSelectDirective, DropdownComponent, IconComponent, DialogCloseDirective],
   templateUrl: './group-add-topics-dialog.component.html',
   styleUrls: ['./group-add-topics-dialog.component.scss'],
 })

@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ImageUploadComponent } from './image-upload.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 
 describe('ImageUploadComponent', () => {
@@ -10,7 +10,8 @@ describe('ImageUploadComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ImageUploadComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [ImageUploadComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ImageUploadComponent);

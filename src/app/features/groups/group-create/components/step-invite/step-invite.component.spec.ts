@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { StepInviteComponent } from './step-invite.component';
 import { SearchService } from '../../../../../core/services/search.service';
 import { of } from 'rxjs';
@@ -22,8 +22,8 @@ describe('StepInviteComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
-      providers: [{ provide: SearchService, useValue: mockSearchService }],
+      imports: [],
+      providers: [provideTranslateService(), { provide: SearchService, useValue: mockSearchService }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

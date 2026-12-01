@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, Component, Input } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { GroupCardComponent } from './group-card.component';
 import { Group } from '../../../core/interfaces/group';
 import { UserStore } from '../../../core/state/user.store';
@@ -62,16 +62,16 @@ describe('GroupCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GroupCardComponent, TranslateModule.forRoot()],
+      imports: [GroupCardComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: GroupDetailService, useValue: mockGroupDetailService },
-        { provide: AuthDialogService, useValue: mockAuthDialog },
-      ],
+        { provide: AuthDialogService, useValue: mockAuthDialog }],
     })
       .overrideComponent(GroupCardComponent, {
-        set: { imports: [TranslateModule, DatePipe, MockInitialsComponent, MockIconComponent, MockButtonComponent] },
+        set: { imports: [DatePipe, MockInitialsComponent, MockIconComponent, MockButtonComponent, TranslatePipe] },
       })
       .compileComponents();
 
@@ -150,7 +150,7 @@ describe('GroupCardComponent', () => {
   it('should navigate to group detail on viewGroup()', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     component.viewGroup();
-    expect(navigateSpy).toHaveBeenCalledWith(['/', component.translate.currentLang, 'groups', 'group-1']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/', component.translate.currentLang() || 'en', 'groups', 'group-1']);
   });
 
   it('should open login dialog when unauthenticated user clicks join and navigate to join on login', () => {
@@ -158,14 +158,14 @@ describe('GroupCardComponent', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     component.joinGroup();
     expect(mockAuthDialog.openLogin).toHaveBeenCalled();
-    expect(navigateSpy).toHaveBeenCalledWith(['/', component.translate.currentLang, 'groups', 'group-1', 'join']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/', component.translate.currentLang() || 'en', 'groups', 'group-1', 'join']);
     mockUserStore.isAuthenticated.mockReturnValue(true);
   });
 
   it('should navigate to group join page when authenticated user clicks join', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     component.joinGroup();
-    expect(navigateSpy).toHaveBeenCalledWith(['/', component.translate.currentLang, 'groups', 'group-1', 'join']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/', component.translate.currentLang() || 'en', 'groups', 'group-1', 'join']);
   });
 
   it('should render in member mode without join/view buttons', () => {

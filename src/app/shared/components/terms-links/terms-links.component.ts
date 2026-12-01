@@ -1,12 +1,12 @@
 import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'cos-terms-links',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslateDirective, IconComponent],
   template: `
     <ul class="links_wrapper">
       <li>

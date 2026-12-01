@@ -6,7 +6,6 @@ const https = require('https');
 const http = require('http');
 const fs = require('fs');
 const config = require('config');
-const _ = require('lodash');
 const { expressCspHeader, INLINE, NONE, SELF } = require('express-csp-header');
 
 // ── Regenerate frontend config.json at startup (like the old prebuildDist.js) ──
@@ -61,28 +60,21 @@ const { expressCspHeader, INLINE, NONE, SELF } = require('express-csp-header');
 const app = express();
 
 // Content Security Policy setup
-const cspConfig = config.csp;
-const cspOptions = _.cloneDeep(cspConfig);
+const cspConfig = config.has('csp') ? config.get('csp') : null;
 if (cspConfig) {
-  if (cspConfig.directives) {
-    if (typeof cspConfig.directives === 'string') {
-      cspConfig.directives = JSON.parse(cspConfig.directives);
-      cspOptions.directives = {};
-    }
-    Object.keys(cspConfig.directives).forEach(function (key) {
-      cspConfig.directives[key].forEach(function (value, k) {
-        if (k === 0) {
-          cspOptions.directives[key] = [];
-        }
-        if (value === 'none') {
-          cspOptions.directives[key].push(NONE);
-        } else if (value === 'self') {
-          cspOptions.directives[key].push(SELF);
-        } else if (value === 'inline') {
-          cspOptions.directives[key].push(INLINE);
-        } else {
-          cspOptions.directives[key].push(value);
-        }
+  const cspOptions = JSON.parse(JSON.stringify(cspConfig));
+  if (cspOptions.directives) {
+    const rawDirectives =
+      typeof cspOptions.directives === 'string'
+        ? JSON.parse(cspOptions.directives)
+        : cspOptions.directives;
+    cspOptions.directives = {};
+    Object.keys(rawDirectives).forEach(function (key) {
+      cspOptions.directives[key] = rawDirectives[key].map(function (value) {
+        if (value === 'none') return NONE;
+        if (value === 'self') return SELF;
+        if (value === 'inline') return INLINE;
+        return value;
       });
     });
   }

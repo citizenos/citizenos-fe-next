@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA, Component, Directive, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ConnectEidComponent } from './connect-eid.component';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 
@@ -21,13 +21,13 @@ class DialogCloseStub {
 
 function createFixture(): ComponentFixture<ConnectEidComponent> {
   TestBed.overrideComponent(ConnectEidComponent, {
-    set: { imports: [TranslateModule, EstEidStub, CosNotificationsStub, DialogCloseStub, IconComponent] },
+    set: { imports: [EstEidStub, CosNotificationsStub, DialogCloseStub, IconComponent, TranslatePipe] },
   });
   TestBed.configureTestingModule({
-    imports: [ConnectEidComponent, TranslateModule.forRoot()],
+    imports: [ConnectEidComponent],
     providers: [
-      { provide: DialogRef, useValue: { close: vi.fn() } },
-    ],
+      provideTranslateService(),
+      { provide: DialogRef, useValue: { close: vi.fn() } }],
     schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
   const fixture = TestBed.createComponent(ConnectEidComponent);

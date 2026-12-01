@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditIdeaFolderComponent } from './edit-idea-folder.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
@@ -63,12 +63,12 @@ describe('EditIdeaFolderComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        EditIdeaFolderComponent,
-        TranslateModule.forRoot(),
+        EditIdeaFolderComponent, 
         ReactiveFormsModule,
         NoopAnimationsModule
       ],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DIALOG_DATA, useValue: mockDialogData }

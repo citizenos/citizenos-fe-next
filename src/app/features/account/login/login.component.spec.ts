@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LoginComponent } from './login.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { UserService } from '../../../core/services/user.service';
 
@@ -24,8 +24,9 @@ describe('LoginComponent', () => {
       getPartnerLoginUrl: vi.fn().mockReturnValue('http://partner-login.url')
     };
     await TestBed.configureTestingModule({
-      imports: [LoginComponent, ReactiveFormsModule, TranslateModule.forRoot()],
+      imports: [LoginComponent, ReactiveFormsModule],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: UserService, useValue: mockUserService }

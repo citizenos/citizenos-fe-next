@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
 import { form, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from '@ngx-translate/core';
 import { TopicService } from '../../../core/services/topic.service';
 import { TopicIdeationService } from '../../../core/services/topic-ideation.service';
 import { UploadService } from '../../../core/services/upload.service';
@@ -33,7 +33,7 @@ export type IdeationCreateStep = 'info' | 'settings' | 'ideation' | 'preview';
   selector: 'cos-ideation-create',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslateDirective,
     CreateWizardShellComponent,
     StepTopicInfoComponent,
     StepTopicSettingsComponent,

@@ -5,7 +5,7 @@ import {
   signal,
   computed,
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PublicGroupService } from '../../../core/services/public-group.service';
 import { UserStore } from '../../../core/state/user.store';
 import { GroupCardComponent } from '../../../shared/components/group-card/group-card.component';
@@ -22,12 +22,12 @@ import { languages } from '../../../core/constants/all-languages';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     GroupCardComponent,
     PaginationComponent,
     ListFilterToolbarComponent,
     ActivitiesButtonComponent,
-    PageListHeaderComponent,
+    PageListHeaderComponent
   ],
   template: `
     <div class="page_content">

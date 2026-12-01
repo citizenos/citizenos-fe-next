@@ -2,7 +2,7 @@ import { Component, input, output, signal, effect, inject, ChangeDetectionStrate
 
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../../../shared';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { ImageUploadComponent } from '../../../../../shared/components/image-upload/image-upload.component';
@@ -15,7 +15,7 @@ import { TooltipComponent } from '../../../../../shared/components/tooltip/toolt
   standalone: true,
   imports: [
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ImageUploadComponent,
     IconComponent,
     EtherpadDirective,

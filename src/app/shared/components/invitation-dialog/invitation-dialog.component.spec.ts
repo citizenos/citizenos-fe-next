@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { InvitationDialogComponent, InviteDialogData } from './invitation-dialog.component';
 import { DIALOG_DATA } from '../../dialog/dialog-tokens';
 import { DialogRef } from '../../dialog/dialog-ref';
@@ -29,8 +29,9 @@ const baseData: InviteDialogData = {
 function createFixture(data: Partial<InviteDialogData> = {}): ComponentFixture<InvitationDialogComponent> {
   const mergedData = { ...baseData, ...data };
   TestBed.configureTestingModule({
-    imports: [InvitationDialogComponent, TranslateModule.forRoot()],
+    imports: [InvitationDialogComponent],
     providers: [
+      provideTranslateService(),
       provideRouter([]),
       { provide: DIALOG_DATA, useValue: mergedData },
       { provide: DialogRef, useValue: dialogRefMock },
@@ -38,8 +39,7 @@ function createFixture(data: Partial<InviteDialogData> = {}): ComponentFixture<I
       {
         provide: UserStore,
         useValue: { isAuthenticated: () => false },
-      },
-    ],
+      }],
     schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
 

@@ -3,17 +3,16 @@ import { Component } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { StepNavigatorComponent, StepConfig } from './step-navigator.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const mockSteps: StepConfig[] = [
   { key: 'info', label: 'STEP_1', icon: 'edit' },
   { key: 'settings', label: 'STEP_2', icon: 'settings' },
-  { key: 'preview', label: 'STEP_3', icon: 'eye' },
-];
+  { key: 'preview', label: 'STEP_3', icon: 'eye' }];
 
 @Component({
   standalone: true,
-  imports: [StepNavigatorComponent, TranslateModule],
+  imports: [StepNavigatorComponent],
   template: `<cos-step-navigator [steps]="steps" [currentStep]="currentStep"></cos-step-navigator>`,
 })
 class TestHostComponent {
@@ -28,7 +27,8 @@ describe('StepNavigatorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestHostComponent, TranslateModule.forRoot()],
+      providers: [provideTranslateService()],
+      imports: [TestHostComponent],
     }).compileComponents();
 
     hostFixture = TestBed.createComponent(TestHostComponent);

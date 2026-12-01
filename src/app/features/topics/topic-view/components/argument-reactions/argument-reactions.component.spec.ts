@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArgumentReactionsComponent } from './argument-reactions.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 
@@ -22,8 +22,7 @@ class MockPaginationComponent {
 
 const MOCK_MEMBERS = [
   { name: 'Alice', imageUrl: null, vote: 'up' },
-  { name: 'Bob', imageUrl: 'http://example.com/bob.jpg', vote: 'down' },
-];
+  { name: 'Bob', imageUrl: 'http://example.com/bob.jpg', vote: 'down' }];
 
 describe('ArgumentReactionsComponent', () => {
   let component: ArgumentReactionsComponent;
@@ -36,16 +35,22 @@ describe('ArgumentReactionsComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ArgumentReactionsComponent, TranslateModule.forRoot()],
+      imports: [ArgumentReactionsComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { commentId: 'c1', topicId: 't1', discussionId: 'd1' } },
         { provide: DialogRef, useValue: { close: vi.fn() } },
         { provide: TopicArgumentService, useValue: mockArgumentService }
       ]
     })
     .overrideComponent(ArgumentReactionsComponent, {
-      set: { imports: [TranslateModule, MockInitialsComponent, MockPaginationComponent,
-          MockIconComponent, MockNotificationComponent] }
+      set: { imports: [
+          MockInitialsComponent,
+          MockPaginationComponent,
+          MockIconComponent,
+          MockNotificationComponent,
+          TranslatePipe
+  ] }
     })
     .compileComponents();
 

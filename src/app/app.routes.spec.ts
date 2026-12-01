@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { describe, it, expect } from 'vitest';
 import { routes } from './app.routes';
 
 describe('app.routes redirect', () => {
   it('preserves queryParams when redirecting legacy paths', async () => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter(routes)
       ]
     });

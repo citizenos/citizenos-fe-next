@@ -4,7 +4,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InterruptDialogComponent } from './interrupt-dialog.component';
 import { DialogRef } from '../../dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Component } from '@angular/core';
 import { DialogCloseDirective } from '../../dialog';
 
@@ -19,12 +19,16 @@ describe('InterruptDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [InterruptDialogComponent, TranslateModule.forRoot()],
-      providers: [{ provide: DialogRef, useValue: mockDialogRef }]
+      imports: [InterruptDialogComponent],
+      providers: [provideTranslateService(), { provide: DialogRef, useValue: mockDialogRef }]
     })
     .overrideComponent(InterruptDialogComponent, {
-      set: { imports: [TranslateModule, DialogCloseDirective, MockNotificationsComponent,
-          MockIconComponent] }
+      set: { imports: [
+          DialogCloseDirective,
+          MockNotificationsComponent,
+          MockIconComponent,
+          TranslatePipe
+  ] }
     })
     .compileComponents();
 

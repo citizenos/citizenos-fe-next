@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogService } from '../../../../shared/dialog/dialog.service';
@@ -16,7 +16,7 @@ export interface RegisterDialogData {
   selector: 'app-register-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, IconComponent, RegisterFormComponent],
+  imports: [TranslatePipe, IconComponent, RegisterFormComponent],
   template: `
     <div class="auth-dialog-card">
       <div class="auth-dialog-header">

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { runInInjectionContext, EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { EditIdeaComponent } from './edit-idea.component';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -51,16 +51,16 @@ describe('EditIdeaComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: IdeaAttachmentService, useValue: mockAttachmentService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: UploadService, useValue: mockUpload },
         { provide: UserStore, useValue: mockUserStore },
         { provide: ConfigStore, useValue: mockConfigStore },
-        { provide: DialogService, useValue: mockDialog },
-      ],
+        { provide: DialogService, useValue: mockDialog }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });
@@ -252,8 +252,7 @@ describe('EditIdeaComponent', () => {
           ideation: mockIdeation,
         },
       },
-      { provide: DialogRef, useValue: mockDialogRef },
-    ], injector);
+      { provide: DialogRef, useValue: mockDialogRef }], injector);
 
     const comp = runInInjectionContext(customInjector, () => {
       const c = new EditIdeaComponent();
@@ -369,8 +368,7 @@ describe('EditIdeaComponent', () => {
       { provide: UserStore, useValue: mockUserStore },
       { provide: ConfigStore, useValue: mockConfigStore },
       { provide: DialogService, useValue: mockDialog },
-      { provide: DialogRef, useValue: mockParentDialogRef },
-    ], injector);
+      { provide: DialogRef, useValue: mockParentDialogRef }], injector);
 
     const comp = runInInjectionContext(customInjector, () => {
       const c = new EditIdeaComponent();
@@ -408,8 +406,7 @@ describe('EditIdeaComponent', () => {
       { provide: UserStore, useValue: mockUserStore },
       { provide: ConfigStore, useValue: mockConfigStore },
       { provide: DialogService, useValue: mockDialog },
-      { provide: DialogRef, useValue: mockParentDialogRef },
-    ], injector);
+      { provide: DialogRef, useValue: mockParentDialogRef }], injector);
 
     const comp = runInInjectionContext(customInjector, () => {
       const c = new EditIdeaComponent();

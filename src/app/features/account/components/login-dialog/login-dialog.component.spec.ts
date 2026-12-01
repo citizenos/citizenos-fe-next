@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LoginDialogComponent } from './login-dialog.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogService } from '../../../../shared/dialog/dialog.service';
@@ -19,8 +19,9 @@ describe('LoginDialogComponent', () => {
     mockDialogService = { open: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [LoginDialogComponent, TranslateModule.forRoot()],
+      imports: [LoginDialogComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DialogService, useValue: mockDialogService },

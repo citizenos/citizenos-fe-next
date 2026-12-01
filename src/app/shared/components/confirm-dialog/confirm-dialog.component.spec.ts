@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { DIALOG_DATA, DialogRef } from '../../dialog';
 import { ConfirmDialogData } from './confirm-dialog.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 describe('ConfirmDialogComponent', () => {
   let component: ConfirmDialogComponent;
@@ -20,8 +20,9 @@ describe('ConfirmDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ConfirmDialogComponent, TranslateModule.forRoot()],
+      imports: [ConfirmDialogComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: {} },
         { provide: DialogRef, useValue: mockDialogRef }
       ]

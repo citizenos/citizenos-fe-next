@@ -7,7 +7,7 @@ import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { GroupMemberTopicService } from '../../../../core/services/group-member-topic.service';
 import { SearchService } from '../../../../core/services/search.service';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Topic } from '../../../../core/interfaces/topic';
 
 const mockGroup = { id: 'g1', name: 'Test Group', visibility: 'private' };
@@ -51,13 +51,13 @@ describe('GroupAddTopicsDialogComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { group: mockGroup } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: GroupMemberTopicService, useValue: mockGroupMemberTopicService },
-        { provide: SearchService, useValue: mockSearchService },
-      ],
+        { provide: SearchService, useValue: mockSearchService }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

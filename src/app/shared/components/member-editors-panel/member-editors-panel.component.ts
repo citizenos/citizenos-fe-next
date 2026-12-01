@@ -1,5 +1,5 @@
 import { Component, output, inject, ChangeDetectionStrategy, model } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { Topic } from '../../../core/interfaces/topic';
 import { TopicService } from '../../../core/services/topic.service';
 import { InitialsComponent } from '../initials/initials.component';
@@ -22,7 +22,7 @@ export interface TopicInvite {
 @Component({
   selector: 'cos-member-editors-panel',
   standalone: true,
-  imports: [TranslateModule, InitialsComponent],
+  imports: [TranslatePipe, TranslateDirective, InitialsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="members-panel">

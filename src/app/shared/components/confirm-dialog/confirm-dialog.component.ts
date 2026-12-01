@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { DialogCloseDirective } from '../../dialog';
 import { DIALOG_DATA } from '../../dialog/dialog-tokens';
@@ -25,7 +25,7 @@ export interface ConfirmDialogData {
 @Component({
   selector: 'cos-confirm-dialog',
   standalone: true,
-  imports: [NgClass, TranslateModule, DialogCloseDirective, A11yModule, IconComponent],
+  imports: [NgClass, TranslatePipe, TranslateDirective, DialogCloseDirective, A11yModule, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="overlay" dialogClose></div>

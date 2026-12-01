@@ -9,7 +9,7 @@ import { UserStore } from '../../../core/state/user.store';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { of, Subject, throwError } from 'rxjs';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Params } from '@angular/router';
 
 const mockGroup = {
@@ -81,16 +81,16 @@ describe('GroupDetailComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: mockRoute },
         { provide: GroupDetailService, useValue: mockGroupDetailService },
         { provide: GroupMemberTopicService, useValue: mockTopicService },
         { provide: GroupMemberUserService, useValue: mockMemberService },
         { provide: UserStore, useValue: mockUserStore },
-        { provide: DialogService, useValue: mockDialogService },
-      ],
+        { provide: DialogService, useValue: mockDialogService }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

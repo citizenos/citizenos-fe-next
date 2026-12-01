@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -11,7 +11,7 @@ import { InitialsComponent } from '../../../../../shared/components/initials/ini
 @Component({
   selector: 'app-topic-participants-section',
   standalone: true,
-  imports: [TranslateModule, InitialsComponent],
+  imports: [TranslatePipe, InitialsComponent],
   templateUrl: './topic-participants-section.component.html',
   styleUrls: ['./topic-participants-section.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -3,7 +3,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Component, Directive, Input } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -58,16 +58,24 @@ describe('IdeaReportModerateComponent', () => {
     notificationService = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [IdeaReportModerateComponent, ReactiveFormsModule, TranslateModule.forRoot()],
+      imports: [IdeaReportModerateComponent, ReactiveFormsModule],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: mockData },
         { provide: TopicIdeationService, useValue: ideationService },
         { provide: DialogService, useValue: dialogService },
         { provide: NotificationService, useValue: notificationService }
       ]
     }).overrideComponent(IdeaReportModerateComponent, {
-      set: { imports: [UpperCasePipe, ReactiveFormsModule, TranslateModule, InputStub, DropdownStub, DialogCloseStub,
-          MockIconComponent] }
+      set: { imports: [
+          UpperCasePipe,
+          ReactiveFormsModule,
+          InputStub,
+          DropdownStub,
+          DialogCloseStub,
+          MockIconComponent,
+          TranslatePipe
+  ] }
     }).compileComponents();
 
     fixture = TestBed.createComponent(IdeaReportModerateComponent);

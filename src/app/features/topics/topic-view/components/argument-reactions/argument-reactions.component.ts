@@ -1,7 +1,7 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { take } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { DIALOG_DATA, DialogCloseDirective } from '../../../../../shared/dialog';
@@ -18,7 +18,7 @@ export interface ArgumentReactionsData {
 @Component({
   selector: 'app-argument-reactions',
   standalone: true,
-  imports: [TranslateModule, DialogCloseDirective, InitialsComponent, PaginationComponent, NotificationComponent, IconComponent],
+  imports: [TranslatePipe, DialogCloseDirective, InitialsComponent, PaginationComponent, NotificationComponent, IconComponent],
   templateUrl: './argument-reactions.component.html',
   styleUrls: ['./argument-reactions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivityItemComponent } from './activity-item.component';
 import { ActivityService, ActivityGroup, ActivityItem } from '../../../core/services/activity.service';
 import { ActivityFeedState } from '../../../core/state/activity-feed.state';
@@ -38,13 +38,13 @@ describe('ActivityItemComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ActivityItemComponent, TranslateModule.forRoot()],
+      imports: [ActivityItemComponent],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideRouter([]),
         { provide: ActivityService, useValue: mockActivityService },
-        { provide: ActivityFeedState, useValue: mockFeedState },
-      ],
+        { provide: ActivityFeedState, useValue: mockFeedState }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ActivityItemComponent);

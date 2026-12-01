@@ -8,7 +8,7 @@ import { GroupDetailService } from '../../../../core/services/group-detail.servi
 import { CountryService } from '../../../../core/services/country.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const mockGroup = {
   id: 'g1',
@@ -35,14 +35,14 @@ describe('GroupSettingsDialogComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { group: mockGroup } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: GroupDetailService, useValue: mockGroupDetailService },
         { provide: CountryService, useValue: mockCountryService },
-        { provide: LanguageService, useValue: mockLanguageService },
-      ],
+        { provide: LanguageService, useValue: mockLanguageService }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

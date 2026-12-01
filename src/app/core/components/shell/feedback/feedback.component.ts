@@ -1,6 +1,6 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ConfigStore } from '../../../state/config.store';
 import { UiStateService } from '../../../services/ui-state.service';
@@ -11,7 +11,7 @@ import { ButtonComponent } from '../../../../shared/components/button/button.com
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'cos-feedback',
   standalone: true,
-  imports: [FormsModule, TranslateModule, ButtonComponent],
+  imports: [FormsModule, TranslatePipe, ButtonComponent],
   template: `
     @if (uiState.showFeedback()) {
       <div id="root_lightbox" class="feedback_overlay_root">

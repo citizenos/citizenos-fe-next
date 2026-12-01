@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicShareComponent } from './topic-share.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { TopicJoinService } from '../../../../../core/services/topic-join.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -70,9 +70,10 @@ describe('TopicShareComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TopicShareComponent, TranslateModule.forRoot(), NoopAnimationsModule, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent],
+      imports: [TopicShareComponent,  NoopAnimationsModule, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideHttpClientTesting(),
         {

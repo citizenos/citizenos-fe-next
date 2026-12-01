@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { TopicPreviewComponent } from './topic-preview.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { Topic } from '../../../core/interfaces/topic';
 
@@ -24,7 +24,8 @@ describe('TopicPreviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TopicPreviewComponent, TranslateModule.forRoot()],
+      providers: [provideTranslateService()],
+      imports: [TopicPreviewComponent],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 

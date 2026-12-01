@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DuplicateTopicDialogComponent } from './duplicate-topic-dialog.component';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -16,11 +16,11 @@ describe('DuplicateTopicDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [DuplicateTopicDialogComponent, TranslateModule.forRoot()],
+      imports: [DuplicateTopicDialogComponent],
       providers: [
+        provideTranslateService(),
         { provide: DialogRef, useValue: mockDialogRef },
-        { provide: DIALOG_DATA, useValue: { topic: mockTopic } },
-      ],
+        { provide: DIALOG_DATA, useValue: { topic: mockTopic } }],
     })
       .overrideComponent(DuplicateTopicDialogComponent, { set: { schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();

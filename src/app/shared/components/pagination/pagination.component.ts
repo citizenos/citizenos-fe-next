@@ -1,12 +1,12 @@
 import { Component, output, computed, ChangeDetectionStrategy, ViewEncapsulation, model, input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'cos-pagination',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [TranslateModule],
+  imports: [TranslatePipe],
   templateUrl: './pagination.component.html',
   styleUrls: ['./pagination.component.scss']
 })

@@ -4,9 +4,9 @@ import {
   BrowserTestingModule,
   platformBrowserTesting,
 } from '@angular/platform-browser/testing';
-import { provideZonelessChangeDetection, importProvidersFrom } from '@angular/core';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { beforeEach } from 'vitest';
 
 getTestBed().initTestEnvironment(
@@ -20,7 +20,7 @@ beforeEach(() => {
     providers: [
       provideZonelessChangeDetection(),
       provideAnimationsAsync(),
-      importProvidersFrom(TranslateModule.forRoot())
+      provideTranslateService()
     ],
   });
 });

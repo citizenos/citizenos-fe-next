@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA, DialogCloseDirective } from '../../../../../shared/dialog';
 
 @Component({
   selector: 'cos-anonymous-dialog',
   standalone: true,
-  imports: [TranslateModule, DialogCloseDirective],
+  imports: [TranslatePipe, DialogCloseDirective],
   template: `
     <div id="anonymous_dialog" class="modals-base">
       <div class="modal-header">

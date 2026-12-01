@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PasswordResetComponent } from './password-reset.component';
 import { ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ActivatedRoute } from '@angular/router';
 import { Component, signal, NO_ERRORS_SCHEMA } from '@angular/core';
@@ -31,8 +31,9 @@ describe('PasswordResetComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [PasswordResetComponent, ReactiveFormsModule, TranslateModule.forRoot()],
+      imports: [PasswordResetComponent, ReactiveFormsModule],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: ActivatedRoute, useValue: mockActivatedRoute }
@@ -121,8 +122,9 @@ describe('PasswordResetComponent routing regression', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [PasswordResetComponent, TranslateModule.forRoot()],
+      imports: [PasswordResetComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([
           {
             path: ':lang/account',

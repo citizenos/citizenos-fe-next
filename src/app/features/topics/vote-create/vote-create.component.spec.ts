@@ -13,9 +13,10 @@ const mockVote: Partial<Vote> = { id: 'vote-1', question: '', type: 'regular', a
 const mockTopicService = { save: vi.fn(), patch: vi.fn(), loadTopic: vi.fn(), delete: vi.fn().mockReturnValue(of({})) };
 const mockVoteService = { save: vi.fn(), update: vi.fn(), get: vi.fn() };
 const mockNotificationService = { success: vi.fn(), showRaw: vi.fn() };
+import { signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DialogService } from '../../../shared/dialog';
-const mockTranslateService = { currentLang: 'en' };
+const mockTranslateService = { currentLang: signal('en') };
 const mockDialogService = { open: vi.fn().mockReturnValue({ afterClosed: () => of(true) }) };
 
 describe('VoteCreateComponent (business logic)', () => {

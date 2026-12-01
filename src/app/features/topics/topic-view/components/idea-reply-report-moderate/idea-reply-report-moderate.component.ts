@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { NgClass } from '@angular/common';
 import { take, combineLatest, switchMap } from 'rxjs';
 
@@ -31,7 +31,7 @@ export interface IdeaReplyReportModerateData {
   selector: 'app-idea-reply-report-moderate',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, ReactiveFormsModule, NgClass, DialogCloseDirective, IconComponent, DropdownComponent],
+  imports: [TranslatePipe, TranslateDirective, ReactiveFormsModule, NgClass, DialogCloseDirective, IconComponent, DropdownComponent],
   templateUrl: './idea-reply-report-moderate.component.html',
   styleUrl: './idea-reply-report-moderate.component.scss'
 })

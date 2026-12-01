@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, PLATFORM_ID, HostListener } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, isPlatformBrowser, NgClass } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { UserTopicService } from '../../core/services/user-topic.service';
@@ -23,7 +23,7 @@ import { News } from '../../core/interfaces/news';
   selector: 'app-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, NgClass, TranslateModule, TopicCardComponent, GroupCardComponent, TourItemDirective, IconComponent, PageHeaderComponent, CreateMenuComponent],
+  imports: [RouterLink, DatePipe, NgClass, TranslatePipe, TranslateDirective, TopicCardComponent, GroupCardComponent, TourItemDirective, IconComponent, PageHeaderComponent, CreateMenuComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })

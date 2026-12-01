@@ -6,7 +6,7 @@ import { TopicNotificationService } from '../../../core/services/topic-notificat
 import { ConfigStore } from '../../../core/state/config.store';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { DialogService } from '../../../shared/dialog/dialog.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { of, BehaviorSubject, Subject } from 'rxjs';
 import { vi, describe, it, expect, beforeEach, Mock } from 'vitest';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -80,12 +80,12 @@ describe('ProfileComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        ProfileComponent,
-        TranslateModule.forRoot(),
+        ProfileComponent, 
         FormsModule,
         RouterModule.forRoot([])
       ],
       providers: [
+        provideTranslateService(),
         { provide: UserStore, useValue: mockUserStore },
         { provide: TopicNotificationService, useValue: mockTopicNotificationService },
         { provide: ConfigStore, useValue: mockConfigStore },
@@ -111,14 +111,14 @@ describe('ProfileComponent', () => {
           MockDropdownComponent,
           MockInputComponent,
           MockIconComponent,
-          TranslateModule,
           UpperCasePipe,
           KeyValuePipe,
           FormRoot,
           FormField,
-          
           FormsModule,
-          ReactiveFormsModule
+          ReactiveFormsModule,
+          TranslatePipe,
+          TranslateDirective
         ]
       }
     })

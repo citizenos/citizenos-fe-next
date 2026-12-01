@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Directive, Input } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
@@ -57,8 +57,9 @@ describe('InviteEditorsComponent', () => {
     dialogRef = { close: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [InviteEditorsComponent, FormsModule, TranslateModule.forRoot()],
+      imports: [InviteEditorsComponent, FormsModule],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: mockTopic } },
         { provide: DialogRef, useValue: dialogRef },
         { provide: TopicService, useValue: topicService },
@@ -69,9 +70,16 @@ describe('InviteEditorsComponent', () => {
     }).overrideComponent(InviteEditorsComponent, {
       set: {
         imports: [
-          UpperCasePipe, FormsModule, TranslateModule,
-          InputStub, InitialsStub, PaginationStub, CosDropdownStub, DialogCloseStub,
-          MockIconComponent]
+          UpperCasePipe,
+          FormsModule,
+          InputStub,
+          InitialsStub,
+          PaginationStub,
+          CosDropdownStub,
+          DialogCloseStub,
+          MockIconComponent,
+          TranslatePipe
+  ]
       }
     }).compileComponents();
 

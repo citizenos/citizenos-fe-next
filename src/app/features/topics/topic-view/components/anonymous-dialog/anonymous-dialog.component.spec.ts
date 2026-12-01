@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnonymousDialogComponent } from './anonymous-dialog.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Component, Input } from '@angular/core';
 import { DialogRef, DIALOG_DATA } from '../../../../../shared/dialog';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
@@ -20,8 +20,9 @@ describe('AnonymousDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnonymousDialogComponent, TranslateModule.forRoot()],
+      imports: [AnonymousDialogComponent],
       providers: [
+        provideTranslateService(),
         { provide: DialogRef, useValue: { close: () => { return; } } }
       ]
     })
@@ -47,11 +48,10 @@ describe('AnonymousDialogComponent', () => {
   it('initializes type from DIALOG_DATA when provided', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      imports: [AnonymousDialogComponent, TranslateModule.forRoot()],
+      imports: [AnonymousDialogComponent],
       providers: [
         { provide: DialogRef, useValue: { close: () => { return; } } },
-        { provide: DIALOG_DATA, useValue: { type: 'draft' } },
-      ]
+        { provide: DIALOG_DATA, useValue: { type: 'draft' } }]
     });
     const draftFixture = TestBed.createComponent(AnonymousDialogComponent);
     expect(draftFixture.componentInstance.type).toBe('draft');

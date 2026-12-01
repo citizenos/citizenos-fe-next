@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { GroupShareComponent } from './group-share.component';
 import { GroupJoinService } from '../../../../../core/services/group-join.service';
 import { GroupMemberUserService } from '../../../../../core/services/group-member-user.service';
@@ -40,8 +40,9 @@ describe('GroupShareComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: GroupJoinService, useValue: groupJoinService },
         { provide: GroupMemberUserService, useValue: memberUserService },
         { provide: GroupDetailService, useValue: groupDetailService },

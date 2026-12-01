@@ -7,7 +7,7 @@ import {
   debounced,
   effect,
 } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { UserTopicService } from '../../../core/services/user-topic.service';
 import { TopicCardComponent } from '../../../shared/components/topic-card/topic-card.component';
@@ -28,7 +28,8 @@ import { languages } from '../../../core/constants/all-languages';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     TopicCardComponent,
     PaginationComponent,
     ListFilterToolbarComponent,
@@ -37,7 +38,7 @@ import { languages } from '../../../core/constants/all-languages';
     PageListHeaderComponent,
     ButtonComponent,
     RouterLink,
-    CosDropdownDirective,
+    CosDropdownDirective
   ],
   template: `
     <div class="page_content">
@@ -83,7 +84,7 @@ import { languages } from '../../../core/constants/all-languages';
                   <cos-create-menu (closeMenu)="createMenuDropdown.close()"></cos-create-menu>
                 </div>
               </div>
-              <cos-button variant="light" [routerLink]="['/', translate.currentLang, 'topics']">
+              <cos-button variant="light" [routerLink]="['/', (translate.currentLang() || 'en'), 'topics']">
                 {{ 'VIEWS.MY_TOPICS.HAVENT_ENGAGED_BTN_VIEW_PUBLIC_TOPICS' | translate }}
               </cos-button>
             </div>

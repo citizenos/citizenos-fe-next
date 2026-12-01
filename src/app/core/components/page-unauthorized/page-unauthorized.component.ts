@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../state/user.store';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 
@@ -8,7 +8,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-unauthorized',
   standalone: true,
-  imports: [RouterLink, TranslateModule, IconComponent],
+  imports: [RouterLink, TranslatePipe, IconComponent],
   templateUrl: './page-unauthorized.component.html',
   styleUrl: './page-unauthorized.component.scss'
 })
@@ -22,7 +22,7 @@ export class PageUnauthorizedComponent {
     if (this.router.url && !this.router.url.includes('/account/')) {
       queryParams['redirectSuccess'] = this.router.url;
     }
-    this.router.navigate(['/', this.translate.currentLang, 'account', 'login'], { queryParams });
+    this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'account', 'login'], { queryParams });
   }
 
   openRegister() {
@@ -30,6 +30,6 @@ export class PageUnauthorizedComponent {
     if (this.router.url && !this.router.url.includes('/account/')) {
       queryParams['redirectSuccess'] = this.router.url;
     }
-    this.router.navigate(['/', this.translate.currentLang, 'account', 'signup'], { queryParams });
+    this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'account', 'signup'], { queryParams });
   }
 }

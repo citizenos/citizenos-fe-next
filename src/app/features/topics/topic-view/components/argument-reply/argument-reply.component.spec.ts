@@ -4,7 +4,7 @@ import { ArgumentReplyComponent } from './argument-reply.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { UserStore } from '../../../../../core/state/user.store';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { Component, signal } from '@angular/core';
@@ -35,8 +35,9 @@ describe('ArgumentReplyComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ArgumentReplyComponent, TranslateModule.forRoot()],
+      imports: [ArgumentReplyComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: TopicArgumentService, useValue: mockArgumentService },
         { provide: NotificationService, useValue: mockNotification },

@@ -1,5 +1,5 @@
 import { Component, input, OnInit, inject, ChangeDetectionStrategy, signal, computed } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { KeyValuePipe, UpperCasePipe } from '@angular/common';
 import { take } from 'rxjs/operators';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -18,7 +18,7 @@ import { TooltipComponent } from '../../../../../shared/components/tooltip/toolt
   selector: 'app-group-share',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, UpperCasePipe, KeyValuePipe, QRCodeComponent, ButtonComponent, DropdownComponent, TooltipComponent, IconComponent],
+  imports: [TranslatePipe, UpperCasePipe, KeyValuePipe, QRCodeComponent, ButtonComponent, DropdownComponent, TooltipComponent, IconComponent],
   templateUrl: './group-share.component.html',
   styleUrls: ['./group-share.component.scss']
 })

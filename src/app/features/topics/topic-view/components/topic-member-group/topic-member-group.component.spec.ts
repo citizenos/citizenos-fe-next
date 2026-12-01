@@ -2,7 +2,7 @@ import { MockIconComponent } from '../../../../../shared/testing/mocks';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
 import { of } from 'rxjs';
@@ -84,22 +84,26 @@ describe('TopicMemberGroupComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicMemberGroupComponent,
-        TranslateModule.forRoot(),
-        RouterModule,
-      ],
+        TopicMemberGroupComponent, 
+        RouterModule],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: TopicService, useValue: topicServiceMock },
         { provide: TopicMemberGroupService, useValue: topicMemberGroupServiceMock },
-        { provide: DialogService, useValue: dialogServiceMock },
-      ],
+        { provide: DialogService, useValue: dialogServiceMock }],
     })
       .overrideComponent(TopicMemberGroupComponent, {
-        set: { imports: [TranslateModule, RouterModule, UpperCasePipe, MockInitialsComponent, CosDropdownDirective,
-          MockIconComponent] },
+        set: { imports: [
+          RouterModule,
+          UpperCasePipe,
+          MockInitialsComponent,
+          CosDropdownDirective,
+          MockIconComponent,
+          TranslatePipe
+  ] },
       })
       .compileComponents();
 

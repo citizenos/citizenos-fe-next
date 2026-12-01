@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateWizardShellComponent } from './create-wizard-shell.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { Component, Input, output } from '@angular/core';
 import { TopicService } from '../../../core/services/topic.service';
 
@@ -34,13 +34,14 @@ describe('CreateWizardShellComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CreateWizardShellComponent, TranslateModule.forRoot()],
+      imports: [CreateWizardShellComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicService, useValue: mockTopicService }
       ]
     })
     .overrideComponent(CreateWizardShellComponent, {
-      set: { imports: [TranslateModule, MockDomainIconComponent, MockStepNavigatorComponent, MockIconComponent] }
+      set: { imports: [MockDomainIconComponent, MockStepNavigatorComponent, MockIconComponent, TranslatePipe, TranslateDirective] }
     })
     .compileComponents();
 

@@ -4,7 +4,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { PageHeaderComponent } from './page-header.component';
 import { UserStore } from '../../../state/user.store';
 
@@ -18,11 +18,13 @@ describe('PageHeaderComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [PageHeaderComponent, TranslateModule.forRoot()],
-      providers: [{ provide: UserStore, useValue: mockUserStore }],
+      imports: [PageHeaderComponent],
+      providers: [provideTranslateService(), { provide: UserStore, useValue: mockUserStore }],
     })
-      .overrideComponent(PageHeaderComponent, { set: { imports: [TranslateModule,
-          MockIconComponent], schemas: [NO_ERRORS_SCHEMA] } })
+      .overrideComponent(PageHeaderComponent, { set: { imports: [
+          MockIconComponent,
+          TranslatePipe
+  ], schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(PageHeaderComponent);

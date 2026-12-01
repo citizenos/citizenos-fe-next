@@ -224,12 +224,12 @@
             <cos-button size="md"
               
               
-              [routerLink]="['/', translate.currentLang, 'public', 'topics']"
+              [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']"
             >{{ 'VIEWS.DASHBOARD.HAVENT_ENGAGED_BTN_VIEW_PUBLIC_TOPICS' | translate }}</cos-button>
             <cos-button size="md"
               
               
-              [routerLink]="['/', translate.currentLang, 'public', 'groups']"
+              [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'groups']"
             >{{ 'VIEWS.DASHBOARD.HAVENT_ENGAGED_BTN_VIEW_PUBLIC_GROUPS' | translate }}</cos-button>
           </div>
         </div>
@@ -240,7 +240,7 @@
       >
         <div class="section_header">
           <div class="small_heading" translate="VIEWS.DASHBOARD.PUBLIC_TOPICS_HEADER"></div>
-          <a class="view_more_link" [routerLink]="['/', translate.currentLang, 'public', 'topics']"
+          <a class="view_more_link" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']"
             ><span translate="VIEWS.DASHBOARD.PUBLIC_TOPICS_LNK_VIEW_ALL"></span
             ><cos-icon name="arrow-next"></cos-icon>
           </a>
@@ -254,7 +254,7 @@
         </div>
         <cos-button size="lg"
           class="view_more_button "
-          [routerLink]="['/', translate.currentLang, 'public', 'topics']"
+          [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']"
           
         >{{ 'VIEWS.DASHBOARD.PUBLIC_TOPICS_LNK_VIEW_ALL' | translate }}</cos-button>
       </div>
@@ -266,7 +266,7 @@
       >
         <div class="section_header">
           <div class="small_heading" translate="VIEWS.DASHBOARD.MY_TOPICS_HEADER"></div>
-          <a class="view_more_link" [routerLink]="['/', translate.currentLang, 'my', 'topics']"
+          <a class="view_more_link" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'topics']"
             ><span translate="VIEWS.DASHBOARD.MY_TOPICS_LNK_VIEW_ALL"></span
             ><cos-icon name="arrow-next"></cos-icon>
           </a>
@@ -278,7 +278,7 @@
         </div>
         <cos-button size="lg"
           class="view_more_button "
-          [routerLink]="['/', translate.currentLang, 'my', 'topics']"
+          [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'topics']"
           
         >{{ 'VIEWS.DASHBOARD.MY_TOPICS_LNK_VIEW_ALL' | translate }}</cos-button>
       </div>
@@ -296,7 +296,7 @@
               <div class="small_heading" translate="VIEWS.HOME.PUBLIC_GROUPS_TITLE"></div>
               <a
                 class="view_more_link"
-                [routerLink]="['/', translate.currentLang, 'public', 'groups']"
+                [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'groups']"
                 ><span translate="VIEWS.HOME.BTN_VIEW_ALL_GROUPS"></span
                 ><cos-icon name="arrow-next"></cos-icon>
               </a>
@@ -322,7 +322,7 @@
       >
         <div class="section_header">
           <div class="small_heading" translate="VIEWS.DASHBOARD.MY_GROUPS_HEADER"></div>
-          <a class="view_more_link" [routerLink]="['/', translate.currentLang, 'my', 'groups']"
+          <a class="view_more_link" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'groups']"
             ><span translate="VIEWS.DASHBOARD.MY_GROUPS_LNK_VIEW_ALL"></span
             ><cos-icon name="arrow-next"></cos-icon>
           </a>
@@ -336,7 +336,7 @@
         </div>
         <cos-button size="lg"
           class="view_more_button "
-          [routerLink]="['/', translate.currentLang, 'my', 'groups']"
+          [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'groups']"
           
         >{{ 'VIEWS.DASHBOARD.MY_GROUPS_LNK_VIEW_ALL' | translate }}</cos-button>
       </div>
@@ -529,7 +529,7 @@
             <div class="small_heading" translate="VIEWS.DASHBOARD.PUBLIC_TOPICS_HEADER"></div>
             <a
               class="view_more_link"
-              [routerLink]="['/', translate.currentLang, 'public', 'topics']"
+              [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']"
               ><span translate="VIEWS.DASHBOARD.PUBLIC_TOPICS_LNK_VIEW_ALL"></span
               ><cos-icon name="arrow-next"></cos-icon>
             </a>
@@ -543,7 +543,7 @@
           </div>
           <cos-button size="lg"
             class="view_more_button "
-            [routerLink]="['/', translate.currentLang, 'public', 'topics']"
+            [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']"
             
           >{{ 'VIEWS.DASHBOARD.PUBLIC_TOPICS_LNK_VIEW_ALL' | translate }}</cos-button>
         </div>
@@ -558,7 +558,7 @@
       >
         <div class="section_header">
           <div class="small_heading" translate="VIEWS.HOME.PUBLIC_GROUPS_TITLE"></div>
-          <a class="view_more_link" [routerLink]="['/', translate.currentLang, 'public', 'groups']"
+          <a class="view_more_link" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'groups']"
             ><span translate="VIEWS.HOME.BTN_VIEW_ALL_GROUPS"></span
             ><cos-icon name="arrow-next"></cos-icon>
           </a>

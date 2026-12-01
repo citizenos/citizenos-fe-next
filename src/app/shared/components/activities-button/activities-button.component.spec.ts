@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ActivitiesButtonComponent } from './activities-button.component';
 import { ActivityService } from '../../../core/services/activity.service';
@@ -26,12 +26,12 @@ describe('ActivitiesButtonComponent', () => {
     mockActivityService.unreadCount$.mockReturnValue(of(0));
     mockUserStore.isAuthenticated.mockReturnValue(false);
     await TestBed.configureTestingModule({
-      imports: [ActivitiesButtonComponent, TranslateModule.forRoot()],
+      imports: [ActivitiesButtonComponent],
       providers: [
+        provideTranslateService(),
         { provide: ActivityService, useValue: mockActivityService },
         { provide: ActivityFeedState, useValue: mockFeedState },
-        { provide: UserStore, useValue: mockUserStore },
-      ],
+        { provide: UserStore, useValue: mockUserStore }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ActivitiesButtonComponent);

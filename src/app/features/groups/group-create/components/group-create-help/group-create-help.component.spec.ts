@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GroupCreateHelpComponent } from './group-create-help.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { signal } from '@angular/core';
 import { describe, it, expect, beforeEach } from 'vitest';
 
@@ -10,7 +10,8 @@ describe('GroupCreateHelpComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GroupCreateHelpComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [GroupCreateHelpComponent]
     }).compileComponents();
   });
 

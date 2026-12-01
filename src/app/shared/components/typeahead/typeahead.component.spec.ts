@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TypeaheadComponent, TypeaheadItemData, TypeaheadItemDirective, TypeaheadSelectDirective } from './typeahead.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Component } from '@angular/core';
 
 @Component({
@@ -31,7 +31,8 @@ describe('TypeaheadComponent', () => {
   beforeEach(async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [TypeaheadComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [TypeaheadComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(TypeaheadComponent);
@@ -166,7 +167,8 @@ describe('TypeaheadComponent', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+        imports: [TestHostComponent]
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);

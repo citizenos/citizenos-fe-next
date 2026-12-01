@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, DestroyRef } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,7 +27,8 @@ export interface TopicAddGroupsDialogData {
   selector: 'app-topic-add-groups-dialog',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     FormsModule,
     UpperCasePipe,
     IconComponent,

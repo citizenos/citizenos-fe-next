@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DialogCloseDirective } from '../../../../shared/dialog';
@@ -17,7 +17,7 @@ import { forkJoin, Observable, of, switchMap, take } from 'rxjs';
   selector: 'cos-group-request-topics-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, FormsModule, TypeaheadComponent, TypeaheadItemDirective, TypeaheadSelectDirective, IconComponent, DialogCloseDirective],
+  imports: [TranslatePipe, FormsModule, TypeaheadComponent, TypeaheadItemDirective, TypeaheadSelectDirective, IconComponent, DialogCloseDirective],
   templateUrl: './group-request-topics-dialog.component.html',
   styleUrls: ['./group-request-topics-dialog.component.scss'],
 })

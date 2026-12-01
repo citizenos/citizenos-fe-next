@@ -1,5 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicPreviewComponent } from '../../../../../shared/components/topic-preview/topic-preview.component';
 import { AnyPipe } from '../../../../../shared/pipes/any.pipe';
@@ -10,7 +10,7 @@ import { DiscussionData } from '../../../../../core/interfaces/discussion';
 @Component({
   selector: 'cos-step-topic-preview',
   standalone: true,
-  imports: [TranslateModule, TopicPreviewComponent, AnyPipe],
+  imports: [TopicPreviewComponent, AnyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="step-container">

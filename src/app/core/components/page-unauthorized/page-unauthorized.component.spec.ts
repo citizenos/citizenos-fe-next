@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { PageUnauthorizedComponent } from './page-unauthorized.component';
 import { provideRouter, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { Component, signal, WritableSignal } from '@angular/core';
 import { UserStore } from '../../state/user.store';
 
@@ -22,8 +22,9 @@ describe('PageUnauthorizedComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [PageUnauthorizedComponent, TranslateModule.forRoot()],
+      imports: [PageUnauthorizedComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: UserStore, useValue: userStoreMock }
       ]

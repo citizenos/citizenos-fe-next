@@ -4,7 +4,7 @@ import {
   Component, input, signal, inject, ChangeDetectionStrategy, computed, effect, PLATFORM_ID
 } from '@angular/core';
 import { DatePipe, TitleCasePipe, DOCUMENT } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { switchMap, of, take, tap, timer } from 'rxjs';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { toSignal, rxResource } from '@angular/core/rxjs-interop';
@@ -38,10 +38,16 @@ import { PaginationComponent } from '../../../../../shared/components/pagination
     CosDropdownDirective,
     ButtonComponent,
     NoFeatureYetComponent,
-    DatePipe, TitleCasePipe, TranslateModule,
-    ArgumentComponent, PostArgumentFormComponent,
+    DatePipe,
+    TitleCasePipe,
+    TranslatePipe,
+    ArgumentComponent,
+    PostArgumentFormComponent,
     PaginationComponent,
-    DropdownComponent, RouterLink, IconComponent],
+    DropdownComponent,
+    RouterLink,
+    IconComponent
+  ],
   templateUrl: './topic-discussion.component.html',
   styleUrls: ['./topic-discussion.component.scss']
 })

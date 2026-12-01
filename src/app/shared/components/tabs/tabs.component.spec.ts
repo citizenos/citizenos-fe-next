@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CosTabsComponent, TabItem } from './tabs.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'cos-icon', standalone: true, template: '' })
@@ -9,8 +9,7 @@ class MockIconComponent { @Input() name = ''; @Input() size: string | number = 2
 
 const TABS: TabItem[] = [
   { id: 'tab1', label: 'TAB_ONE' },
-  { id: 'tab2', label: 'TAB_TWO', icon: 'home' },
-];
+  { id: 'tab2', label: 'TAB_TWO', icon: 'home' }];
 
 describe('CosTabsComponent', () => {
   let component: CosTabsComponent;
@@ -18,10 +17,11 @@ describe('CosTabsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CosTabsComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [CosTabsComponent]
     })
     .overrideComponent(CosTabsComponent, {
-      set: { imports: [TranslateModule, MockIconComponent] }
+      set: { imports: [MockIconComponent, TranslatePipe] }
     })
     .compileComponents();
 

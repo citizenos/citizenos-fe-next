@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { take } from 'rxjs';
 
@@ -24,7 +24,7 @@ export interface ArgumentReportData {
   standalone: true,
   imports: [
     UpperCasePipe,
-    TranslateModule,
+    TranslatePipe,
     ReactiveFormsModule,
     InitialsComponent,
     IconComponent,

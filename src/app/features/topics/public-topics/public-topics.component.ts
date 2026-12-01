@@ -7,7 +7,7 @@ import {
   debounced,
   effect,
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { PublicTopicService } from '../../../core/services/public-topic.service';
 import { TopicCardComponent } from '../../../shared/components/topic-card/topic-card.component';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
@@ -24,12 +24,13 @@ import { languages } from '../../../core/constants/all-languages';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     TopicCardComponent,
     PaginationComponent,
     ListFilterToolbarComponent,
     ActivitiesButtonComponent,
-    PageListHeaderComponent,
+    PageListHeaderComponent
   ],
   template: `
     <div class="page_content">

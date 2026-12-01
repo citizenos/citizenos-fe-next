@@ -7,7 +7,7 @@ import { GroupInviteUserService } from '../../../core/services/group-invite-user
 import { GroupMemberTopicService } from '../../../core/services/group-member-topic.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { provideRouter, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Topic } from '../../../core/interfaces/topic';
 
@@ -69,15 +69,15 @@ describe('GroupCreateComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: Router, useValue: mockRouter },
         { provide: UserGroupService, useValue: mockUserGroupService },
         { provide: GroupInviteUserService, useValue: mockInviteService },
         { provide: GroupMemberTopicService, useValue: mockTopicService },
-        { provide: NotificationService, useValue: mockNotification },
-      ],
+        { provide: NotificationService, useValue: mockNotification }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });
@@ -159,8 +159,7 @@ describe('GroupCreateComponent', () => {
     });
     comp.createGroup();
     expect(mockInviteService.invite).toHaveBeenCalledWith('g1', expect.arrayContaining([
-      expect.objectContaining({ userId: 'u1', level: 'read' }),
-    ]));
+      expect.objectContaining({ userId: 'u1', level: 'read' })]));
   });
 
   it('createGroup calls addTopic when topics are added', () => {

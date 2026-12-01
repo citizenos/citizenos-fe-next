@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArgumentReportComponent } from './argument-report.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Component, Input, output } from '@angular/core';
@@ -48,8 +48,9 @@ describe('ArgumentReportComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ArgumentReportComponent, TranslateModule.forRoot(), NoopAnimationsModule],
+      imports: [ArgumentReportComponent,  NoopAnimationsModule],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { argument: { ...MOCK_ARGUMENT }, topicId: 'topic1' } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicArgumentService, useValue: mockArgumentService }
@@ -58,13 +59,13 @@ describe('ArgumentReportComponent', () => {
     .overrideComponent(ArgumentReportComponent, {
       set: {
         imports: [
-          TranslateModule,
           UpperCasePipe,
           ReactiveFormsModule,
           MockIconComponent,
           MockButtonComponent,
           MockDropdownComponent,
-          MockInitialsComponent
+          MockInitialsComponent,
+          TranslatePipe
         ]
       }
     })

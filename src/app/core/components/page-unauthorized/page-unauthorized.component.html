@@ -23,17 +23,17 @@
       </div>
     } @else {
       <div class="actions_wrap">
-        <a class="btn_big_submit" [routerLink]="['/', translate.currentLang, 'my', 'topics']">
+        <a class="btn_big_submit" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'topics']">
           {{ 'DEFAULT.NAV.LNK_MY_TOPICS' | translate }}
         </a>
-        <a class="btn_big_submit_ghost" [routerLink]="['/', translate.currentLang, 'public', 'topics']">
+        <a class="btn_big_submit_ghost" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']">
           {{ 'DEFAULT.NAV.LNK_PUBLIC_TOPICS' | translate }}
         </a>
       </div>
     }
 
     <div class="back_wrap">
-      <a class="link_back" [routerLink]="['/', translate.currentLang]">
+      <a class="link_back" [routerLink]="['/', (translate.currentLang() || 'en')]">
         <cos-icon name="arrow-left" [size]="16"></cos-icon>
         <span>{{ 'VIEWS.LOGIN.BTN_BACK' | translate }}</span>
       </a>

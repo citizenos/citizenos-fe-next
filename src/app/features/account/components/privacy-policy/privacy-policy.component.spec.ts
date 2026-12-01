@@ -1,7 +1,7 @@
 import { MockIconComponent } from '../../../../shared/testing/mocks';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Directive } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -48,8 +48,9 @@ describe('PrivacyPolicyComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [PrivacyPolicyComponent, TranslateModule.forRoot()],
+      imports: [PrivacyPolicyComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { user: mockUser, new: isNew } },
         { provide: UserService, useValue: userService },
         { provide: DialogService, useValue: dialogService },
@@ -57,8 +58,13 @@ describe('PrivacyPolicyComponent', () => {
         provideRouter([{ path: '**', component: EmptyComponent }])
       ]
     }).overrideComponent(PrivacyPolicyComponent, {
-      set: { imports: [TranslateModule, TermsLinksStub, DialogCloseStub,
-          MockIconComponent] }
+      set: { imports: [
+          TermsLinksStub,
+          DialogCloseStub,
+          MockIconComponent,
+          TranslatePipe,
+          TranslateDirective
+  ] }
     });
 
     fixture = TestBed.createComponent(PrivacyPolicyComponent);

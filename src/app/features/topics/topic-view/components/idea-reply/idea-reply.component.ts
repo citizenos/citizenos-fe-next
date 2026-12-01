@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, input, model, ChangeDetectionStrategy, OnInit, AfterViewInit, ViewChild, ElementRef, forwardRef, PLATFORM_ID } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { take } from 'rxjs';
 
@@ -30,7 +30,7 @@ interface IdeaCommentWithParent extends IdeaComment {
   standalone: true,
   imports: [
     DatePipe,
-    TranslateModule,
+    TranslatePipe,
     RouterModule,
     InitialsComponent,
     IdeaReplyFormComponent,

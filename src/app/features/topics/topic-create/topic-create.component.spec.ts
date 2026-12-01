@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 @Component({ template: '', standalone: true })
 class EmptyComponent {}
@@ -37,8 +37,9 @@ const mockGroupDetailService = {
 
 function setupProviders() {
   TestBed.configureTestingModule({
-    imports: [TranslateModule.forRoot()],
+    imports: [],
     providers: [
+      provideTranslateService(),
       provideRouter([{ path: 'topics/:id', component: EmptyComponent }]),
       { provide: TopicService, useValue: mockTopicService },
       { provide: UploadService, useValue: mockUploadService },
@@ -142,8 +143,9 @@ describe('TopicCreateComponent (business logic)', () => {
   it('should initialize isCreatedFromGroup and load group when groupId query param is present', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: ActivatedRoute, useValue: {
             snapshot: { paramMap: { get: () => null } },
             queryParams: of({ groupId: 'group-123' })

@@ -1,7 +1,7 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { Argument } from '../../../../../core/interfaces/discussion';
 import { DIALOG_DATA, DialogCloseDirective } from '../../../../../shared/dialog';
@@ -13,7 +13,7 @@ interface ArgumentWhyDialogData {
 @Component({
   selector: 'app-argument-why-dialog',
   standalone: true,
-  imports: [UpperCasePipe, TranslateModule, DialogCloseDirective, IconComponent],
+  imports: [UpperCasePipe, TranslatePipe, DialogCloseDirective, IconComponent],
   templateUrl: './argument-why-dialog.component.html',
   styleUrls: ['./argument-why-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

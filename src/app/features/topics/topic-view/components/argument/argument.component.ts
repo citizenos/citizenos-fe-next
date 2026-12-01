@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 import { DatePipe, isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { timer, take } from 'rxjs';
 import { Router } from '@angular/router';
@@ -33,12 +33,20 @@ import { MarkdownPipe } from '../../../../../shared/pipes/markdown.pipe';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe, FormsModule, TranslateModule,
-    InitialsComponent, CosDropdownDirective,
-    TooltipComponent, ArgumentDeletedComponent,
-    ArgumentReplyComponent, ArgumentEditsComponent, EditArgumentComponent,
+    DatePipe,
+    FormsModule,
+    TranslatePipe,
+    InitialsComponent,
+    CosDropdownDirective,
+    TooltipComponent,
+    ArgumentDeletedComponent,
+    ArgumentReplyComponent,
+    ArgumentEditsComponent,
+    EditArgumentComponent,
     MarkdownPipe,
-    forwardRef(() => ArgumentComponent), IconComponent,],
+    forwardRef(() => ArgumentComponent),
+    IconComponent
+  ],
   templateUrl: './argument.component.html',
   styleUrls: ['./argument.component.scss']
 })

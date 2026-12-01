@@ -1,7 +1,7 @@
 import { Component, OnInit, input, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take, map } from 'rxjs';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicEvent } from '../../../../../core/interfaces/topic-event';
@@ -21,7 +21,7 @@ import { InputComponent } from '../../../../../shared/components/input/input.com
   imports: [
     DatePipe,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     IconComponent,
     CosDropdownDirective,
     TooltipComponent,

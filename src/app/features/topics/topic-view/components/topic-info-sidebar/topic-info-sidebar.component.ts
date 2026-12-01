@@ -1,5 +1,5 @@
 import { Component, output, inject, ChangeDetectionStrategy, computed, model, signal } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { Topic, TopicAttachment, TopicGroup } from '../../../../../core/interfaces/topic';
@@ -13,7 +13,7 @@ import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropd
   selector: 'app-topic-info-sidebar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, RouterModule, IconComponent, DatePipe, CosDropdownDirective],
+  imports: [TranslatePipe, RouterModule, IconComponent, DatePipe, CosDropdownDirective],
   templateUrl: './topic-info-sidebar.component.html',
   styleUrls: ['./topic-info-sidebar.component.scss'],
   animations: [
@@ -58,7 +58,7 @@ export class TopicInfoSidebarComponent {
   showGroups = signal(false);
   showCategories = signal(false);
   manageOpen = signal(false);
-  lang = computed(() => this.translate.currentLang || 'en');
+  lang = computed(() => this.translate.currentLang() || 'en');
 
   isLoggedIn = computed(() => this.userStore.isAuthenticated());
 

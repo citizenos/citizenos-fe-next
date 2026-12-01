@@ -2,7 +2,7 @@ import { MockIconComponent } from '../../../../../shared/testing/mocks';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 
 import { TopicMemberInviteDeleteComponent } from './topic-member-invite-delete.component';
@@ -36,17 +36,19 @@ describe('TopicMemberInviteDeleteComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicMemberInviteDeleteComponent,
-        TranslateModule.forRoot(),
-      ],
+        TopicMemberInviteDeleteComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { user: MOCK_USER } },
-        { provide: DialogRef, useValue: dialogRefMock },
-      ],
+        { provide: DialogRef, useValue: dialogRefMock }],
     })
       .overrideComponent(TopicMemberInviteDeleteComponent, {
-        set: { imports: [TranslateModule, MockInitialsComponent, DialogCloseDirective,
-          MockIconComponent] },
+        set: { imports: [
+          MockInitialsComponent,
+          DialogCloseDirective,
+          MockIconComponent,
+          TranslatePipe
+  ] },
       })
       .compileComponents();
 

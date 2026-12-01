@@ -1,6 +1,6 @@
 import { Component, input, output, ChangeDetectionStrategy, signal, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { VoteOption, VoteWithOptions } from '../../../../../core/interfaces/vote';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { Idea } from '../../../../../core/interfaces/idea';
@@ -15,7 +15,7 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'cos-step-vote-settings',
   standalone: true,
-  imports: [FormsModule, TranslateModule, DeadlinePickerComponent, InputComponent, IconComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, DeadlinePickerComponent, InputComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './step-vote-settings.component.html',
   styleUrl: './step-vote-settings.component.scss'

@@ -6,7 +6,7 @@ import {
   computed,
   HostListener
 } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UserGroupService } from '../../../core/services/user-group.service';
 import { GroupCardComponent } from '../../../shared/components/group-card/group-card.component';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
@@ -27,14 +27,14 @@ import { languages } from '../../../core/constants/all-languages';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-    TranslateModule,
+    TranslatePipe,
     GroupCardComponent,
     PaginationComponent,
     ListFilterToolbarComponent,
     ActivitiesButtonComponent,
     CreateMenuComponent,
     PageListHeaderComponent,
-    IconComponent,
+    IconComponent
   ],
   template: `
     <div class="page_content">
@@ -181,7 +181,7 @@ export class MyGroupsComponent {
   private translate = inject(TranslateService);
 
 
-  get userLang() { return this.translate.currentLang; }
+  get userLang() { return (this.translate.currentLang() || 'en'); }
 
   private sortedCountries = [...countries].sort((a, b) => a.name.localeCompare(b.name));
   private sortedLanguages = [...languages].sort((a, b) => a.name.localeCompare(b.name));

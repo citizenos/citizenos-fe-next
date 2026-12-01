@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { TopicAddGroupsDialogComponent } from './topic-add-groups-dialog.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -34,8 +34,7 @@ const MOCK_TOPIC: Topic = {
 };
 
 const MOCK_GROUPS = [
-  { id: 'g1', name: 'Group 1', visibility: 'public', join: { token: '', level: '' }, description: '', createdAt: '', updatedAt: '', sourcePartnerId: null, sourcePartnerObjectId: null, permission: { level: 'admin' }, creator: { id: '', name: '' }, lastActivity: null, members: { users: { count: 0 }, groups: { count: 0 } }, userLevel: 'admin', imageUrl: null, language: null, country: null, categories: null, rules: [], contact: null, inviteMessage: null },
-];
+  { id: 'g1', name: 'Group 1', visibility: 'public', join: { token: '', level: '' }, description: '', createdAt: '', updatedAt: '', sourcePartnerId: null, sourcePartnerObjectId: null, permission: { level: 'admin' }, creator: { id: '', name: '' }, lastActivity: null, members: { users: { count: 0 }, groups: { count: 0 } }, userLevel: 'admin', imageUrl: null, language: null, country: null, categories: null, rules: [], contact: null, inviteMessage: null }];
 
 describe('TopicAddGroupsDialogComponent', () => {
   let component: TopicAddGroupsDialogComponent;
@@ -54,18 +53,18 @@ describe('TopicAddGroupsDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicAddGroupsDialogComponent, TranslateModule.forRoot()],
+      imports: [TopicAddGroupsDialogComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: MOCK_TOPIC } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicMemberGroupService, useValue: mockTopicMemberGroupService },
         { provide: SearchService, useValue: mockSearchService },
-        { provide: NotificationService, useValue: mockNotificationService },
-      ],
+        { provide: NotificationService, useValue: mockNotificationService }],
     })
       .overrideComponent(TopicAddGroupsDialogComponent, {
-        set: { imports: [TranslateModule, FormsModule, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent] },
+        set: { imports: [FormsModule, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent, TranslatePipe, TranslateDirective] },
       })
       .compileComponents();
 

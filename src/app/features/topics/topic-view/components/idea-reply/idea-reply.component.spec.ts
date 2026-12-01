@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { IdeaReplyComponent } from './idea-reply.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -47,10 +47,9 @@ describe('IdeaReplyComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        IdeaReplyComponent,
-        TranslateModule.forRoot()
-      ],
+        IdeaReplyComponent],
       providers: [
+        provideTranslateService(),
         provideAnimationsAsync(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: NotificationService, useValue: mockNotification },

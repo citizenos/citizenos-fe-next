@@ -1,6 +1,6 @@
 import { Component, input, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { DiscussionData } from '../../../../../core/interfaces/discussion';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -10,7 +10,7 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
 @Component({
   selector: 'cos-step-topic-discussion',
   standalone: true,
-  imports: [FormsModule, TranslateModule, InputComponent, DeadlinePickerComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, InputComponent, DeadlinePickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './step-topic-discussion.component.html',
   styleUrl: './step-topic-discussion.component.scss'

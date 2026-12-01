@@ -1,6 +1,6 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, ChangeDetectionStrategy, input, output, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DatePipe, UpperCasePipe } from '@angular/common';
 import { take } from 'rxjs';
 
@@ -15,11 +15,13 @@ import { TopicMemberInviteDeleteComponent } from '../topic-member-invite-delete/
   selector: 'app-topic-member-invite',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     DatePipe,
     UpperCasePipe,
     InitialsComponent,
-    CosDropdownDirective, IconComponent,],
+    CosDropdownDirective,
+    IconComponent
+  ],
   templateUrl: './topic-member-invite.component.html',
   styleUrls: ['./topic-member-invite.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2,7 +2,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA, DialogRef, DialogService } from '../../../../../shared/dialog';
 import { DialogCloseDirective } from '../../../../../shared/dialog/dialog-ref';
 import { TopicMemberUserService } from '../../../../../core/services/topic-member-user.service';
@@ -33,7 +33,7 @@ const PAGE_SIZE = 10;
   imports: [
     FormsModule,
     UpperCasePipe,
-    TranslateModule,
+    TranslatePipe,
     DialogCloseDirective,
     CosDropdownDirective,
     InputComponent,
@@ -42,7 +42,9 @@ const PAGE_SIZE = 10;
     TopicMemberGroupComponent,
     TopicMemberInviteComponent,
     NotificationComponent,
-    TooltipComponent, IconComponent,],
+    TooltipComponent,
+    IconComponent
+  ],
   templateUrl: './topic-participants.component.html',
   styleUrl: './topic-participants.component.scss',
 })

@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideRouter, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { TopicHeaderComponent } from './topic-header.component';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -73,8 +73,9 @@ describe('TopicHeaderComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicHeaderComponent, TranslateModule.forRoot(), MockIconComponent, MockButtonComponent, MockTooltipComponent, MockActivitiesButtonComponent],
+      imports: [TopicHeaderComponent,  MockIconComponent, MockButtonComponent, MockTooltipComponent, MockActivitiesButtonComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: TopicService, useValue: mockTopicService }
@@ -83,7 +84,6 @@ describe('TopicHeaderComponent', () => {
     .overrideComponent(TopicHeaderComponent, {
       set: {
         imports: [
-          TranslateModule,
           RouterModule,
           UpperCasePipe,
           CosDropdownDirective,
@@ -91,7 +91,9 @@ describe('TopicHeaderComponent', () => {
           MockIconComponent,
           MockButtonComponent,
           MockTooltipComponent,
-          MockActivitiesButtonComponent
+          MockActivitiesButtonComponent,
+          TranslatePipe,
+          TranslateDirective
         ]
       }
     })

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NotificationComponent } from './notification.component';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslateDirective } from '@ngx-translate/core';
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'cos-icon', standalone: true, template: '' })
@@ -23,11 +23,11 @@ describe('NotificationComponent', () => {
     mockNotifications.set([]);
 
     await TestBed.configureTestingModule({
-      imports: [NotificationComponent, TranslateModule.forRoot()],
-      providers: [{ provide: NotificationService, useValue: mockService }]
+      imports: [NotificationComponent],
+      providers: [provideTranslateService(), { provide: NotificationService, useValue: mockService }]
     })
     .overrideComponent(NotificationComponent, {
-      set: { imports: [TranslateModule, MockIconComponent] }
+      set: { imports: [MockIconComponent, TranslateDirective] }
     })
     .compileComponents();
 

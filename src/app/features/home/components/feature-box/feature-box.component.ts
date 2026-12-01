@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgClass, UpperCasePipe } from '@angular/common';
 
 import { UserStore } from '../../../../core/state/user.store';
@@ -10,7 +10,7 @@ import { AuthDialogService } from '../../../../core/services/auth-dialog.service
   selector: 'cos-feature-box',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, NgClass, UpperCasePipe],
+  imports: [TranslatePipe, NgClass, UpperCasePipe],
   template: `
     <div class="feature_box_header">
       @if (feature() === 'discussion') {
@@ -81,13 +81,13 @@ export class FeatureBoxComponent {
     let urlPath: string[] = [];
     switch (this.feature()) {
       case 'discussion':
-        urlPath = ['/', this.translate.currentLang, 'topics', 'create'];
+        urlPath = ['/', (this.translate.currentLang() || 'en'), 'topics', 'create'];
         break;
       case 'voting':
-        urlPath = ['/', this.translate.currentLang, 'topics', 'vote', 'create'];
+        urlPath = ['/', (this.translate.currentLang() || 'en'), 'topics', 'vote', 'create'];
         break;
       case 'ideation':
-        urlPath = ['/', this.translate.currentLang, 'topics', 'ideation', 'create'];
+        urlPath = ['/', (this.translate.currentLang() || 'en'), 'topics', 'ideation', 'create'];
         break;
     }
 

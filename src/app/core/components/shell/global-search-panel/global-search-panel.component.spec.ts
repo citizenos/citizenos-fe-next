@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { GlobalSearchService } from '../../../services/global-search.service';
 import { SearchService } from '../../../services/search.service';
 import { UserStore } from '../../../state/user.store';
@@ -19,14 +19,15 @@ const mockSearchService = { search: vi.fn() };
 const mockUserStore = { isAuthenticated: signal(false), user: signal(null) };
 const mockConfigStore = { links: { donate: signal({ en: 'http://donate.test' }) } };
 const mockUiState = { showHelp: { set: vi.fn() } };
-const mockTranslate = { instant: vi.fn((k: string) => k), currentLang: 'en', onLangChange: { subscribe: vi.fn() } };
+const mockTranslate = { instant: vi.fn((k: string) => k), currentLang: signal('en'), onLangChange: { subscribe: vi.fn() } };
 
 describe('GlobalSearchPanelComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: GlobalSearchService, useValue: mockGlobalSearch },
         { provide: SearchService, useValue: mockSearchService },

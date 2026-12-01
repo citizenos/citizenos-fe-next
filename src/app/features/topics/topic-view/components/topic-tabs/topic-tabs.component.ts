@@ -1,6 +1,6 @@
 import { Component, input, output, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -14,11 +14,12 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
   standalone: true,
   imports: [
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
     ActivitiesButtonComponent,
     TooltipComponent,
     TourItemDirective,
-    IconComponent],
+    IconComponent
+  ],
   templateUrl: './topic-tabs.component.html',
   styleUrls: ['./topic-tabs.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

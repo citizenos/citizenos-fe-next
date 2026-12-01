@@ -4,7 +4,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MarkdownLinkDialogComponent } from './markdown-link-dialog.component';
 import { DIALOG_DATA, DialogRef } from '../../../dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { Component, Input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 
@@ -19,15 +19,21 @@ describe('MarkdownLinkDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [MarkdownLinkDialogComponent, TranslateModule.forRoot()],
+      imports: [MarkdownLinkDialogComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { selected: 'My Link Text' } },
         { provide: DialogRef, useValue: mockDialogRef }
       ]
     })
     .overrideComponent(MarkdownLinkDialogComponent, {
-      set: { imports: [ReactiveFormsModule, TranslateModule, MockInputComponent,
-          MockIconComponent] }
+      set: { imports: [
+          ReactiveFormsModule,
+          MockInputComponent,
+          MockIconComponent,
+          TranslatePipe,
+          TranslateDirective
+  ] }
     })
     .compileComponents();
 

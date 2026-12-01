@@ -7,7 +7,7 @@ import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { GroupRequestTopicService } from '../../../../core/services/group-request-topic.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const mockGroup = { id: 'g1', name: 'Test Group' };
 const mockDialogRef = { close: vi.fn() };
@@ -28,13 +28,13 @@ describe('TopicRequestsDialogComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { group: mockGroup } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: GroupRequestTopicService, useValue: mockRequestService },
-        { provide: NotificationService, useValue: mockNotification },
-      ],
+        { provide: NotificationService, useValue: mockNotification }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

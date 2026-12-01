@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, computed, viewChild, Renderer2, HostListener, effect, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { UpperCasePipe } from '@angular/common';
 import { TourService } from '../../../core/services/tour.service';
@@ -10,7 +10,7 @@ import { TourItemTemplateComponent } from '../../directives/tour-item.directive'
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'cos-tour',
   standalone: true,
-  imports: [TranslateModule, TourItemTemplateComponent, UpperCasePipe],
+  imports: [TranslatePipe, TourItemTemplateComponent, UpperCasePipe],
   templateUrl: './tour.component.html',
   styleUrl: './tour.component.scss'
 })

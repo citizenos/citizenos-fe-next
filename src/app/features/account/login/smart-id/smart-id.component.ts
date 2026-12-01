@@ -1,6 +1,6 @@
 import { Component, inject, input, signal, output, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { interval, Subscription, takeWhile, switchMap } from 'rxjs';
 import { UserStore } from '../../../../core/state/user.store';
@@ -14,7 +14,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     RouterLink,
     ButtonComponent,
     InputComponent,

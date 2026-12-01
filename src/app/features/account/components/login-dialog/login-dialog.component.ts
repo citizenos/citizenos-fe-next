@@ -1,5 +1,5 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogService } from '../../../../shared/dialog/dialog.service';
@@ -15,7 +15,7 @@ export interface LoginDialogData {
   selector: 'app-login-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, IconComponent, LoginFormComponent],
+  imports: [TranslatePipe, IconComponent, LoginFormComponent],
   template: `
     <div class="auth-dialog-card">
       <div class="auth-dialog-header">

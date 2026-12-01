@@ -1,6 +1,6 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef, DialogCloseDirective } from '../../../../../shared/dialog/dialog-ref';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -22,7 +22,7 @@ export interface IdeaReplyReportData {
   selector: 'cos-idea-reply-report',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     ReactiveFormsModule,
     IconComponent,
     InitialsComponent,

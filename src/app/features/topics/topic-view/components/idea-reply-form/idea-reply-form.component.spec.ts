@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { IdeaReplyFormComponent } from './idea-reply-form.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
@@ -33,12 +33,12 @@ describe('IdeaReplyFormComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        IdeaReplyFormComponent,
-        TranslateModule.forRoot(),
+        IdeaReplyFormComponent, 
         ReactiveFormsModule,
         NoopAnimationsModule
       ],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: UserStore, useValue: mockUserStore },

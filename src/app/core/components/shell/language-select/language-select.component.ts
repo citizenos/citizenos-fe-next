@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Router, PRIMARY_OUTLET } from '@angular/router';
 import { DialogRef, DialogCloseDirective } from '../../../../shared/dialog';
 import { UserStore } from '../../../state/user.store';
@@ -12,7 +12,7 @@ import { NotificationComponent } from '../../../../shared/components/notificatio
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'cos-language-select',
   standalone: true,
-  imports: [DialogCloseDirective, TranslateModule, NotificationComponent],
+  imports: [DialogCloseDirective, TranslatePipe, NotificationComponent],
   template: `
     <div class="overlay" dialogClose></div>
     <div class="dialog_wrap">
@@ -35,7 +35,7 @@ import { NotificationComponent } from '../../../../shared/components/notificatio
         <div class="dialog_content">
           <div class="language_list">
             @for (entry of languageEntries; track entry.key) {
-              <button type="button" class="language_item" [class.active]="entry.key === translate.currentLang" (click)="switchLanguage(entry.key)">
+              <button type="button" class="language_item" [class.active]="entry.key === translate.currentLang()" (click)="switchLanguage(entry.key)">
                 {{ entry.value }}
               </button>
             }

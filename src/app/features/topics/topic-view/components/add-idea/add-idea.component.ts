@@ -5,7 +5,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
 import { Router, ActivatedRoute } from '@angular/router';
 import { Component, input, output, signal, inject, ChangeDetectionStrategy, OnInit, OnDestroy, ElementRef, ViewChild, computed, model, effect } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { take, lastValueFrom, Subscription, interval } from 'rxjs';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -34,7 +34,8 @@ import { CloseWithoutSavingDialogComponent } from '../close-without-saving-dialo
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     MarkdownDirective,
     CosDropdownDirective,
     TooltipComponent,
@@ -500,7 +501,7 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
       this.clear();
       this.ideaAdded.emit(idea);
       this.notification.show('success', 'COMPONENTS.ADD_IDEA.MSG_SUCCESS');
-      this.router.navigate(['/', this.translate.currentLang || 'en', 'topics', this.topic().id], {
+      this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topic().id], {
         queryParams: { ideaId: idea.id },
         fragment: 'ideation'
       });

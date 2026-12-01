@@ -3,7 +3,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicVoteDelegateComponent } from './topic-vote-delegate.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -37,8 +37,9 @@ describe('TopicVoteDelegateComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicVoteDelegateComponent, TranslateModule.forRoot()],
+      imports: [TopicVoteDelegateComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: mockTopic } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicMemberUserService, useValue: mockMemberUserService },

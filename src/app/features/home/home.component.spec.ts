@@ -2,7 +2,7 @@ import { MockIconComponent } from '../../shared/testing/mocks';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomeComponent } from './home.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { provideRouter, Router, RouterLink } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { UserStore } from '../../core/state/user.store';
@@ -46,8 +46,9 @@ describe('HomeComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslateModule.forRoot()],
+      imports: [HttpClientTestingModule],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: PublicTopicService, useValue: mockTopicService },
@@ -60,8 +61,11 @@ describe('HomeComponent', () => {
     })
     .overrideComponent(HomeComponent, {
       set: {
-        imports: [TranslateModule, RouterLink,
-          MockIconComponent],
+        imports: [
+          RouterLink,
+          MockIconComponent,
+          TranslatePipe
+  ],
         schemas: [NO_ERRORS_SCHEMA]
       }
     })

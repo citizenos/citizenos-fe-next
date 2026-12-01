@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArgumentReportModerateComponent } from './argument-report-moderate.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { DIALOG_DATA, DialogRef, DialogService } from '../../../../../shared/dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
@@ -52,8 +52,9 @@ describe('ArgumentReportModerateComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ArgumentReportModerateComponent, TranslateModule.forRoot()],
+      imports: [ArgumentReportModerateComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { ...MOCK_DATA } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DialogService, useValue: mockDialogService },
@@ -61,8 +62,16 @@ describe('ArgumentReportModerateComponent', () => {
       ]
     })
     .overrideComponent(ArgumentReportModerateComponent, {
-      set: { imports: [UpperCasePipe, ReactiveFormsModule, TranslateModule, MockInputComponent, MockDropdownComponent,
-          MockIconComponent, MockButtonComponent] }
+      set: { imports: [
+          UpperCasePipe,
+          ReactiveFormsModule,
+          MockInputComponent,
+          MockDropdownComponent,
+          MockIconComponent,
+          MockButtonComponent,
+          TranslatePipe,
+          TranslateDirective
+  ] }
     })
     .compileComponents();
 

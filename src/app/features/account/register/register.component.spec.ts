@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RegisterComponent } from './register.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { UserService } from '../../../core/services/user.service';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
@@ -24,8 +24,9 @@ describe('RegisterComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [RegisterComponent, ReactiveFormsModule, TranslateModule.forRoot()],
+      imports: [RegisterComponent, ReactiveFormsModule],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: UserService, useValue: mockUserService }

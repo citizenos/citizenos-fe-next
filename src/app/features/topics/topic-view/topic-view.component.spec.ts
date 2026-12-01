@@ -1,5 +1,5 @@
 import { UserStore } from "../../../core/state/user.store";
-import {} from '@ngx-translate/core';
+
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 globalThis.ResizeObserver = class {
@@ -9,7 +9,7 @@ globalThis.ResizeObserver = class {
 };
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TopicViewComponent } from './topic-view.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { provideRouter, ActivatedRoute } from '@angular/router';
 import { of, BehaviorSubject, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -211,8 +211,7 @@ describe('TopicViewComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicViewComponent,
-        TranslateModule.forRoot(),
+        TopicViewComponent, 
         HttpClientTestingModule,
         MockIconComponent,
         MockTopicHeaderComponent,
@@ -226,6 +225,7 @@ describe('TopicViewComponent', () => {
         MockTopicMilestonesComponent
       ],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         provideAnimationsAsync(),
         { provide: ActivatedRoute, useValue: activatedRouteStub },
@@ -240,7 +240,6 @@ describe('TopicViewComponent', () => {
     }).overrideComponent(TopicViewComponent, {
       set: {
         imports: [
-          TranslateModule,
           MockIconComponent,
           MockTopicHeaderComponent,
           MockTopicContentComponent,
@@ -250,7 +249,8 @@ describe('TopicViewComponent', () => {
           MockTopicDiscussionComponent,
           MockTopicIdeationComponent,
           MockTopicVoteCastComponent,
-          MockTopicMilestonesComponent
+          MockTopicMilestonesComponent,
+          TranslatePipe
         ],
         schemas: [NO_ERRORS_SCHEMA]
       }

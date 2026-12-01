@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { StepSettingsComponent } from './step-settings.component';
 import { CountryService } from '../../../../../core/services/country.service';
 import { LanguageService } from '../../../../../core/services/language.service';
@@ -16,11 +16,11 @@ describe('StepSettingsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: CountryService, useValue: mockCountryService },
-        { provide: LanguageService, useValue: mockLanguageService },
-      ],
+        { provide: LanguageService, useValue: mockLanguageService }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

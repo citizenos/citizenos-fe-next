@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Component } from '@angular/core';
 import { OverlayRef } from '@angular/cdk/overlay';
 import { of, throwError } from 'rxjs';
@@ -41,15 +41,15 @@ describe('TopicDiscussionCreateDialogComponent', () => {
     vi.clearAllMocks();
     mockDialogRef = { close: vi.fn() };
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DIALOG_DATA, useValue: { topic: { ...mockTopic } } },
         { provide: TopicDiscussionService, useValue: mockDiscussionService },
         { provide: TopicService, useValue: mockTopicService },
-        { provide: NotificationService, useValue: mockNotificationService },
-      ]
+        { provide: NotificationService, useValue: mockNotificationService }]
     });
     component = TestBed.runInInjectionContext(() => new TopicDiscussionCreateDialogComponent());
   });

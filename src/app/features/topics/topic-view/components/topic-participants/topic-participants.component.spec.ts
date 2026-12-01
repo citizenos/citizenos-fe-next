@@ -6,7 +6,7 @@ import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { TopicMemberUserService } from '../../../../../core/services/topic-member-user.service';
 import { TopicMemberGroupService } from '../../../../../core/services/topic-member-group.service';
 import { TopicInviteUserService } from '../../../../../core/services/topic-invite-user.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { Component, Input } from '@angular/core';
@@ -73,8 +73,9 @@ describe('TopicParticipantsComponent', () => {
     mockInviteService.loadItems.mockReturnValue(of(MOCK_INVITES));
 
     await TestBed.configureTestingModule({
-      imports: [TopicParticipantsComponent, TranslateModule.forRoot()],
+      imports: [TopicParticipantsComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: { ...MOCK_TOPIC } } },
         { provide: DialogRef, useValue: { close: vi.fn() } },
         { provide: TopicMemberUserService, useValue: mockUserService },
@@ -87,7 +88,6 @@ describe('TopicParticipantsComponent', () => {
         imports: [
           FormsModule,
           UpperCasePipe,
-          TranslateModule,
           MockNotificationsComponent,
           MockTopicMemberUserComponent,
           MockTopicMemberGroupComponent,
@@ -95,7 +95,9 @@ describe('TopicParticipantsComponent', () => {
           MockInputComponent,
           MockPaginationComponent,
           MockTooltipComponent,
-          MockIconComponent,]
+          MockIconComponent,
+          TranslatePipe
+  ]
       }
     })
     .compileComponents();

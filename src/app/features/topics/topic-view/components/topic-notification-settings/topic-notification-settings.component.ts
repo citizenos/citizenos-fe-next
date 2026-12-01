@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take, catchError, EMPTY } from 'rxjs';
 import { A11yModule } from '@angular/cdk/a11y';
 
@@ -18,7 +18,7 @@ import { Topic } from '../../../../../core/interfaces/topic';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-topic-notification-settings',
   standalone: true,
-  imports: [NgClass, TranslateModule, IconComponent, ToggleComponent, A11yModule],
+  imports: [NgClass, TranslatePipe, IconComponent, ToggleComponent, A11yModule],
   templateUrl: './topic-notification-settings.component.html',
   styleUrls: ['./topic-notification-settings.component.scss']
 })

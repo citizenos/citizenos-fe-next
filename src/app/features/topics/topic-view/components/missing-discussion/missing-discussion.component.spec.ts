@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Component } from '@angular/core';
 import { OverlayRef } from '@angular/cdk/overlay';
 import { of } from 'rxjs';
@@ -25,14 +25,14 @@ describe('MissingDiscussionComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: DialogRef, useValue: { close: vi.fn() } },
         { provide: DIALOG_DATA, useValue: { topic: mockTopic } },
         { provide: TopicDiscussionService, useValue: mockDiscussionService },
-        { provide: TopicService, useValue: mockTopicService },
-      ]
+        { provide: TopicService, useValue: mockTopicService }]
     });
     component = TestBed.runInInjectionContext(() => new MissingDiscussionComponent());
   });
@@ -56,14 +56,13 @@ describe('MissingDiscussionComponent', () => {
     const topicWithDiscussion = { ...mockTopic, discussionId: 'disc-1' };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: DialogRef, useValue: { close: vi.fn() } },
         { provide: DIALOG_DATA, useValue: { topic: topicWithDiscussion } },
         { provide: TopicDiscussionService, useValue: mockDiscussionService },
-        { provide: TopicService, useValue: mockTopicService },
-      ]
+        { provide: TopicService, useValue: mockTopicService }]
     });
     const comp = TestBed.runInInjectionContext(() => new MissingDiscussionComponent());
     mockDiscussionService.update.mockReturnValue(of({ id: 'disc-1' }));

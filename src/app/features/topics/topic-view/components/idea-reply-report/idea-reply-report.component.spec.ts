@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IdeaReplyReportComponent, IdeaReplyReportData } from './idea-reply-report.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
@@ -81,8 +81,7 @@ describe('IdeaReplyReportComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        IdeaReplyReportComponent,
-        TranslateModule.forRoot(),
+        IdeaReplyReportComponent, 
         ReactiveFormsModule,
         MockInitialsComponent,
         MockIconComponent,
@@ -90,6 +89,7 @@ describe('IdeaReplyReportComponent', () => {
         MockDropdownComponent
       ],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeaService },
         { provide: NotificationService, useValue: mockNotificationService },
         { provide: DialogRef, useValue: mockDialogRef },

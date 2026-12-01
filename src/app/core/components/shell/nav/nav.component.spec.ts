@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NavComponent } from './nav.component';
 import { UserStore } from '../../../state/user.store';
@@ -28,8 +28,9 @@ describe('NavComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [NavComponent, TranslateModule.forRoot()],
+      imports: [NavComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: UserStore, useValue: userStoreMock },
         { provide: DialogService, useValue: dialogServiceMock }

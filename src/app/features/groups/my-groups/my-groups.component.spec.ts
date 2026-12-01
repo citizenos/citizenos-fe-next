@@ -6,7 +6,7 @@ import { UserGroupService } from '../../../core/services/user-group.service';
 import { UserStore } from '../../../core/state/user.store';
 import { of, BehaviorSubject } from 'rxjs';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const mockGroupService = {
   items$: of([]),
@@ -26,12 +26,12 @@ describe('MyGroupsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserGroupService, useValue: mockGroupService },
-        { provide: UserStore, useValue: mockUserStore },
-      ],
+        { provide: UserStore, useValue: mockUserStore }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

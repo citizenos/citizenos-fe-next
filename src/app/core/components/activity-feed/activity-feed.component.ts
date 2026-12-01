@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap, tap, combineLatest, map, of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ActivityService, ActivityGroup } from '../../services/activity.service';
 import { ActivityFeedState } from '../../state/activity-feed.state';
 import { ActivityItemComponent } from '../../../shared/components/activity-item/activity-item.component';
@@ -13,7 +13,7 @@ import { DropdownComponent } from '../../../shared/components/dropdown/dropdown.
   selector: 'cos-activity-feed',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, ActivityItemComponent, IconComponent, DropdownComponent, TourItemDirective],
+  imports: [TranslatePipe, TranslateDirective, ActivityItemComponent, IconComponent, DropdownComponent, TourItemDirective],
   templateUrl: './activity-feed.component.html',
   styleUrls: ['./activity-feed.component.scss']
 })

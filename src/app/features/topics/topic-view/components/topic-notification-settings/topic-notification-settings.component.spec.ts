@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { TopicNotificationSettingsComponent } from './topic-notification-settings.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -45,14 +45,14 @@ describe('TopicNotificationSettingsComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicNotificationSettingsComponent, TranslateModule.forRoot()],
+      imports: [TopicNotificationSettingsComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topicId: 'topic-1' } },
         { provide: TopicNotificationService, useValue: mockTopicNotificationService },
         { provide: NotificationService, useValue: mockNotificationService },
         { provide: TopicService, useValue: mockTopicService },
-        { provide: DialogService, useValue: mockDialogService },
-      ],
+        { provide: DialogService, useValue: mockDialogService }],
     })
       .overrideComponent(TopicNotificationSettingsComponent, {
         set: { schemas: [NO_ERRORS_SCHEMA] },

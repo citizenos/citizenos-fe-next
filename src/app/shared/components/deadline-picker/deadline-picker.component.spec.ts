@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { DeadlinePickerComponent } from './deadline-picker.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 describe('DeadlinePickerComponent', () => {
   let component: DeadlinePickerComponent;
@@ -9,7 +9,8 @@ describe('DeadlinePickerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DeadlinePickerComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [DeadlinePickerComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeadlinePickerComponent);

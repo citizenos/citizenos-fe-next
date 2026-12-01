@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CreateMenuComponent } from './create-menu.component';
 import { Component } from '@angular/core';
@@ -21,8 +21,9 @@ describe('CreateMenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CreateMenuComponent, TranslateModule.forRoot()],
+      imports: [CreateMenuComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }])
       ]
     }).compileComponents();

@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { DialogCloseDirective } from '../../../../shared/dialog/dialog-ref';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { NotificationComponent } from '../../../../shared/components/notification/notification.component';
@@ -9,7 +9,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-verify-email-dialog',
   standalone: true,
-  imports: [TranslateModule, DialogCloseDirective, NotificationComponent, IconComponent],
+  imports: [TranslatePipe, TranslateDirective, DialogCloseDirective, NotificationComponent, IconComponent],
   templateUrl: './verify-email-dialog.component.html',
   styleUrl: './verify-email-dialog.component.scss',
 })

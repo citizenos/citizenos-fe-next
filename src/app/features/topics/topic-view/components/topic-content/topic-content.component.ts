@@ -1,6 +1,6 @@
 import { Component, signal, ViewChild, ElementRef, AfterViewInit, OnDestroy, inject, ChangeDetectionStrategy, model } from '@angular/core';
 import { NgClass, UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from '@ngx-translate/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -11,7 +11,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
   selector: 'app-topic-content',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, UpperCasePipe, TranslateModule, IconComponent],
+  imports: [NgClass, UpperCasePipe, TranslateDirective, IconComponent],
   templateUrl: './topic-content.component.html',
   styleUrls: ['./topic-content.component.scss'],
   animations: [

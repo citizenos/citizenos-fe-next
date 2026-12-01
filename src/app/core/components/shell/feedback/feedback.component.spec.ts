@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { UiStateService } from '../../../services/ui-state.service';
@@ -38,8 +38,9 @@ describe('FeedbackComponent', () => {
     mockUiState.showFeedback.set(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), FeedbackComponent],
+      imports: [ FeedbackComponent],
       providers: [
+        provideTranslateService(),
         { provide: UiStateService, useValue: mockUiState },
         { provide: ConfigStore, useValue: mockConfigStore },
         { provide: NotificationService, useValue: mockNotification },

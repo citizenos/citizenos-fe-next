@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { UserStore } from '../../../state/user.store';
 import { InitialsComponent } from '../../../../shared/components/initials/initials.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
@@ -11,7 +11,7 @@ import { TourItemDirective } from '../../../../shared/directives/tour-item.direc
   selector: 'cos-page-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, InitialsComponent, IconComponent, ActivitiesButtonComponent, TourItemDirective],
+  imports: [TranslatePipe, InitialsComponent, IconComponent, ActivitiesButtonComponent, TourItemDirective],
   templateUrl: './page-header.component.html',
   styleUrls: ['./page-header.component.scss']
 })

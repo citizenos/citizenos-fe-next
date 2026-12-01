@@ -1,6 +1,6 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -19,7 +19,7 @@ export interface MissingDiscussionData {
   selector: 'cos-missing-discussion',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, FormsModule, DialogCloseDirective, InputComponent, DeadlinePickerComponent],
+  imports: [TranslatePipe, FormsModule, DialogCloseDirective, InputComponent, DeadlinePickerComponent],
   templateUrl: './missing-discussion.component.html',
   styleUrl: './missing-discussion.component.scss',
 })

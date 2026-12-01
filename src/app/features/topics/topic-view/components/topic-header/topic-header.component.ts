@@ -1,7 +1,7 @@
 import { Component, output, inject, ChangeDetectionStrategy, computed, signal, model, HostListener } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
@@ -17,7 +17,7 @@ import { ActivitiesButtonComponent } from '../../../../../shared/components/acti
   selector: 'app-topic-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UpperCasePipe, RouterModule, TranslateModule, IconComponent, CosDropdownDirective, TourItemDirective, ButtonComponent, TooltipComponent, ActivitiesButtonComponent],
+  imports: [UpperCasePipe, RouterModule, TranslatePipe, TranslateDirective, IconComponent, CosDropdownDirective, TourItemDirective, ButtonComponent, TooltipComponent, ActivitiesButtonComponent],
   templateUrl: './topic-header.component.html',
   styleUrls: ['./topic-header.component.scss']
 })
@@ -48,7 +48,7 @@ export class TopicHeaderComponent {
 
   mobileActions = signal(false);
 
-  lang = computed(() => this.translate.currentLang || 'en');
+  lang = computed(() => this.translate.currentLang() || 'en');
   isLoggedIn = computed(() => this.userStore.isAuthenticated());
 
   onJoin() {

@@ -3,7 +3,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 import { DropdownComponent } from '../dropdown/dropdown.component';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { IconComponent } from '../icon/icon.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgClass, TitleCasePipe } from '@angular/common';
 
 export interface FilterOption {
@@ -22,7 +22,7 @@ export interface FilterConfig {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-list-filter-toolbar',
   standalone: true,
-  imports: [DropdownComponent, SearchInputComponent, IconComponent, TranslateModule, NgClass, TitleCasePipe],
+  imports: [DropdownComponent, SearchInputComponent, IconComponent, TranslatePipe, NgClass, TitleCasePipe],
   template: `
     <div class="list-filter-toolbar mobile_hidden" role="toolbar" aria-label="List Filters">
       <div class="options_area">

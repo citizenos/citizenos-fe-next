@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ShellComponent } from './shell.component';
 import { ConfigStore } from '../../state/config.store';
 import { UiStateService } from '../../services/ui-state.service';
@@ -29,12 +29,12 @@ describe('ShellComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ShellComponent, TranslateModule.forRoot()],
+      imports: [ShellComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: ConfigStore, useValue: mockConfigStore },
-        { provide: UiStateService, useValue: mockUiState },
-      ],
+        { provide: UiStateService, useValue: mockUiState }],
     })
       .overrideComponent(ShellComponent, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();

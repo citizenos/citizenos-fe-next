@@ -1,7 +1,7 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { form, FormRoot, FormField, required, email } from '@angular/forms/signals';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
@@ -16,7 +16,8 @@ import { UserService } from '../../../core/services/user.service';
     FormRoot,
     FormField,
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     ButtonComponent,
     InputComponent,
     IconComponent

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
@@ -21,7 +21,7 @@ export interface GroupSettingsDialogData {
   selector: 'cos-group-settings-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, FormsModule, IconComponent, DropdownComponent, DialogCloseDirective],
+  imports: [TranslatePipe, FormsModule, IconComponent, DropdownComponent, DialogCloseDirective],
   templateUrl: './group-settings-dialog.component.html',
   styleUrls: ['./group-settings-dialog.component.scss'],
 })

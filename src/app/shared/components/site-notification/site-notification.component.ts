@@ -1,12 +1,12 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ConfigStore } from '../../../core/state/config.store';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'cos-site-notification',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslatePipe, IconComponent],
   template: `
     @if (showNotification()) {
       <div class="notification_top warning">

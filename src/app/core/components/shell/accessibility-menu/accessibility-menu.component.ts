@@ -1,12 +1,12 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { UiStateService } from '../../../services/ui-state.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'cos-accessibility-menu',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe],
   template: `
     @if (uiState.showAccessibility()) {
       <div class="feedback_overlay_root">

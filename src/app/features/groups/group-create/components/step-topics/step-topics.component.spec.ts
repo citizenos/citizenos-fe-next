@@ -4,7 +4,7 @@ import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
 import { StepTopicsComponent } from './step-topics.component';
 import { SearchService } from '../../../../../core/services/search.service';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { signal } from '@angular/core';
 
@@ -25,10 +25,10 @@ describe('StepTopicsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
-        { provide: SearchService, useValue: mockSearchService },
-      ],
+        provideTranslateService(),
+        { provide: SearchService, useValue: mockSearchService }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

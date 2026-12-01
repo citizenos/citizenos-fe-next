@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArgumentDeletedComponent } from './argument-deleted.component';
 import { DialogService } from '../../../../../shared/dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Argument } from '../../../../../core/interfaces/discussion';
 
 const BASE_ARG: Argument = {
@@ -27,8 +27,8 @@ describe('ArgumentDeletedComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [ArgumentDeletedComponent, TranslateModule.forRoot()],
-      providers: [{ provide: DialogService, useValue: mockDialogService }]
+      imports: [ArgumentDeletedComponent],
+      providers: [provideTranslateService(), { provide: DialogService, useValue: mockDialogService }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ArgumentDeletedComponent);

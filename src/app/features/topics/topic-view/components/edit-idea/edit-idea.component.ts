@@ -1,7 +1,7 @@
 import { Component, input, output, inject, signal, computed, OnDestroy, OnInit, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Subscription, take, timer, interval, takeWhile, lastValueFrom } from 'rxjs';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -69,7 +69,7 @@ const municipalities: { name: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-edit-idea',
   standalone: true,
-  imports: [FormsModule, TranslateModule, MarkdownDirective, CosDropdownDirective, InputComponent, UpperCasePipe, ButtonComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, MarkdownDirective, CosDropdownDirective, InputComponent, UpperCasePipe, ButtonComponent],
   templateUrl: './edit-idea.component.html',
   styleUrls: ['./edit-idea.component.scss'],
 })

@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicAttachmentsComponent } from './topic-attachments.component';
 import { TopicService } from '../../../core/services/topic.service';
 import { UploadService } from '../../../core/services/upload.service';
@@ -26,8 +26,9 @@ describe('TopicAttachmentsComponent (business logic)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: TopicService, useValue: mockTopicService },
         { provide: UploadService, useValue: mockUploadService },
         { provide: NotificationService, useValue: mockNotificationService }

@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { LanguageSelectComponent } from './language-select.component';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { UserStore } from '../../../state/user.store';
@@ -16,20 +16,20 @@ class EmptyComponent {}
 const mockDialogRef = { close: vi.fn() };
 const mockUserStore = { isAuthenticated: signal(false) };
 const mockUserService = { updateLanguage: vi.fn().mockReturnValue(of({})) };
-const mockTranslate = { use: vi.fn(), currentLang: 'en' };
+const mockTranslate = { use: vi.fn(), currentLang: signal('en') };
 
 describe('LanguageSelectComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: UserStore, useValue: mockUserStore },
         { provide: UserService, useValue: mockUserService },
-        { provide: TranslateService, useValue: mockTranslate },
-      ],
+        { provide: TranslateService, useValue: mockTranslate }],
     });
   });
 

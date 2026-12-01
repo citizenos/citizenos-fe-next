@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { StepTopicSettingsComponent } from './step-topic-settings.component';
 import { UserGroupService } from '../../../../../core/services/user-group.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { signal } from '@angular/core';
 
 describe('StepTopicSettingsComponent (business logic)', () => {
@@ -16,8 +16,9 @@ describe('StepTopicSettingsComponent (business logic)', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), StepTopicSettingsComponent],
+      imports: [ StepTopicSettingsComponent],
       providers: [
+        provideTranslateService(),
         { provide: UserGroupService, useValue: mockUserGroupService }
       ]
     }).compileComponents();

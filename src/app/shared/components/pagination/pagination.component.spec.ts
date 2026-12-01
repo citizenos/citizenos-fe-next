@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { PaginationComponent } from './pagination.component';
 import { IconComponent } from '../icon/icon.component';
 
@@ -17,7 +17,8 @@ describe('PaginationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PaginationComponent, TranslateModule.forRoot(), MockIconComponent]
+      providers: [provideTranslateService()],
+      imports: [PaginationComponent,  MockIconComponent]
     })
     .overrideComponent(PaginationComponent, {
       remove: { imports: [IconComponent] },

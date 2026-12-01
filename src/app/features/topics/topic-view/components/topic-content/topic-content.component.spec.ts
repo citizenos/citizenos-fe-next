@@ -7,7 +7,7 @@ globalThis.ResizeObserver = class {
 globalThis.HTMLElement.prototype.scrollIntoView = vi.fn();
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TopicContentComponent } from './topic-content.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -18,9 +18,9 @@ describe('TopicContentComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTranslateService()],
       imports: [
-        TopicContentComponent,
-        TranslateModule.forRoot(),
+        TopicContentComponent, 
         NoopAnimationsModule
       ]
     }).compileComponents();

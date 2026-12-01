@@ -2,7 +2,7 @@ import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@a
 import { ReactiveFormsModule } from '@angular/forms';
 import { form, FormRoot, FormField, required, email, minLength, validate } from '@angular/forms/signals';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
@@ -21,7 +21,8 @@ import { EstEidComponent } from '../login/esteid/esteid.component';
     FormRoot,
     FormField,
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     ButtonComponent,
     InputComponent,
     IconComponent,

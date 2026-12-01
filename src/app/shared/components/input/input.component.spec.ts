@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InputComponent } from './input.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 import { Component, Input } from '@angular/core';
 
@@ -14,7 +14,8 @@ describe('InputComponent Accessibility', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [InputComponent, MockIconComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [InputComponent, MockIconComponent]
     })
     .overrideComponent(InputComponent, {
       remove: { imports: [IconComponent] },

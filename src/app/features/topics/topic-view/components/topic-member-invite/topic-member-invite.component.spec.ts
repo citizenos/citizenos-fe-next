@@ -2,7 +2,7 @@ import { MockIconComponent } from '../../../../../shared/testing/mocks';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { UpperCasePipe, DatePipe } from '@angular/common';
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
@@ -77,19 +77,23 @@ describe('TopicMemberInviteComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicMemberInviteComponent,
-        TranslateModule.forRoot(),
-      ],
+        TopicMemberInviteComponent],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: TopicInviteUserService, useValue: topicInviteUserServiceMock },
-        { provide: DialogService, useValue: dialogServiceMock },
-      ],
+        { provide: DialogService, useValue: dialogServiceMock }],
     })
       .overrideComponent(TopicMemberInviteComponent, {
-        set: { imports: [TranslateModule, UpperCasePipe, DatePipe, MockInitialsComponent, CosDropdownDirective,
-          MockIconComponent] },
+        set: { imports: [
+          UpperCasePipe,
+          DatePipe,
+          MockInitialsComponent,
+          CosDropdownDirective,
+          MockIconComponent,
+          TranslatePipe
+  ] },
       })
       .compileComponents();
 

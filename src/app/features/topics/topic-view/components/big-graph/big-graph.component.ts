@@ -1,12 +1,12 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-big-graph',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, UpperCasePipe],
+  imports: [TranslateDirective, UpperCasePipe],
   templateUrl: './big-graph.component.html',
   styleUrls: ['./big-graph.component.scss']
 })

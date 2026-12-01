@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Component } from '@angular/core';
 import { OverlayRef } from '@angular/cdk/overlay';
 import { of } from 'rxjs';
@@ -28,15 +28,15 @@ describe('EditDiscussionDeadlineComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: DialogRef, useValue: { close: vi.fn() } },
         { provide: DIALOG_DATA, useValue: { discussion: mockDiscussion, topic: mockTopic } },
         { provide: TopicDiscussionService, useValue: mockDiscussionService },
         { provide: TopicService, useValue: mockTopicService },
-        { provide: NotificationService, useValue: mockNotificationService },
-      ]
+        { provide: NotificationService, useValue: mockNotificationService }]
     });
     component = TestBed.runInInjectionContext(() => new EditDiscussionDeadlineComponent());
   });
@@ -53,15 +53,14 @@ describe('EditDiscussionDeadlineComponent', () => {
     TestBed.resetTestingModule();
     const discussionWithDeadline = { ...mockDiscussion, deadline: '2026-06-01T12:00:00Z' };
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: DialogRef, useValue: { close: vi.fn() } },
         { provide: DIALOG_DATA, useValue: { discussion: discussionWithDeadline, topic: mockTopic } },
         { provide: TopicDiscussionService, useValue: mockDiscussionService },
         { provide: TopicService, useValue: mockTopicService },
-        { provide: NotificationService, useValue: mockNotificationService },
-      ]
+        { provide: NotificationService, useValue: mockNotificationService }]
     });
     const comp = TestBed.runInInjectionContext(() => new EditDiscussionDeadlineComponent());
     expect(comp.isNew).toBe(false);

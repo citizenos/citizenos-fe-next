@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy, computed } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -12,7 +12,7 @@ import { ButtonComponent } from '../../../../../shared/components/button/button.
   selector: 'app-topic-vote-reminder-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, DatePipe, DialogCloseDirective, IconComponent, ButtonComponent],
+  imports: [TranslatePipe, DatePipe, DialogCloseDirective, IconComponent, ButtonComponent],
   templateUrl: './topic-vote-reminder-dialog.component.html'
 })
 export class TopicVoteReminderDialogComponent {

@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, model, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { Ideation } from '../../../../../core/interfaces/ideation';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -15,7 +15,8 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
   standalone: true,
   imports: [
     CommonModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     FormsModule,
     InputComponent,
     ToggleComponent,

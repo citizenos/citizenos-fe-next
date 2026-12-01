@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ListFilterToolbarComponent, FilterConfig } from './list-filter-toolbar.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { Component, Input } from '@angular/core';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -46,8 +46,8 @@ describe('ListFilterToolbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ListFilterToolbarComponent, TranslateModule.forRoot(), MockDropdownComponent, MockIconComponent, MockSearchInputComponent],
-      providers: [provideAnimationsAsync()]
+      imports: [ListFilterToolbarComponent,  MockDropdownComponent, MockIconComponent, MockSearchInputComponent],
+      providers: [provideTranslateService(), provideAnimationsAsync()]
     })
     .overrideComponent(ListFilterToolbarComponent, {
       remove: { imports: [DropdownComponent, IconComponent, SearchInputComponent] },

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { TopicMilestonesComponent } from './topic-milestones.component';
 import { TopicEventService } from '../../../../../core/services/topic-event.service';
@@ -31,8 +31,7 @@ const MOCK_TOPIC: Topic = {
 
 const MOCK_EVENTS: TopicEvent[] = [
   { id: 'evt-1', subject: 'Launch', text: 'We launched', createdAt: '2024-01-01', updatedAt: '2024-01-01' },
-  { id: 'evt-2', subject: 'Review', text: 'We reviewed', createdAt: '2024-01-02', updatedAt: '2024-01-02' },
-];
+  { id: 'evt-2', subject: 'Review', text: 'We reviewed', createdAt: '2024-01-02', updatedAt: '2024-01-02' }];
 
 describe('TopicMilestonesComponent', () => {
   let component: TopicMilestonesComponent;
@@ -54,15 +53,15 @@ describe('TopicMilestonesComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicMilestonesComponent, TranslateModule.forRoot()],
+      imports: [TopicMilestonesComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicEventService, useValue: mockTopicEventService },
         { provide: TopicService, useValue: mockTopicService },
-        { provide: DialogService, useValue: mockDialogService },
-      ],
+        { provide: DialogService, useValue: mockDialogService }],
     })
       .overrideComponent(TopicMilestonesComponent, {
-        set: { imports: [TranslateModule, FormsModule, DatePipe, MockIconComponent, MockInputComponent, MockTooltipComponent] },
+        set: { imports: [FormsModule, DatePipe, MockIconComponent, MockInputComponent, MockTooltipComponent, TranslatePipe] },
       })
       .compileComponents();
 

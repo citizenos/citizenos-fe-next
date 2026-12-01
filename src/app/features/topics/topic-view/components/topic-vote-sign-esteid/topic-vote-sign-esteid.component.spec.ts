@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
-import { MissingTranslationHandler, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideMissingTranslationHandler, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { TopicVoteSignEsteidComponent } from './topic-vote-sign-esteid.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -154,15 +154,12 @@ describe('TopicVoteSignEsteidComponent (template)', () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
-        TopicVoteSignEsteidComponent,
-        TranslateModule.forRoot({
-          missingTranslationHandler: {
-            provide: MissingTranslationHandler,
-            useClass: CosMissingTranslationHandler
-          }
-        })
+        TopicVoteSignEsteidComponent
       ],
       providers: [
+        provideTranslateService({
+          missingTranslationHandler: provideMissingTranslationHandler(CosMissingTranslationHandler)
+        }),
         { provide: DIALOG_DATA, useValue: { topic: { id: 't1', voteId: 'v1' }, options } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicVoteService, useValue: mockTopicVoteService },

@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
 
@@ -24,6 +24,7 @@ describe('TopicVoteSignComponent', () => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: mockData },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DialogService, useValue: mockDialogService },
@@ -67,8 +68,9 @@ describe('TopicVoteSignComponent (template)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicVoteSignComponent, TranslateModule.forRoot()],
+      imports: [TopicVoteSignComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: mockData },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DialogService, useValue: mockDialogService },

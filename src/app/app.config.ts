@@ -2,7 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessC
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withExperimentalAutoCleanupInjectors, withRouterConfig } from '@angular/router';
-import { provideTranslateService, provideTranslateCompiler, MissingTranslationHandler } from '@ngx-translate/core';
+import { provideTranslateService, provideTranslateCompiler, provideMissingTranslationHandler } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideSignalFormsConfig } from '@angular/forms/signals';
 import { NG_STATUS_CLASSES } from '@angular/forms/signals/compat';
@@ -34,13 +34,10 @@ export const appConfig: ApplicationConfig = {
     }),
     provideTranslateService({
       fallbackLang: 'en',
-      missingTranslationHandler: {
-        provide: MissingTranslationHandler,
-        useClass: CosMissingTranslationHandler
-      }
+      loader: provideTranslateHttpLoader(),
+      compiler: provideTranslateCompiler(JSONPointerCompiler),
+      missingTranslationHandler: provideMissingTranslationHandler(CosMissingTranslationHandler),
     }),
-    provideTranslateHttpLoader(),
-    provideTranslateCompiler(JSONPointerCompiler),
     provideAppInitializer(async () => {
       const userStore = inject(UserStore);
       const configStore = inject(ConfigStore);

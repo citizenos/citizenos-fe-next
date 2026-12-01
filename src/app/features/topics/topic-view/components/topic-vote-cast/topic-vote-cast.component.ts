@@ -2,7 +2,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { Component, input, signal, inject, ChangeDetectionStrategy, OnInit, computed, PLATFORM_ID } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { take, combineLatest } from 'rxjs';
 import { Topic, TopicVote } from '../../../../../core/interfaces/topic';
 import { VoteWithOptions } from '../../../../../core/interfaces/vote';
@@ -30,7 +30,7 @@ import { VoteOptionsComponent } from '../../../../../shared/components/vote-opti
   selector: 'app-topic-vote-cast',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, DatePipe, BigGraphComponent, InitialsComponent, CosDropdownDirective, TooltipComponent, IconComponent, VoteOptionsComponent, ButtonComponent],
+  imports: [TranslatePipe, TranslateDirective, DatePipe, BigGraphComponent, InitialsComponent, CosDropdownDirective, TooltipComponent, IconComponent, VoteOptionsComponent, ButtonComponent],
   templateUrl: './topic-vote-cast.component.html',
   styleUrls: ['./topic-vote-cast.component.scss']
 })

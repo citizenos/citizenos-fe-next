@@ -3,7 +3,7 @@ import { Component, OnInit, inject, signal, HostListener, ChangeDetectionStrateg
 import { rxResource, toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { NgClass, isPlatformBrowser } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router, Params } from '@angular/router';
-import { TranslateModule, TranslateService, LangChangeEvent } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService, LangChangeEvent } from '@ngx-translate/core';
 import { take, map, of, tap, catchError, switchMap, combineLatest, startWith } from 'rxjs';
 
 import { TopicService } from '../../../core/services/topic.service';
@@ -48,7 +48,7 @@ import { TopicMemberUser } from '../../../core/services/topic-member-user.servic
     NoFeatureYetComponent,
     NgClass,
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
     TopicHeaderComponent,
     TopicContentComponent,
     TopicInfoSidebarComponent,
@@ -208,7 +208,7 @@ export class TopicViewComponent implements OnInit {
           this.topicId = topicId;
           this.navigation.set({
             title: 'DEFAULT.NAV.HEADING_TOPICS',
-            link: ['/', this.translate.currentLang, 'my', 'topics']
+            link: ['/', (this.translate.currentLang() || 'en'), 'my', 'topics']
           });
           return combineLatest([
             this.topicService.loadTopic(topicId),
@@ -216,7 +216,7 @@ export class TopicViewComponent implements OnInit {
           ]).pipe(
             tap(([topic, _queryParams]: [Topic, Params]) => {
               if (topic.status === this.STATUSES.draft) {
-                this.router.navigate(['/', this.translate.currentLang, 'topics', 'edit', topic.id]);
+                this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', 'edit', topic.id]);
                 return;
               }
 
@@ -231,8 +231,8 @@ export class TopicViewComponent implements OnInit {
               if (topic.padUrl) {
                 try {
                   const padURL = new URL(topic.padUrl);
-                  if (padURL.searchParams.get('lang') !== this.translate.currentLang) {
-                    padURL.searchParams.set('lang', this.translate.currentLang);
+                  if (padURL.searchParams.get('lang') !== (this.translate.currentLang() || 'en')) {
+                    padURL.searchParams.set('lang', (this.translate.currentLang() || 'en'));
                   }
                   padURL.searchParams.set('theme', 'default');
                   topic.padUrl = padURL.href;
@@ -283,10 +283,10 @@ export class TopicViewComponent implements OnInit {
               this.loading.set(false);
               if (err.status === 401 || err.status === 403 || err.status === 404) {
                 if (!this.userStore.isAuthenticated() && isPlatformBrowser(this.platformId)) {
-                  this.router.navigate(['/', this.translate.currentLang, '404'], { queryParams: { redirectSuccess: window.location.href } });
+                  this.router.navigate(['/', (this.translate.currentLang() || 'en'), '404'], { queryParams: { redirectSuccess: window.location.href } });
                   this.authDialog.openLogin(window.location.href);
                 } else {
-                  this.router.navigate(['/', this.translate.currentLang, '404']);
+                  this.router.navigate(['/', (this.translate.currentLang() || 'en'), '404']);
                 }
               }
               return of(null);
@@ -342,7 +342,7 @@ export class TopicViewComponent implements OnInit {
             });
           }
           if (isPlatformBrowser(this.platformId) && (this.router.url.includes(`/ideas/`) || window.location.pathname.includes('/ideas/'))) {
-            this.router.navigate(['/', this.translate.currentLang, 'topics', topicId], { fragment: 'ideation', replaceUrl: true });
+            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', topicId], { fragment: 'ideation', replaceUrl: true });
           }
           return;
         }
@@ -359,7 +359,7 @@ export class TopicViewComponent implements OnInit {
         this.ideaDialogRef.afterClosed().pipe(take(1)).subscribe(() => {
           this.ideaDialogRef = undefined;
           if (this.router.url.includes(`/ideas/`) || (isPlatformBrowser(this.platformId) && window.location.pathname.includes('/ideas/'))) {
-            this.router.navigate(['/', this.translate.currentLang, 'topics', topicId], { fragment: 'ideation' });
+            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', topicId], { fragment: 'ideation' });
           }
         });
       },
@@ -378,17 +378,17 @@ export class TopicViewComponent implements OnInit {
     if (groups.length > 1) {
       this.navigation.set({
         title: isPrivate ? 'VIEWS.GROUP.HEADING_BACK_TO_MY_GROUPS' : 'VIEWS.GROUP.HEADING_BACK_TO_PUBLIC_GROUPS',
-        link: ['/', this.translate.currentLang, isPrivate ? 'my' : 'public', 'groups']
+        link: ['/', (this.translate.currentLang() || 'en'), isPrivate ? 'my' : 'public', 'groups']
       });
     } else if (groups.length === 1) {
       this.navigation.set({
         title: this.translate.instant('VIEWS.GROUP.HEADING_BACK_TO_GROUP', { title: groups[0].name }),
-        link: ['/', this.translate.currentLang, 'groups', groups[0].id]
+        link: ['/', (this.translate.currentLang() || 'en'), 'groups', groups[0].id]
       });
     } else {
       this.navigation.set({
         title: isPrivate ? 'VIEWS.TOPICS_TOPICID.HEADING_BACK_TO_MY_TOPICS' : 'VIEWS.TOPICS_TOPICID.HEADING_BACK_TO_PUBLIC_TOPICS',
-        link: ['/', this.translate.currentLang, isPrivate ? 'my' : 'public', 'topics']
+        link: ['/', (this.translate.currentLang() || 'en'), isPrivate ? 'my' : 'public', 'topics']
       });
     }
   }
@@ -496,7 +496,7 @@ export class TopicViewComponent implements OnInit {
         this.topicMemberUserService.delete(topic.id, this.userStore.user()!.id)
           .pipe(take(1))
           .subscribe(() => {
-            this.router.navigate(['/', this.translate.currentLang, 'my', 'topics']);
+            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'my', 'topics']);
           });
       }
     });
@@ -616,7 +616,7 @@ export class TopicViewComponent implements OnInit {
   }
 
   deleteTopic(topic: Topic) {
-    this.topicService.doDeleteTopic(topic, ['/', this.translate.currentLang, 'my', 'topics']);
+    this.topicService.doDeleteTopic(topic, ['/', (this.translate.currentLang() || 'en'), 'my', 'topics']);
   }
 
   downloadAttachment(attachment: TopicAttachment) {

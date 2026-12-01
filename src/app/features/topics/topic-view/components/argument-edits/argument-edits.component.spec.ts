@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ArgumentEditsComponent } from './argument-edits.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const MOCK_ARGUMENT = {
   id: 'arg1',
@@ -19,7 +19,8 @@ describe('ArgumentEditsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ArgumentEditsComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [ArgumentEditsComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ArgumentEditsComponent);

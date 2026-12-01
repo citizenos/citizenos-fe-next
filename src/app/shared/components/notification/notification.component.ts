@@ -1,12 +1,12 @@
 import { Component, inject, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'cos-notifications',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslateDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `

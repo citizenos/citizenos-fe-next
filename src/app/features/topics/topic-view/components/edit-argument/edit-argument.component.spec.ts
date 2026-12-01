@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditArgumentComponent } from './edit-argument.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 
@@ -35,8 +35,8 @@ describe('EditArgumentComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [EditArgumentComponent, TranslateModule.forRoot()],
-      providers: [{ provide: TopicArgumentService, useValue: MOCK_ARG_SERVICE }]
+      imports: [EditArgumentComponent],
+      providers: [provideTranslateService(), { provide: TopicArgumentService, useValue: MOCK_ARG_SERVICE }]
     })
     .compileComponents();
 

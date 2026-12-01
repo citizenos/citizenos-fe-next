@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { SearchService } from '../../../../../core/services/search.service';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
@@ -14,7 +14,7 @@ import { GroupCreateData } from '../../group-create.interface';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     IconComponent,
     InputComponent,
     ButtonComponent

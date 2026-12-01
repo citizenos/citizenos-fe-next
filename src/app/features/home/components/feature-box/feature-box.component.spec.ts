@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeatureBoxComponent } from './feature-box.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideRouter, Router } from '@angular/router';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { UserStore } from '../../../../core/state/user.store';
@@ -24,8 +24,9 @@ describe('FeatureBoxComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [FeatureBoxComponent, HttpClientTestingModule, TranslateModule.forRoot()],
+      imports: [FeatureBoxComponent, HttpClientTestingModule],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: AuthDialogService, useValue: mockAuthDialog }
