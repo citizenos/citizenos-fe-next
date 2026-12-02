@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isPlatformBrowser, UpperCasePipe } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { interval, switchMap, takeWhile, take, map, filter } from 'rxjs';
+import { timer, exhaustMap, takeWhile, take, map, filter, Subscription } from 'rxjs';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
@@ -42,6 +42,7 @@ export class TopicVoteSignSmartidComponent {
   isLoading = signal(false);
   challengeID = signal<string | null>(null);
   wWidth = signal(isPlatformBrowser(this.platformId) ? window.innerWidth : 1280);
+  private pollSubscription?: Subscription;
 
   @HostListener('window:resize')
   onResize() {
@@ -51,7 +52,7 @@ export class TopicVoteSignSmartidComponent {
   }
 
   doSignWithSmartId() {
-    if (this.signForm.invalid) return;
+    if (this.signForm.invalid || this.isLoading() || this.challengeID()) return;
     this.isLoading.set(true);
     const userVote = {
       voteId: this.data.topic.voteId || undefined,
@@ -68,14 +69,21 @@ export class TopicVoteSignSmartidComponent {
           this.pollSmartIdStatus(result.token);
         }
       },
-      error: () => this.isLoading.set(false)
+      error: (err: unknown) => {
+        this.isLoading.set(false);
+        const message = (err as { error?: { status?: { message?: string } } })?.error?.status?.message;
+        if (message) {
+          this.notification.showRaw('error', message);
+        }
+      }
     });
   }
 
   private pollSmartIdStatus(token: string) {
+    this.pollSubscription?.unsubscribe();
     this.isLoading.set(true);
-    interval(10000).pipe(
-      switchMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
+    this.pollSubscription = timer(500, 1000).pipe(
+      exhaustMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
       takeWhile((res) => res?.status?.code === 20001, true),
       filter((res) => res?.status?.code !== 20001),
       map((res) => res?.data || {}),
@@ -88,9 +96,13 @@ export class TopicVoteSignSmartidComponent {
         this.notification.success('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
         this.dialogRef.close(true);
       },
-      error: () => {
+      error: (err: unknown) => {
         this.isLoading.set(false);
         this.challengeID.set(null);
+        const message = (err as { error?: { status?: { message?: string } } })?.error?.status?.message;
+        if (message) {
+          this.notification.showRaw('error', message);
+        }
       }
     });
   }

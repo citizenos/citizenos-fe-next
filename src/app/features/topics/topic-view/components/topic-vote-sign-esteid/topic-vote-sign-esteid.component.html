@@ -37,7 +37,7 @@
         }
       </div>
       <div class="form_wrap">
-        <form name="formMobileSign" [formGroup]="mobiilIdForm" novalidate>
+        <form name="formMobileSign" [formGroup]="mobiilIdForm" (ngSubmit)="doSignWithMobile()" novalidate>
           <div class="sign_in_section">
             <svg width="76" height="22" viewBox="0 0 76 22" fill="none" xmlns="http://www.w3.org/2000/svg"
               xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -84,7 +84,7 @@
                 </div>
               </div>
             }
-            <cos-button type="submit" (clicked)="doSignWithMobile()"
+            <cos-button type="submit"
               [isDisabled]="isLoading() || isLoadingIdCard() || mobiilIdForm.invalid" [isLoading]="isLoading()" size="lg" variant="primary">
               <span>{{ 'MODALS.TOPIC_VOTE_SIGN_ESTEID_BTN_SIGN_MID' | translate }}</span>
             </cos-button>

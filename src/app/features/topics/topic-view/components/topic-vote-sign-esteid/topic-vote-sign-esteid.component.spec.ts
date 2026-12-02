@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { provideMissingTranslationHandler, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { TopicVoteSignEsteidComponent } from './topic-vote-sign-esteid.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -15,7 +15,7 @@ const mockData = { topic: { id: 't1', voteId: 'v1' }, options: [{ id: 'o1', valu
 const mockDialogRef = { close: vi.fn() };
 const mockTopicVoteService = { cast: vi.fn(), sign: vi.fn(), status: vi.fn(), loadVote$: of(null) };
 const mockTopicService = { reloadTopic: vi.fn() };
-const mockNotification = { success: vi.fn(), error: vi.fn(), dismiss: vi.fn(), notifications: signal([]) };
+const mockNotification = { success: vi.fn(), error: vi.fn(), showRaw: vi.fn(), dismiss: vi.fn(), notifications: signal([]) };
 const mockTranslate = { instant: vi.fn((key: string) => key) };
 
 describe('TopicVoteSignEsteidComponent', () => {
@@ -83,12 +83,64 @@ describe('TopicVoteSignEsteidComponent', () => {
     component.mobiilIdForm.setValue({ pid: '12345678901', phoneNumber: '+37255555555' });
     component.doSignWithMobile();
 
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(500);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(1);
     expect(mockDialogRef.close).not.toHaveBeenCalled();
     expect(component.isLoading()).toBe(true);
 
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(1000);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(2);
     expect(mockDialogRef.close).toHaveBeenCalledWith(true);
+    expect(mockTopicService.reloadTopic).toHaveBeenCalled();
+    expect(mockNotification.success).toHaveBeenCalledWith('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
+  });
+
+  it('pollMobileStatus should not overlap pending status requests (exhaustMap)', () => {
+    vi.useFakeTimers();
+    const pendingStatus$ = new Subject<{ status: { code: number }; data: Record<string, unknown> }>();
+    mockTopicVoteService.cast.mockReturnValue(of({ challengeID: '5555', token: 'tok' }));
+    mockTopicVoteService.status.mockReturnValue(pendingStatus$.asObservable());
+
+    component.mobiilIdForm.setValue({ pid: '12345678901', phoneNumber: '+37255555555' });
+    component.doSignWithMobile();
+
+    vi.advanceTimersByTime(500);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(3000);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(1);
+
+    pendingStatus$.next({ status: { code: 20000 }, data: {} });
+    pendingStatus$.complete();
+    expect(mockDialogRef.close).toHaveBeenCalledWith(true);
+  });
+
+  it('doSignWithMobile and doSignWithCard should ignore duplicate triggers while loading', () => {
+    const pendingCast$ = new Subject<{ challengeID?: string; token?: string }>();
+    mockTopicVoteService.cast.mockReturnValue(pendingCast$.asObservable());
+    component.mobiilIdForm.setValue({ pid: '12345678901', phoneNumber: '+37255555555' });
+
+    component.doSignWithMobile();
+    component.doSignWithMobile();
+    component.doSignWithCard();
+
+    expect(mockTopicVoteService.cast).toHaveBeenCalledTimes(1);
+    const hw = (globalThis as unknown as { hwcrypto: { getCertificate: ReturnType<typeof vi.fn> } }).hwcrypto;
+    expect(hw.getCertificate).not.toHaveBeenCalled();
+  });
+
+  it('doSignWithCard should reload topic and close dialog on sign success', async () => {
+    const hw = (globalThis as unknown as { hwcrypto: { getCertificate: ReturnType<typeof vi.fn>; sign: ReturnType<typeof vi.fn> } }).hwcrypto;
+    hw.getCertificate.mockResolvedValue({ hex: 'abcd' });
+    hw.sign.mockResolvedValue({ hex: '1234' });
+    mockTopicVoteService.cast.mockReturnValue(of({ signedInfoDigest: 'deadbeef', token: 'tok', signedInfoHashType: 'SHA-256' }));
+    mockTopicVoteService.sign.mockReturnValue(of({ bdocUri: '/bdoc' }));
+
+    component.doSignWithCard();
+    await vi.waitFor(() => {
+      expect(mockDialogRef.close).toHaveBeenCalledWith(true);
+    });
+
     expect(mockTopicService.reloadTopic).toHaveBeenCalled();
     expect(mockNotification.success).toHaveBeenCalledWith('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
   });

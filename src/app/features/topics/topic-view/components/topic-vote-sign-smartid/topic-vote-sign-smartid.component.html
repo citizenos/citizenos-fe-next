@@ -37,7 +37,7 @@
         }
       </div>
       <div class="form_wrap">
-        <form name="loginSmartIdForm" [formGroup]="signForm" novalidate>
+        <form name="loginSmartIdForm" [formGroup]="signForm" (ngSubmit)="doSignWithSmartId()" novalidate>
 
           @if (isLoading() && !challengeID()) {
             <div class="loader_wrap">
@@ -101,7 +101,7 @@
               </div>
             </div>
           }
-          <cos-button id="submit_button" type="submit" (clicked)="doSignWithSmartId()"
+          <cos-button id="submit_button" type="submit"
             [isDisabled]="isLoading() || signForm.invalid" [isLoading]="isLoading()" size="lg" variant="primary">
             <span>{{ 'MODALS.TOPIC_VOTE_SIGN_SMARTID_BTN_SIGN' | translate }}</span>
           </cos-button>
