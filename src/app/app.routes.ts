@@ -106,6 +106,13 @@ export const routes: Routes = [
         path: 'account', 
         loadChildren: () => import('./features/account/account.routes').then(m => m.ACCOUNT_ROUTES) 
       },
+      {
+        path: '**',
+        component: ShellComponent,
+        children: [
+          { path: '', loadComponent: () => import('./core/components/page-not-found/page-not-found.component').then(m => m.PageNotFoundComponent) }
+        ]
+      }
     ]
   },
   
@@ -113,5 +120,5 @@ export const routes: Routes = [
   { path: '401', redirectTo: '/en/401' },
   { path: '403', redirectTo: '/en/403' },
   { path: '404', redirectTo: '/en/404' },
-  { path: '**', loadComponent: () => import('./core/components/page-not-found/page-not-found.component').then(m => m.PageNotFoundComponent) }
+  { path: '**', redirectTo: '/en/404' }
 ];
