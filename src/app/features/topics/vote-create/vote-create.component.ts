@@ -242,7 +242,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     switch (this.currentStep()) {
       case 'info': this.saveToSettings(); break;
       case 'settings': this.saveGroupsAndContinue(); break;
-      case 'voting': this.currentStep.set('preview'); break;
+      case 'voting': this.onStepChange('preview'); break;
       case 'preview': this.onPublish(); break;
     }
   }

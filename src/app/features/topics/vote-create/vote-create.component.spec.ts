@@ -10,7 +10,13 @@ import { of } from 'rxjs';
 import { Vote } from '../../../core/interfaces/vote';
 const mockTopic = { id: 'topic-1', title: 'Test', visibility: 'private', status: 'draft', categories: [] };
 const mockVote: Partial<Vote> = { id: 'vote-1', question: '', type: 'regular', authType: 'soft', options: [], delegationIsAllowed: false, autoClose: [], endsAt: null };
-const mockTopicService = { save: vi.fn(), patch: vi.fn(), loadTopic: vi.fn(), delete: vi.fn().mockReturnValue(of({})) };
+const mockTopicService = {
+  save: vi.fn(),
+  patch: vi.fn(),
+  loadTopic: vi.fn(),
+  readDescription: vi.fn(),
+  delete: vi.fn().mockReturnValue(of({}))
+};
 const mockVoteService = { save: vi.fn(), update: vi.fn(), get: vi.fn() };
 const mockNotificationService = { success: vi.fn(), showRaw: vi.fn() };
 import { signal } from '@angular/core';
@@ -27,6 +33,7 @@ describe('VoteCreateComponent (business logic)', () => {
     mockTopicService.save.mockReturnValue(of(mockTopic));
     mockTopicService.patch.mockReturnValue(of(mockTopic));
     mockTopicService.loadTopic.mockReturnValue(of(mockTopic));
+    mockTopicService.readDescription.mockReturnValue(of({ description: '<p>EP content</p>' }));
     mockVoteService.save.mockReturnValue(of({ ...mockVote, description: '' }));
     mockVoteService.update.mockReturnValue(of(mockVote));
     mockVoteService.get.mockReturnValue(of({ ...mockVote, description: '' }));
@@ -88,5 +95,16 @@ describe('VoteCreateComponent (business logic)', () => {
     component.isEagerlyCreated.set(false);
     component.removeChanges();
     expect(mockTopicService.delete).not.toHaveBeenCalled();
+  });
+
+  it('handleFooterContinue on voting step should sync description via onStepChange before showing preview', () => {
+    component.topicModel.set({ ...mockTopic, id: 'topic-1', description: '' });
+    component.currentStep.set('voting');
+
+    component.handleFooterContinue();
+
+    expect(component.currentStep()).toBe('preview');
+    expect(mockTopicService.readDescription).toHaveBeenCalledWith('topic-1');
+    expect(component.topicModel().description).toBe('<p>EP content</p>');
   });
 });
