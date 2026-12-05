@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { NEVER } from 'rxjs';
 import { TourComponent } from './tour.component';
 import { TourService, TourItem } from '../../../core/services/tour.service';
@@ -27,13 +27,13 @@ describe('TourComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TourComponent, TranslateModule.forRoot()],
+      imports: [TourComponent],
       providers: [
+        provideTranslateService(),
         { provide: TourService, useValue: mockTourService },
-        { provide: UserStore, useValue: mockUserStore },
-      ],
+        { provide: UserStore, useValue: mockUserStore }],
     })
-      .overrideComponent(TourComponent, { set: { imports: [TranslateModule], schemas: [NO_ERRORS_SCHEMA] } })
+      .overrideComponent(TourComponent, { set: { imports: [TranslatePipe], schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(TourComponent);

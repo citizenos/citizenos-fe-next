@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { SearchService } from '../../../../../core/services/search.service';
 import { SearchResultUser } from '../../../../../core/interfaces/user';
 import { GroupMember } from '../../../../../core/services/group-member-user.service';
@@ -14,7 +14,7 @@ import { GroupCreateData } from '../../group-create.interface';
   selector: 'cos-step-invite',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslateModule, IconComponent, InputComponent, DropdownComponent, ButtonComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, IconComponent, InputComponent, DropdownComponent, ButtonComponent],
   templateUrl: './step-invite.component.html',
   styleUrl: './step-invite.component.scss',
 })

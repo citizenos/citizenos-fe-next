@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UiStateService } from '../../../services/ui-state.service';
 import { AccessibilityMenuComponent } from './accessibility-menu.component';
 
@@ -13,8 +13,9 @@ const mockUiState = {
 describe('AccessibilityMenuComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: UiStateService, useValue: mockUiState }
       ]
     });

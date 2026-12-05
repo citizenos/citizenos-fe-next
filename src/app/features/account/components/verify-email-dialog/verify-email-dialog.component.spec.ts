@@ -1,18 +1,18 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { VerifyEmailDialogComponent } from './verify-email-dialog.component';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 
 function createFixture(data: { email: string } = { email: 'test@example.com' }): ComponentFixture<VerifyEmailDialogComponent> {
   TestBed.configureTestingModule({
-    imports: [VerifyEmailDialogComponent, TranslateModule.forRoot()],
+    imports: [VerifyEmailDialogComponent],
     providers: [
+      provideTranslateService(),
       { provide: DIALOG_DATA, useValue: data },
-      { provide: DialogRef, useValue: { close: vi.fn() } },
-    ],
+      { provide: DialogRef, useValue: { close: vi.fn() } }],
     schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
   const fixture = TestBed.createComponent(VerifyEmailDialogComponent);

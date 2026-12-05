@@ -7,7 +7,7 @@ import { TopicIdeationService } from '../../../../../core/services/topic-ideatio
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { TopicVoteService } from '../../../../../core/services/topic-vote.service';
 import { UserStore } from '../../../../../core/state/user.store';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
@@ -69,13 +69,13 @@ describe('TopicStateItemsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TopicStateItemsComponent,
-        TranslateModule.forRoot(),
+        TopicStateItemsComponent, 
         HttpClientTestingModule,
         MockIconComponent,
         MockDomainIconComponent
       ],
       providers: [
+        provideTranslateService(),
         { provide: UserStore, useValue: mockUserStore },
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicIdeationService, useValue: mockTopicIdeationService },

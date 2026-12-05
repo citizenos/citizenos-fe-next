@@ -1,10 +1,10 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit, DestroyRef } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of, take, map, catchError } from 'rxjs';
-import { isEmail } from 'validator';
+import { isValidEmail as isEmail } from '../../../../../core/utils/validation';
 
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -40,7 +40,7 @@ interface InviteMember {
   selector: 'app-topic-invite-dialog',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     FormsModule,
     UpperCasePipe,
     IconComponent,

@@ -1,20 +1,20 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, inject, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 import { DomainIconComponent } from '../domain-icon/domain-icon.component';
 
 @Component({
   selector: 'cos-create-menu',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TranslateModule, IconComponent, DomainIconComponent],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, IconComponent, DomainIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="create_menu_container">
       <div class="create_menu_heading">{{ 'COMPONENTS.CREATE.HEADING' | translate }}</div>
 
-      <a class="create_menu_item" [routerLink]="['/', translate.currentLang, 'topics', 'ideation', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
+      <a class="create_menu_item" [routerLink]="['/', (translate.currentLang() || 'en'), 'topics', 'ideation', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
         <div class="left_wrap">
           <div class="icon_wrap">
             <cos-domain-icon type="ideation" [size]="32" />
@@ -29,7 +29,7 @@ import { DomainIconComponent } from '../domain-icon/domain-icon.component';
         </div>
       </a>
 
-      <a class="create_menu_item" [routerLink]="['/', translate.currentLang, 'topics', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
+      <a class="create_menu_item" [routerLink]="['/', (translate.currentLang() || 'en'), 'topics', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
         <div class="left_wrap">
           <div class="icon_wrap">
             <cos-domain-icon type="topic" [size]="32" />
@@ -44,7 +44,7 @@ import { DomainIconComponent } from '../domain-icon/domain-icon.component';
         </div>
       </a>
 
-      <a class="create_menu_item" [routerLink]="['/', translate.currentLang, 'topics', 'vote', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
+      <a class="create_menu_item" [routerLink]="['/', (translate.currentLang() || 'en'), 'topics', 'vote', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
         <div class="left_wrap">
           <div class="icon_wrap">
             <cos-domain-icon type="vote" [size]="32" />
@@ -61,7 +61,7 @@ import { DomainIconComponent } from '../domain-icon/domain-icon.component';
 
       <div class="line_separator"></div>
 
-      <a class="create_menu_item" [routerLink]="['/', translate.currentLang, 'my', 'groups', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
+      <a class="create_menu_item" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'groups', 'create']" routerLinkActive="active" (click)="closeMenu.emit()">
         <div class="left_wrap">
           <div class="icon_wrap">
             <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">

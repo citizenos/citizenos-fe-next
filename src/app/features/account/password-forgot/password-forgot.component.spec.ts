@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PasswordForgotComponent } from './password-forgot.component';
 import { ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
 import { describe, it, expect, beforeEach, vi, Mock } from 'vitest';
@@ -19,8 +19,9 @@ describe('PasswordForgotComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [PasswordForgotComponent, ReactiveFormsModule, TranslateModule.forRoot()],
+      imports: [PasswordForgotComponent, ReactiveFormsModule],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore }
       ],

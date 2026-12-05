@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { StepIdeationSettingsComponent } from './step-ideation-settings.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 describe('StepIdeationSettingsComponent (business logic)', () => {
   let component: StepIdeationSettingsComponent;
@@ -9,7 +9,8 @@ describe('StepIdeationSettingsComponent (business logic)', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), StepIdeationSettingsComponent]
+      providers: [provideTranslateService()],
+      imports: [ StepIdeationSettingsComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(StepIdeationSettingsComponent);

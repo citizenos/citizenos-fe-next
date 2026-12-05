@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Topic } from '../../../core/interfaces/topic';
 import { TimeAgoPipe } from '../../pipes/time-ago.pipe';
 import { IconComponent } from '../icon/icon.component';
@@ -17,12 +17,12 @@ import { IconComponent } from '../icon/icon.component';
   selector: 'cos-topic-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslateModule, DatePipe, TimeAgoPipe, IconComponent],
+  imports: [RouterLink, TranslatePipe, TranslateDirective, DatePipe, TimeAgoPipe, IconComponent],
   template: `
     <!-- Remove from group overlay -->
     @if (removable()) {
       <div class="remove_wrap">
-        <button class="btn_medium_submit" (click)="removeFromGroup($event)">
+        <button type="button" class="btn_medium_submit" (click)="removeFromGroup($event)">
           <cos-icon name="trash-filled" [size]="24" color="white"></cos-icon>
           <span translate="COMPONENTS.TOPICBOX.BTN_REMOVE_FROM_GROUP"></span>
         </button>
@@ -432,7 +432,7 @@ export class TopicCardComponent {
 
   topicLink = computed(() => {
     const t = this.topic();
-    const lang = this.translate.currentLang;
+    const lang = (this.translate.currentLang() || 'en');
     return ['/', lang, 'topics', t.id];
   });
 

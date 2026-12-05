@@ -1,5 +1,5 @@
 import { Component, output, signal, inject, ChangeDetectionStrategy, effect, model, input, OnInit } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { UpperCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -25,7 +25,8 @@ export interface TopicMemberGroup {
   selector: 'cos-topic-settings-panel',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     FormsModule,
     UpperCasePipe,
     RouterLink,

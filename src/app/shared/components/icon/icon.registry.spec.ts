@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { IconRegistryService } from './icon.registry';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 describe('IconRegistryService', () => {
   let service: IconRegistryService;
@@ -15,11 +15,7 @@ describe('IconRegistryService', () => {
   });
 
   it('should return icon data for valid icon name', async () => {
-    await new Promise<void>(resolve => {
-      service.isLoaded.subscribe(loaded => {
-        if (loaded) resolve();
-      });
-    });
+    await vi.waitFor(() => expect(service.isLoaded()).toBe(true));
     const icon = service.getIcon('smart-id');
     expect(icon).toBeDefined();
     expect(icon?.viewBox).toBe('0 0 48 48');
@@ -32,11 +28,7 @@ describe('IconRegistryService', () => {
   });
 
   it('should have official e-id icons registered', async () => {
-    await new Promise<void>(resolve => {
-      service.isLoaded.subscribe(loaded => {
-        if (loaded) resolve();
-      });
-    });
+    await vi.waitFor(() => expect(service.isLoaded()).toBe(true));
     expect(service.getIcon('smart-id')).toBeDefined();
     expect(service.getIcon('mobile-id')).toBeDefined();
     expect(service.getIcon('id-card')).toBeDefined();

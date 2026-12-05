@@ -43,7 +43,7 @@
                     <div class="search_result_item" (click)="addMember(result)" (keydown.enter)="addMember(result)" tabindex="0" role="button">
                       <div class="user_avatar">
                         @if (result.imageUrl) {
-                          <img [src]="result.imageUrl" [alt]="result.name">
+                          <img [src]="result.imageUrl" [alt]="result.name" loading="lazy">
                         } @else {
                           <cos-initials [name]="result.name"></cos-initials>
                         }

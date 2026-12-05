@@ -1,6 +1,6 @@
 import { Component, signal, computed, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+
 import { Router, ActivatedRoute } from '@angular/router';
 import { switchMap, of, catchError, forkJoin, take, Observable } from 'rxjs';
 
@@ -42,7 +42,6 @@ import { PendingChangesComponent } from '../../../core/guards/pending-changes.gu
   selector: 'cos-topic-edit',
   standalone: true,
   imports: [
-    TranslateModule,
     CreateWizardShellComponent,
     StepTopicInfoComponent,
     StepTopicSettingsComponent,
@@ -51,7 +50,7 @@ import { PendingChangesComponent } from '../../../core/guards/pending-changes.gu
     StepVoteSettingsComponent,
     StepTopicPreviewComponent,
     MemberEditorsPanelComponent,
-    AnyPipe,
+    AnyPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './topic-edit.component.html',

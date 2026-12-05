@@ -7,7 +7,7 @@ import {
   HostListener,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { switchMap, of, forkJoin, last, map, take, Observable, finalize } from 'rxjs';
 import { Group } from '../../../core/interfaces/group';
 import { UserGroupService } from '../../../core/services/user-group.service';
@@ -29,13 +29,14 @@ export type GroupCreateStep = 'info' | 'settings' | 'add_topics' | 'invite';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     StepInfoComponent,
     StepSettingsComponent,
     StepTopicsComponent,
     StepInviteComponent,
     GroupCreateHelpComponent,
-    ButtonComponent,
+    ButtonComponent
   ],
   templateUrl: './group-create.component.html',
   styleUrl: './group-create.component.scss',
@@ -101,7 +102,7 @@ export class GroupCreateComponent {
   }
 
   cancel() {
-    this.router.navigate(['/', this.translate.currentLang, 'my', 'groups']);
+    this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'my', 'groups']);
   }
 
   createGroup() {
@@ -162,7 +163,7 @@ export class GroupCreateComponent {
           'VIEWS.GROUP_CREATE.NOTIFICATION_SUCCESS_MESSAGE',
           'VIEWS.GROUP_CREATE.NOTIFICATION_SUCCESS_TITLE'
         );
-        this.router.navigate(['/', this.translate.currentLang, 'groups', created.id]);
+        this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'groups', created.id]);
       },
       error: () => {
         this.notificationService.error('VIEWS.GROUP_CREATE.ERROR_FAILED');

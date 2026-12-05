@@ -27,20 +27,26 @@ This Angular application acts as the user interface for civic discussions, group
 ├── README.md
 ├── CHANGELOG.md
 ├── AGENTS.md
+├── config/
 ├── docs/
+├── e2e/
+├── public/
+├── server.js
 ├── src/
-├── tests/
 
 
 **directories:**
 - path: /src
-  description: Contains all the Angular 22 source code including standalone components, routes, styles, and Signal state stores.
+  description: Contains all the Angular 22 source code including standalone components, routes, styles, Signal state stores, and co-located `*.spec.ts` Vitest unit tests.
 
 - path: /docs
   description: Contains comprehensive guides, architecture diagrams, API docs, and end-user guides.
 
-- path: /tests
-  description: E2E and Vitest setup/specs for complete application testing.
+- path: /e2e
+  description: Playwright E2E and `@axe-core/playwright` accessibility test specs.
+
+- path: /public
+  description: Static assets and i18n translation bundles (`public/assets/i18n/`).
 
 ---
 
@@ -52,19 +58,22 @@ This Angular application acts as the user interface for civic discussions, group
 - SCSS
 
 **frameworks:**
-- Angular 22 (Zoneless, Standalone)
+- Angular 22.3 (Zoneless, Standalone, CSS transitions)
+- Express 5 (`server.js`)
 
 **infrastructure:**
-- Webpack/Vite (Angular Build System)
-- Node.js
+- Angular Application Builder (`@angular/build`, esbuild/Vite)
+- Node.js 26.x
 
 **databases:**
 - N/A (Client-side app communicating with REST API)
 
 **tools:**
-- Vitest (Unit Testing)
-- @ngrx/signals (State Management patterns)
-- Tailwind (if to be configured later) or generic SCSS structure
+- Vitest 5 via `@angular/build:unit-test` & Playwright + `@axe-core/playwright`
+- `@ngrx/signals` (v22) & `@ngx-translate` (v18)
+- `dompurify`, `marked`, `easymde` (lazy-loaded), `@web-eid/web-eid-library`
+- ESLint 10 (`angular-eslint`, `typescript-eslint`, `eslint-plugin-unused-imports`) & Prettier
+- Modular SCSS design tokens & mixins (`src/styles/`)
 
 ---
 
@@ -139,6 +148,6 @@ Mandatory completion of english documentation for new features before any PR mer
 
 ## METADATA
 
-**last_updated:** 2026-04-17
+**last_updated:** 2026-12-01
 **updated_by:** Antigravity AI
-**version:** 1.0.0
+**version:** 1.1.0

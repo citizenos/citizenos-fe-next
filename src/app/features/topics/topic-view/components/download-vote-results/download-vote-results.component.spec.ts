@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DownloadVoteResultsComponent } from './download-vote-results.component';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 
@@ -11,8 +11,9 @@ describe('DownloadVoteResultsComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [DownloadVoteResultsComponent, TranslateModule.forRoot()],
+      imports: [DownloadVoteResultsComponent],
       providers: [
+        provideTranslateService(),
         { provide: DialogRef, useValue: { close: vi.fn() } }
       ]
     }).compileComponents();

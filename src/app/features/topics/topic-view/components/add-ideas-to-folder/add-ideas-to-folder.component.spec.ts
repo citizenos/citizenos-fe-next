@@ -1,13 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddIdeasToFolderComponent } from './add-ideas-to-folder.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { of } from 'rxjs';
 import { vi, describe, it, expect, beforeEach, Mock } from 'vitest';
 import { Component, Input } from '@angular/core';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Idea } from '../../../../../core/interfaces/idea';
 import { IdeationFolder } from '../../../../../core/interfaces/ideation';
 
@@ -59,11 +58,10 @@ describe('AddIdeasToFolderComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        AddIdeasToFolderComponent,
-        TranslateModule.forRoot(),
-        NoopAnimationsModule
+        AddIdeasToFolderComponent
       ],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DIALOG_DATA, useValue: mockDialogData }

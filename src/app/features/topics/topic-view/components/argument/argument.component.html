@@ -6,7 +6,7 @@
           <div class="author_wrap">
             <div class="image_wrap">
               @if (argument().creator?.imageUrl) {
-              <img [src]="argument().creator?.imageUrl" [alt]="argument().creator?.name" class="profile_image">
+              <img [src]="argument().creator?.imageUrl" [alt]="argument().creator?.name" class="profile_image" loading="lazy">
               } @else {
               <div class="profile_image_filler">
                 <cos-initials [name]="argument().creator?.name || ''"></cos-initials>

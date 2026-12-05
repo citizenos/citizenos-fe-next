@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { PublicGroupService } from './public-group.service';
 import { ConfigStore } from '../state/config.store';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 describe('PublicGroupService', () => {
@@ -12,8 +12,9 @@ describe('PublicGroupService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         PublicGroupService,
         ConfigStore,
         provideHttpClient(),

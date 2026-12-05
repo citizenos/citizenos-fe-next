@@ -1,14 +1,13 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, DOCUMENT } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ConfigStore } from './core/state/config.store';
-import { TranslateModule } from '@ngx-translate/core';
-import { DOCUMENT } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SeoService } from './core/services/seo.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, TranslateModule],
+  imports: [RouterOutlet, TranslatePipe],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

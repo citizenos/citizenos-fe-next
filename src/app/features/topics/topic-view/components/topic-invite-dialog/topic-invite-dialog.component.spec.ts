@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { TopicInviteDialogComponent } from './topic-invite-dialog.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -42,15 +42,15 @@ describe('TopicInviteDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicInviteDialogComponent, TranslateModule.forRoot()],
+      imports: [TopicInviteDialogComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: MOCK_TOPIC } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicInviteUserService, useValue: mockTopicInviteUserService },
         { provide: SearchService, useValue: mockSearchService },
-        { provide: NotificationService, useValue: mockNotificationService },
-      ],
+        { provide: NotificationService, useValue: mockNotificationService }],
     })
       .overrideComponent(TopicInviteDialogComponent, { set: { schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();
@@ -76,15 +76,15 @@ describe('TopicInviteDialogComponent', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [TopicInviteDialogComponent, TranslateModule.forRoot()],
+        imports: [TopicInviteDialogComponent],
         providers: [
+          provideTranslateService(),
           { provide: DIALOG_DATA, useValue: { topic: MOCK_TOPIC, tab: 'share' } },
           { provide: DialogRef, useValue: mockDialogRef },
           { provide: TopicService, useValue: mockTopicService },
           { provide: TopicInviteUserService, useValue: mockTopicInviteUserService },
           { provide: SearchService, useValue: mockSearchService },
-          { provide: NotificationService, useValue: mockNotificationService },
-        ],
+          { provide: NotificationService, useValue: mockNotificationService }],
       })
         .overrideComponent(TopicInviteDialogComponent, { set: { schemas: [NO_ERRORS_SCHEMA] } })
         .compileComponents();

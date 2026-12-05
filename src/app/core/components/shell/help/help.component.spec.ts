@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { UiStateService } from '../../../services/ui-state.service';
 import { ConfigStore } from '../../../state/config.store';
 import { NotificationService } from '../../../services/notification.service';
@@ -21,14 +21,15 @@ const mockNotification = { showRaw: vi.fn() };
 const mockTourService = { show: vi.fn() };
 const mockHttp = { post: vi.fn(), get: vi.fn() };
 const mockSanitizer = { bypassSecurityTrustResourceUrl: vi.fn((url: string) => url) };
-const mockTranslate = { instant: vi.fn((k: string) => k), currentLang: 'en', onLangChange: { subscribe: vi.fn() } };
+const mockTranslate = { instant: vi.fn((k: string) => k), currentLang: signal('en'), onLangChange: { subscribe: vi.fn() } };
 
 describe('HelpComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: UiStateService, useValue: mockUiState },
         { provide: ConfigStore, useValue: mockConfigStore },

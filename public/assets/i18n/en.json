@@ -639,7 +639,8 @@
       "LOGIN_LNK_FORGOT_PASSWORD": "Forgot password?",
       "LOGIN_PLACEHOLDER_EMAIL": "Email",
       "LOGIN_PLACEHOLDER_PASSWORD": "Password",
-      "LOGIN_BTN_LOGIN": "Log in"
+      "LOGIN_BTN_LOGIN": "Log in",
+      "ERROR_PASSWORD_REQUIRED": "Password is required"
     },
     "LOGIN_SMART_ID_FORM": {
       "LOGIN_SMARTID_HEADING": "@:COMPONENTS.LOGIN_SMART_ID_FORM.LOGIN_SMARTID_BTN_AUTHENTICATE_SID",
@@ -831,7 +832,11 @@
       "NO_FOLDERS_HEADING": "There are no idea folders yet",
       "ITEMS_FOUND_WITH_FILTERS": "Ideas found with these filters: {{count}}",
       "NO_ITEMS_FOUND": "No results found with these filters. Try adjusting your filters and search again.",
-      "NO_FOLDERS_DESC": "Topic admins can create folders to group ideas that fit in the same category."
+      "NO_FOLDERS_DESC": "Topic admins can create folders to group ideas that fit in the same category.",
+      "LBL_LOADING": "Loading..."
+    },
+    "TOPIC_DISCUSSION": {
+      "LBL_LOADING": "Loading..."
     },
     "TOUR": {
       "LNK_SKIP": "Close",

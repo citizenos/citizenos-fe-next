@@ -1,6 +1,5 @@
-
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
@@ -15,7 +14,7 @@ import { ButtonComponent } from '../../../../../shared/components/button/button.
   selector: 'app-topic-vote-sign',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, DialogCloseDirective, NotificationComponent, ButtonComponent],
+  imports: [TranslatePipe, DialogCloseDirective, NotificationComponent, ButtonComponent],
   templateUrl: './topic-vote-sign.component.html',
   styleUrls: ['./topic-vote-sign.component.scss']
 })

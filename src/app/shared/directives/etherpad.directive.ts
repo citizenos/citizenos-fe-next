@@ -1,4 +1,5 @@
 import { Directive, ElementRef, HostListener, Input, inject } from '@angular/core';
+import { ConfigStore } from '../../core/state/config.store';
 
 @Directive({
   selector: '[cosEtherpad]',
@@ -6,6 +7,15 @@ import { Directive, ElementRef, HostListener, Input, inject } from '@angular/cor
 })
 export class EtherpadDirective {
   private element = inject(ElementRef);
+  private configStore = inject(ConfigStore);
+
+  private get etherpadOrigin(): string {
+    try {
+      return new URL(this.configStore.etherpad.baseUrl()).origin;
+    } catch {
+      return '';
+    }
+  }
   
   width = '';
   height = '';
@@ -44,11 +54,15 @@ export class EtherpadDirective {
 
   @HostListener('window:message', ['$event'])
   receiveMessageHandler(e: MessageEvent) {
+    const allowedOrigin = this.etherpadOrigin;
+    if (!allowedOrigin || e.origin !== allowedOrigin) {
+      return;
+    }
     if (e && e.data) {
       const msg = e.data;
       if (msg.name === 'ep_resize') {
-        const height = Math.round(msg.data.height);
-        
+        const height = Math.round(msg.data?.height);
+
         if (Number.isSafeInteger(height) && height > this.minHeight) {
           const newHeight = height + 'px';
           if (newHeight !== this.element.nativeElement.style.height) {
@@ -62,7 +76,8 @@ export class EtherpadDirective {
   @HostListener('window:scroll')
   sendScrollMessage = this.debounce(() => {
     const targetWindow = this.element.nativeElement.contentWindow;
-    if (!targetWindow) return;
+    const allowedOrigin = this.etherpadOrigin;
+    if (!targetWindow || !allowedOrigin) return;
 
     let yOffsetExtra = 0;
     const mobileHeader = window.document.getElementById('mobile_header');
@@ -81,7 +96,7 @@ export class EtherpadDirective {
     targetWindow.postMessage({
       name: 'ep_embed_floating_toolbar_scroll',
       data: data
-    }, '*');
+    }, allowedOrigin);
   }, 100);
 
   private getFrameOffset() {

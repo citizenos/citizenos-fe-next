@@ -3,7 +3,7 @@ import { UpperCasePipe } from '@angular/common';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { IdeaReportReasonComponent, IdeaReportReasonData } from './idea-report-reason.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -20,13 +20,13 @@ describe('IdeaReportReasonComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [IdeaReportReasonComponent, TranslateModule.forRoot()],
+      imports: [IdeaReportReasonComponent],
       providers: [
+        provideTranslateService(),
         { provide: DialogRef, useValue: mockDialogRef },
-        { provide: DIALOG_DATA, useValue: mockData },
-      ],
+        { provide: DIALOG_DATA, useValue: mockData }],
     })
-      .overrideComponent(IdeaReportReasonComponent, { set: { imports: [TranslateModule, IconComponent, UpperCasePipe, DialogCloseDirective] } })
+      .overrideComponent(IdeaReportReasonComponent, { set: { imports: [IconComponent, UpperCasePipe, DialogCloseDirective, TranslatePipe] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(IdeaReportReasonComponent);

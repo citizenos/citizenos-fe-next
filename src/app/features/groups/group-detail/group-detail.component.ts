@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DatePipe, UpperCasePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -51,7 +51,7 @@ import { SeoService } from '../../../core/services/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-    TranslateModule,
+    TranslatePipe,
     DatePipe,
     UpperCasePipe,
     InitialsComponent,
@@ -62,9 +62,8 @@ import { SeoService } from '../../../core/services/seo.service';
     PaginationComponent,
     ListFilterToolbarComponent,
     CosTabsComponent,
-   
     NgTemplateOutlet,
-    FormsModule,
+    FormsModule
   ],
   templateUrl: './group-detail.component.html',
   styleUrls: ['./group-detail.component.scss'],
@@ -129,7 +128,7 @@ export class GroupDetailComponent {
   totalTopicPages = computed(() => Math.max(1, Math.ceil(this.topicsCount() / this.TOPIC_LIMIT)));
   totalMemberPages = computed(() => Math.max(1, Math.ceil(this.membersCount() / this.MEMBER_LIMIT)));
 
-  get userLang() { return this.translate.currentLang; }
+  get userLang() { return (this.translate.currentLang() || 'en'); }
 
   private topicFilters$ = toObservable(computed(() => ({
     visibility: this.topicVisibilityFilter(),
@@ -250,7 +249,7 @@ export class GroupDetailComponent {
         this.resetFilters();
         return this.groupDetailService.loadGroup(id).pipe(
           catchError(err => {
-            this.router.navigate(['/', this.translate.currentLang, 'error', err.status || 404]);
+            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'error', err.status || 404]);
             return EMPTY;
           })
         );

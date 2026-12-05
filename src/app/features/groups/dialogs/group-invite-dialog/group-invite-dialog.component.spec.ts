@@ -12,7 +12,7 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { DialogService } from '../../../../shared/dialog/dialog.service';
 import { UserStore } from '../../../../core/state/user.store';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const mockGroup = { id: 'g1', name: 'Test', visibility: 'public', join: { token: 'tok123', level: 'read' } };
 const mockDialogRef = { close: vi.fn() };
@@ -35,8 +35,9 @@ describe('GroupInviteDialogComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { group: mockGroup } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: GroupInviteUserService, useValue: mockInviteUserService },
@@ -45,8 +46,7 @@ describe('GroupInviteDialogComponent', () => {
         { provide: SearchService, useValue: mockSearchService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: DialogService, useValue: mockDialogService },
-        { provide: UserStore, useValue: mockUserStore },
-      ],
+        { provide: UserStore, useValue: mockUserStore }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

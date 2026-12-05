@@ -1,7 +1,7 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, ChangeDetectionStrategy, input, inject, signal, OnInit } from '@angular/core';
-import { RouterModule, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { RouterLink, Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 import { take } from 'rxjs';
 
@@ -18,11 +18,13 @@ import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropd
   selector: 'app-topic-member-user',
   standalone: true,
   imports: [
-    RouterModule,
-    TranslateModule,
+    RouterLink,
+    TranslatePipe,
     UpperCasePipe,
     InitialsComponent,
-    CosDropdownDirective, IconComponent,],
+    CosDropdownDirective,
+    IconComponent
+  ],
   templateUrl: './topic-member-user.component.html',
   styleUrls: ['./topic-member-user.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,7 +108,7 @@ export class TopicMemberUserComponent implements OnInit {
               .delete(this.topic().id, user.id)
               .pipe(take(1))
               .subscribe(() => {
-                this.router.navigate([this.translate.currentLang, 'my', 'topics']);
+                this.router.navigate([(this.translate.currentLang() || 'en'), 'my', 'topics']);
               });
           }
         }

@@ -1,8 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input, signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
 import { TopicInfoSidebarComponent } from './topic-info-sidebar.component';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -43,12 +42,12 @@ describe('TopicInfoSidebarComponent', () => {
     mockTopicService.canEdit.mockReturnValue(true);
 
     await TestBed.configureTestingModule({
-      imports: [TopicInfoSidebarComponent, TranslateModule.forRoot(), NoopAnimationsModule],
+      imports: [TopicInfoSidebarComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
-        { provide: TopicService, useValue: mockTopicService },
-      ],
+        { provide: TopicService, useValue: mockTopicService }],
     })
       .overrideComponent(TopicInfoSidebarComponent, {
         remove: { imports: [IconComponent] },

@@ -1,5 +1,5 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 import { IconName } from '../icon/icon.registry';
 
@@ -12,7 +12,7 @@ export interface StepConfig {
 @Component({
   selector: 'cos-step-navigator',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslatePipe, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="step-navigator" role="tablist">

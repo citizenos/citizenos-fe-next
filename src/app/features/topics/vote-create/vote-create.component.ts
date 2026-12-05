@@ -3,7 +3,7 @@ import { Component, OnInit, signal, inject, ChangeDetectionStrategy, computed } 
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../core/services/topic.service';
 import { TopicVoteService } from '../../../core/services/topic-vote.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -32,7 +32,7 @@ export type VoteCreateStep = 'info' | 'settings' | 'voting' | 'preview';
   selector: 'cos-vote-create',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslateDirective,
     CreateWizardShellComponent,
     StepTopicInfoComponent,
     StepTopicSettingsComponent,
@@ -242,7 +242,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     switch (this.currentStep()) {
       case 'info': this.saveToSettings(); break;
       case 'settings': this.saveGroupsAndContinue(); break;
-      case 'voting': this.currentStep.set('preview'); break;
+      case 'voting': this.onStepChange('preview'); break;
       case 'preview': this.onPublish(); break;
     }
   }
@@ -347,7 +347,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
         this.isLoading.set(false);
         this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
-        this.router.navigate(['/', this.translate.currentLang || 'en', 'topics', t.id]);
+        this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', t.id]);
       },
       error: () => {
         this.isLoading.set(false);
@@ -385,7 +385,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
         this.dialog.open(TopicInviteDialogComponent, {
           data: { topic: savedTopic }
         }).afterClosed().subscribe(() => {
-          this.router.navigate(['/', this.translate.currentLang || 'en', 'topics', savedTopic.id]);
+          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]);
         });
       },
       error: () => {

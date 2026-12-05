@@ -2,7 +2,7 @@ import {
   Component, ChangeDetectionStrategy, inject, signal, computed, OnInit,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DialogCloseDirective } from '../../../../shared/dialog';
@@ -23,6 +23,7 @@ import { UserStore } from '../../../../core/state/user.store';
 import { of, switchMap, take } from 'rxjs';
 import { SearchResults } from '../../../../core/interfaces/search';
 import { KeyValuePipe } from '@angular/common';
+import { isValidEmail as isEmail } from '../../../../core/utils/validation';
 
 export interface GroupInviteUser {
   userId: string;
@@ -41,17 +42,24 @@ export interface SearchResultUser {
 }
 
 const EMAIL_SEPARATOR = /[;,\s]/ig;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-function isEmail(s: string) { return EMAIL_RE.test(s.trim()); }
 
 @Component({
   selector: 'cos-group-invite-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TranslateModule, FormsModule, IconComponent, DropdownComponent,
-    TypeaheadComponent, TypeaheadItemDirective, TypeaheadSelectDirective, DialogCloseDirective, GroupShareComponent, ButtonComponent,
-    TooltipComponent, KeyValuePipe
+    TranslatePipe,
+    FormsModule,
+    IconComponent,
+    DropdownComponent,
+    TypeaheadComponent,
+    TypeaheadItemDirective,
+    TypeaheadSelectDirective,
+    DialogCloseDirective,
+    GroupShareComponent,
+    ButtonComponent,
+    TooltipComponent,
+    KeyValuePipe
   ],
   templateUrl: './group-invite-dialog.component.html',
   styleUrls: ['./group-invite-dialog.component.scss'],

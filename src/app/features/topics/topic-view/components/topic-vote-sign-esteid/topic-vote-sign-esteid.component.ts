@@ -1,8 +1,8 @@
 import { Component, ChangeDetectionStrategy, inject, HostListener, signal, PLATFORM_ID, ViewEncapsulation, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { interval, switchMap, takeWhile, take, map, catchError, of, filter } from 'rxjs';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { timer, exhaustMap, takeWhile, take, map, catchError, of, filter, Subscription } from 'rxjs';
 import { isPlatformBrowser, UpperCasePipe } from '@angular/common';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -32,7 +32,7 @@ import { ButtonComponent } from '../../../../../shared/components/button/button.
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [TranslateModule, ReactiveFormsModule, InputComponent, DialogCloseDirective, UpperCasePipe, NotificationComponent, ButtonComponent],
+  imports: [TranslatePipe, ReactiveFormsModule, InputComponent, DialogCloseDirective, UpperCasePipe, NotificationComponent, ButtonComponent],
   templateUrl: './topic-vote-sign-esteid.component.html',
   styleUrls: ['./topic-vote-sign-esteid.component.scss']
 })
@@ -55,6 +55,7 @@ export class TopicVoteSignEsteidComponent {
   isLoadingIdCard = signal(false);
   challengeID = signal<string | null>(null);
   wWidth = signal(isPlatformBrowser(this.platformId) ? window.innerWidth : 1280);
+  private pollSubscription?: Subscription;
 
   @HostListener('window:resize')
   onResize() {
@@ -64,7 +65,7 @@ export class TopicVoteSignEsteidComponent {
   }
 
   doSignWithMobile() {
-    if (this.mobiilIdForm.invalid) return;
+    if (this.mobiilIdForm.invalid || this.isLoading() || this.isLoadingIdCard() || this.challengeID()) return;
     this.isLoading.set(true);
     let phone = this.mobiilIdForm.value.phoneNumber || '';
     if (!phone.startsWith('+')) phone = '+' + phone;
@@ -76,8 +77,12 @@ export class TopicVoteSignEsteidComponent {
       phoneNumber: phone,
       certificate: null
     };
-    this.topicVoteService.cast(userVote).pipe(take(1), catchError(_err => {
+    this.topicVoteService.cast(userVote).pipe(take(1), catchError((err: unknown) => {
       this.isLoading.set(false);
+      const message = (err as { error?: { status?: { message?: string } } })?.error?.status?.message;
+      if (message) {
+        this.notification.showRaw('error', message);
+      }
       return of(null);
     })).subscribe((result: { challengeID?: string; token?: string } | null) => {
       this.isLoading.set(false);
@@ -90,6 +95,7 @@ export class TopicVoteSignEsteidComponent {
   }
 
   doSignWithCard() {
+    if (this.isLoading() || this.isLoadingIdCard()) return;
     this.isLoadingIdCard.set(true);
     if (typeof hwcrypto === 'undefined') {
       loadExternalScript('assets/libs/hwcrypto-js.js')
@@ -131,6 +137,7 @@ export class TopicVoteSignEsteidComponent {
               }).pipe(take(1)).subscribe({
                 next: () => {
                   this.isLoadingIdCard.set(false);
+                  this.topicService.reloadTopic();
                   this.notification.success('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
                   this.dialogRef.close(true);
                 },
@@ -163,9 +170,10 @@ export class TopicVoteSignEsteidComponent {
   }
 
   private pollMobileStatus(token: string) {
+    this.pollSubscription?.unsubscribe();
     this.isLoading.set(true);
-    interval(10000).pipe(
-      switchMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
+    this.pollSubscription = timer(500, 1000).pipe(
+      exhaustMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
       takeWhile((res) => res?.status?.code === 20001, true),
       filter((res) => res?.status?.code !== 20001),
       map((res) => res?.data || {}),
@@ -178,9 +186,13 @@ export class TopicVoteSignEsteidComponent {
         this.notification.success('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
         this.dialogRef.close(true);
       },
-      error: () => {
+      error: (err: unknown) => {
         this.isLoading.set(false);
         this.challengeID.set(null);
+        const message = (err as { error?: { status?: { message?: string } } })?.error?.status?.message;
+        if (message) {
+          this.notification.showRaw('error', message);
+        }
       }
     });
   }

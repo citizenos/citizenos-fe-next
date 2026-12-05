@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { AddEmailComponent } from './add-email.component';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
@@ -22,16 +22,16 @@ const routerMock = { navigate: vi.fn() };
 
 function createFixture(): ComponentFixture<AddEmailComponent> {
   TestBed.configureTestingModule({
-    imports: [AddEmailComponent, TranslateModule.forRoot()],
+    imports: [AddEmailComponent],
     providers: [
+      provideTranslateService(),
       { provide: DIALOG_DATA, useValue: { user: mockUser } },
       { provide: DialogRef, useValue: dialogRefMock },
       { provide: DialogService, useValue: dialogServiceMock },
       { provide: UserStore, useValue: userStoreMock },
       { provide: UserService, useValue: userServiceMock },
       { provide: NotificationService, useValue: notificationMock },
-      { provide: Router, useValue: routerMock },
-    ],
+      { provide: Router, useValue: routerMock }],
     schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
   const fixture = TestBed.createComponent(AddEmailComponent);

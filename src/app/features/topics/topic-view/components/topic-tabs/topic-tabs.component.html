@@ -56,7 +56,7 @@
 
   <div id="activities_button_wrap" [cosTourItem]="{tourid: 'topic', index: 8, position: 'left'}">
     @if (isLoggedIn()) {
-    <button class="btn_medium_close icon" (click)="toggleFavourite()" [class.like_active]="topic().favourite" [attr.aria-label]="'VIEWS.TOPICS_TOPICID.TOOLTIP_FAVOURITE' | translate">
+    <button type="button" class="btn_medium_close icon" (click)="toggleFavourite()" [class.like_active]="topic().favourite" [attr.aria-label]="'VIEWS.TOPICS_TOPICID.TOOLTIP_FAVOURITE' | translate">
       <cos-tooltip [noIcon]="true">
         <div class="content_description">{{ 'VIEWS.TOPICS_TOPICID.TOOLTIP_FAVOURITE' | translate }}</div>
       </cos-tooltip>

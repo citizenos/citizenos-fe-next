@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CosCalenderComponent } from './cos-calender.component';
 
 describe('CosCalenderComponent', () => {
@@ -8,7 +8,8 @@ describe('CosCalenderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), CosCalenderComponent]
+      providers: [provideTranslateService()],
+      imports: [ CosCalenderComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CosCalenderComponent);

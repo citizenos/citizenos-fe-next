@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, PLATFORM_ID, HostListener } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, isPlatformBrowser, NgClass } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { UserTopicService } from '../../core/services/user-topic.service';
@@ -16,6 +16,7 @@ import { TourItemDirective } from '../../shared/directives/tour-item.directive';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../core/components/shell/page-header/page-header.component';
 import { CreateMenuComponent } from '../../shared/components/create-menu/create-menu.component';
+import { isSafeHttpUrl } from '../../core/utils/url-validation';
 
 import { News } from '../../core/interfaces/news';
 
@@ -23,7 +24,7 @@ import { News } from '../../core/interfaces/news';
   selector: 'app-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, NgClass, TranslateModule, TopicCardComponent, GroupCardComponent, TourItemDirective, IconComponent, PageHeaderComponent, CreateMenuComponent],
+  imports: [RouterLink, DatePipe, NgClass, TranslatePipe, TranslateDirective, TopicCardComponent, GroupCardComponent, TourItemDirective, IconComponent, PageHeaderComponent, CreateMenuComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
@@ -75,10 +76,10 @@ export class DashboardComponent implements OnInit {
     params: () => null,
     stream: () => this.newsService.get().pipe(
       map((items: News[]) => items.map(item => {
-        const el = document.createElement('div');
-        el.innerHTML = item.content;
-        const img = el.querySelector('img');
-        return img ? { ...item, imageUrl: img.src } : item;
+        if (typeof DOMParser === 'undefined' || !item.content) return item;
+        const doc = new DOMParser().parseFromString(item.content, 'text/html');
+        const imgSrc = doc.querySelector('img')?.getAttribute('src');
+        return isSafeHttpUrl(imgSrc) ? { ...item, imageUrl: imgSrc } : item;
       }))
     )
   });

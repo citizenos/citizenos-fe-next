@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TermsLinksComponent } from './terms-links.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslateDirective } from '@ngx-translate/core';
 import { Component } from '@angular/core';
 
 @Component({ selector: 'cos-icon', standalone: true, template: '' })
@@ -12,10 +12,11 @@ describe('TermsLinksComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TermsLinksComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [TermsLinksComponent]
     })
     .overrideComponent(TermsLinksComponent, {
-      set: { imports: [TranslateModule, MockIconComponent] }
+      set: { imports: [MockIconComponent, TranslateDirective] }
     })
     .compileComponents();
     fixture = TestBed.createComponent(TermsLinksComponent);

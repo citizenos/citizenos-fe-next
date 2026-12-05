@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, inject, 
 import { DatePipe, NgClass, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { take } from 'rxjs';
 
@@ -54,13 +54,14 @@ export interface VoteFormModel {
     NgClass,
     UpperCasePipe,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     DialogCloseDirective,
     DragDropModule,
     InputComponent,
     NotificationComponent,
     CosCalenderComponent,
-    CosDropdownDirective,
+    CosDropdownDirective
   ],
   templateUrl: './vote-create-dialog.component.html',
   styleUrls: ['./vote-create-dialog.component.scss'],
@@ -189,7 +190,7 @@ export class VoteCreateDialogComponent implements OnInit {
     this.vote.topicId = this.topicId;
 
     if (this.topic?.voteId) {
-      const lang = this.translate.currentLang || 'en';
+      const lang = this.translate.currentLang() || 'en';
       this.router.navigate(['/', lang, 'topics', this.topic.id, 'votes', this.topic.voteId]);
     }
 
@@ -697,7 +698,7 @@ export class VoteCreateDialogComponent implements OnInit {
       .subscribe({
         next: () => {
           this.TopicService.reloadTopic();
-          const lang = this.translate.currentLang || 'en';
+          const lang = this.translate.currentLang() || 'en';
           this.router.navigate(['/', lang, 'topics', this.topic.id], { fragment: 'voting' });
           this.notification.success('VIEWS.VOTE_CREATE.SUCCESS_VOTE_STARTED');
           this.dialogRef.close(true);

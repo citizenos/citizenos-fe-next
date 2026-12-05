@@ -1,8 +1,8 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { form, FormRoot, FormField, required, email, minLength, validate } from '@angular/forms/signals';
-import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
@@ -11,6 +11,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { UserService } from '../../../core/services/user.service';
 import { SmartIdComponent } from '../login/smart-id/smart-id.component';
 import { EstEidComponent } from '../login/esteid/esteid.component';
+import { getSafeRedirectUrl } from '../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-register',
@@ -20,8 +21,9 @@ import { EstEidComponent } from '../login/esteid/esteid.component';
     ReactiveFormsModule,
     FormRoot,
     FormField,
-    RouterModule,
-    TranslateModule,
+    RouterLink,
+    TranslatePipe,
+    TranslateDirective,
     ButtonComponent,
     InputComponent,
     IconComponent,
@@ -459,8 +461,8 @@ export class RegisterComponent {
   }
 
   doLoginPartner(partnerId: string) {
-    const redirectSuccess = this.route.snapshot.queryParamMap.get('redirectSuccess')
-      || (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
+    const redirectSuccess = getSafeRedirectUrl(this.route.snapshot.queryParamMap.get('redirectSuccess'))
+      ?? (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
     window.location.href = this.userService.getPartnerLoginUrl(partnerId, redirectSuccess);
   }
 
@@ -471,9 +473,9 @@ export class RegisterComponent {
         throw new Error('Must agree to terms');
       }
       await this.userStore.signup(data);
-      const redirectSuccess = this.route.snapshot.queryParamMap.get('redirectSuccess');
-      if (redirectSuccess) {
-        window.location.href = redirectSuccess;
+      const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParamMap.get('redirectSuccess'));
+      if (safeRedirect) {
+        window.location.href = safeRedirect;
       } else {
         this.router.navigate(['/']);
       }

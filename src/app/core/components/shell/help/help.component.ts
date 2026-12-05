@@ -2,8 +2,8 @@ import { Component, ElementRef, inject, signal, computed, ViewChild, ChangeDetec
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { FormsModule, ReactiveFormsModule, UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { ConfigStore } from '../../../state/config.store';
 import { UiStateService } from '../../../services/ui-state.service';
 import { TourService } from '../../../services/tour.service';
@@ -15,7 +15,7 @@ import { InputComponent } from '../../../../shared/components/input/input.compon
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'cos-help',
   standalone: true,
-  imports: [TranslateModule, FormsModule, ReactiveFormsModule, TermsLinksComponent, InputComponent],
+  imports: [TranslatePipe, FormsModule, ReactiveFormsModule, TermsLinksComponent, InputComponent],
   template: `
     @if (uiState.showHelp() || helptooltip()) {
       <div id="dark_overlay" class="help_overlay" (click)="toggleHelp()" (keydown.enter)="toggleHelp()" role="button" tabindex="0" [attr.aria-label]="'BTN_CLOSE' | translate"></div>
@@ -306,13 +306,13 @@ export class HelpComponent {
   public uiState = inject(UiStateService);
   public helptooltip = signal(false);
 
-  helpForm = new UntypedFormGroup({
-    email: new UntypedFormControl(null, Validators.email),
-    description: new UntypedFormControl('', Validators.required),
+  helpForm = new FormGroup({
+    email: new FormControl<string | null>(null, Validators.email),
+    description: new FormControl('', { nonNullable: true, validators: Validators.required }),
   });
 
   urlSafe = computed(() => {
-    const lang = this.translate.currentLang || 'en';
+    const lang = this.translate.currentLang() || 'en';
     const links = this.configStore.links.help();
     const url = links[lang] || links['en'];
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
@@ -337,7 +337,7 @@ export class HelpComponent {
 
   helpBack() {
     try {
-      const lang = this.translate.currentLang || 'en';
+      const lang = this.translate.currentLang() || 'en';
       const links = this.configStore.links.help();
       const helpUrl = links[lang] || links['en'];
       const helpDomain = new URL(helpUrl);

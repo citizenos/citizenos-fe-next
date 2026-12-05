@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GlobalSearchService } from '../../../services/global-search.service';
@@ -21,7 +21,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   selector: 'cos-global-search-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, IconComponent, UpperCasePipe],
+  imports: [TranslatePipe, IconComponent, UpperCasePipe],
   template: `
     @if (globalSearch.showSearch()) {
       <div class="search_overlay" (click)="globalSearch.showSearch.set(false)" (keydown.enter)="globalSearch.showSearch.set(false)" role="button" tabindex="0" [attr.aria-label]="'BTN_CLOSE' | translate"></div>
@@ -62,7 +62,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
         <div id="donate_wrap">
           <div class="donate_item" id="donate_icon"></div>
           <div class="donate_item" id="donate_text">{{ 'DONATE_TXT' | translate }}</div>
-          <a class="donate_item" id="donate_button" target="_blank" [href]="lnkDonate()">{{ 'DONATE_BTN' | translate }}</a>
+          <a class="donate_item" id="donate_button" target="_blank" [href]="lnkDonate()" rel="noopener noreferrer">{{ 'DONATE_BTN' | translate }}</a>
         </div>
       }
 
@@ -309,7 +309,7 @@ export class GlobalSearchPanelComponent {
 
   lnkDonate = computed(() => {
     const links = this.configStore.links.donate();
-    return links[this.translate.currentLang] || links['en'];
+    return links[this.translate.currentLang() || 'en'] || links['en'];
   });
 
   readonly contexts = ['my', 'public'];
@@ -363,7 +363,7 @@ export class GlobalSearchPanelComponent {
   }
 
   goToView(item: { id: string; name?: string; title?: string }, _context: string) {
-    const lang = this.translate.currentLang;
+    const lang = (this.translate.currentLang() || 'en');
     const isGroup = Object.hasOwn(item, 'name');
     this.globalSearch.showSearch.set(false);
     if (isGroup) {

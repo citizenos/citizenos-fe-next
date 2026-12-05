@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DialogCloseDirective } from '../../../../shared/dialog';
@@ -15,7 +15,7 @@ import { take } from 'rxjs';
   selector: 'cos-topic-requests-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, DialogCloseDirective, IconComponent, RouterLink, UpperCasePipe],
+  imports: [TranslatePipe, DialogCloseDirective, IconComponent, RouterLink, UpperCasePipe],
   templateUrl: './topic-requests-dialog.component.html',
   styleUrls: ['./topic-requests-dialog.component.scss'],
 })

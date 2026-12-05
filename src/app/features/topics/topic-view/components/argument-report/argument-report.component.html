@@ -22,7 +22,7 @@
           </div>
           <div class="profile_image_wrap">
             @if (argument.creator?.imageUrl) {
-              <img class="profile_image" [src]="argument.creator.imageUrl" alt="">
+              <img class="profile_image" [src]="argument.creator.imageUrl" alt="" loading="lazy">
             } @else {
               <div class="profile_image_filler">
                 @if (argument.creator?.name) {

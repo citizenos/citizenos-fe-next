@@ -1,6 +1,6 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Topic, TopicVote } from '../../../../../core/interfaces/topic';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -16,7 +16,7 @@ import { ButtonComponent } from '../../../../../shared/components/button/button.
   selector: 'app-topic-vote-deadline',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, DialogCloseDirective, DeadlinePickerComponent, ButtonComponent],
+  imports: [TranslatePipe, DialogCloseDirective, DeadlinePickerComponent, ButtonComponent],
   templateUrl: './topic-vote-deadline.component.html'
 })
 export class TopicVoteDeadlineComponent {

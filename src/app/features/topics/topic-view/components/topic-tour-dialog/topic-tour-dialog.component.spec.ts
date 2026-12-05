@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicTourDialogComponent } from './topic-tour-dialog.component';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 
@@ -13,8 +13,8 @@ describe('TopicTourDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicTourDialogComponent, TranslateModule.forRoot()],
-      providers: [{ provide: DialogRef, useValue: mockDialogRef }],
+      imports: [TopicTourDialogComponent],
+      providers: [provideTranslateService(), { provide: DialogRef, useValue: mockDialogRef }],
     })
       .overrideComponent(TopicTourDialogComponent, { set: { schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();

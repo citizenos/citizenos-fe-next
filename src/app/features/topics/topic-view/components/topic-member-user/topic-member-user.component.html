@@ -1,7 +1,7 @@
 <div class="name">
   <div class="profile_image_wrap">
     @if (member().imageUrl) {
-      <img class="profile_image" [src]="member().imageUrl" alt="">
+      <img class="profile_image" [src]="member().imageUrl" alt="" loading="lazy">
     }
     @if (!member().imageUrl) {
       <div class="profile_image_filler">

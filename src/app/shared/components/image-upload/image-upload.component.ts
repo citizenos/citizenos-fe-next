@@ -1,11 +1,11 @@
 import { Component, input, output, signal, inject, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'cos-image-upload',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="image-upload">
@@ -23,6 +23,7 @@ import { NotificationService } from '../../../core/services/notification.service
             #imageUpload
             id="image_upload_input"
             type="file"
+            [attr.aria-label]="'VIEWS.TOPIC_CREATE.HEADER_IMAGE_UPLOAD_BTN' | translate"
             accept="image/gif,image/jpeg,image/png,image/svg+xml"
             (change)="onFileSelect()"
           />
@@ -35,7 +36,7 @@ import { NotificationService } from '../../../core/services/notification.service
         </div>
       } @else {
         <div class="image-preview">
-          <img [src]="previewUrl() || imageUrl()" alt="" />
+          <img [src]="previewUrl() || imageUrl()" alt="" loading="lazy"/>
         </div>
       }
 

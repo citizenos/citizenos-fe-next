@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicFollowUpCreateDialogComponent } from './topic-follow-up-create-dialog.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -15,12 +15,12 @@ const dialogRefMock = { close: vi.fn() };
 
 function createFixture(): ComponentFixture<TopicFollowUpCreateDialogComponent> {
   TestBed.configureTestingModule({
-    imports: [TopicFollowUpCreateDialogComponent, TranslateModule.forRoot()],
+    imports: [TopicFollowUpCreateDialogComponent],
     providers: [
+      provideTranslateService(),
       { provide: DIALOG_DATA, useValue: { topic: mockTopic } },
       { provide: DialogRef, useValue: dialogRefMock },
-      { provide: TopicService, useValue: topicServiceMock },
-    ],
+      { provide: TopicService, useValue: topicServiceMock }],
     schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
   const fixture = TestBed.createComponent(TopicFollowUpCreateDialogComponent);

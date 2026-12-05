@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SiteNotificationComponent } from './site-notification.component';
 import { ConfigStore } from '../../../core/state/config.store';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 
 describe('SiteNotificationComponent', () => {
@@ -42,8 +42,9 @@ describe('SiteNotificationComponent', () => {
     localStorage.clear();
 
     await TestBed.configureTestingModule({
-      imports: [SiteNotificationComponent, TranslateModule.forRoot()],
+      imports: [SiteNotificationComponent],
       providers: [
+        provideTranslateService(),
         { provide: ConfigStore, useValue: mockConfigStore }
       ]
     }).compileComponents();

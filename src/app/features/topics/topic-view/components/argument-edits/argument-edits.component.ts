@@ -1,7 +1,7 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, input, output, inject, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { Argument } from '../../../../../core/interfaces/discussion';
 import { NotificationService } from '../../../../../core/services/notification.service';
@@ -9,7 +9,7 @@ import { NotificationService } from '../../../../../core/services/notification.s
 @Component({
   selector: 'app-argument-edits',
   standalone: true,
-  imports: [DatePipe, TranslateModule, IconComponent],
+  imports: [DatePipe, TranslatePipe, IconComponent],
   templateUrl: './argument-edits.component.html',
   styleUrls: ['./argument-edits.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

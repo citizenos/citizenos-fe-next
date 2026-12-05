@@ -1,7 +1,7 @@
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { take } from 'rxjs';
 
 import { DIALOG_DATA, DialogCloseDirective, DialogService } from '../../../../shared/dialog';
@@ -21,7 +21,7 @@ export interface PrivacyPolicyData {
 @Component({
   selector: 'app-privacy-policy',
   standalone: true,
-  imports: [TranslateModule, DialogCloseDirective, TermsLinksComponent, IconComponent],
+  imports: [TranslatePipe, TranslateDirective, DialogCloseDirective, TermsLinksComponent, IconComponent],
   templateUrl: './privacy-policy.component.html',
   styleUrls: ['./privacy-policy.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

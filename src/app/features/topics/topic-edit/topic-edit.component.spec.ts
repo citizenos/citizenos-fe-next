@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, ActivatedRoute, Router } from '@angular/router';
 import { Component } from '@angular/core';
@@ -57,8 +57,9 @@ describe('TopicEditComponent', () => {
     mockDiscussionService.get.mockReturnValue(of({ id: 'disc-1', question: 'Q', deadline: null }));
     
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([
           { path: 'topics/edit/:topicId', component: EmptyComponent },
           { path: 'topics/create/:topicId', component: EmptyComponent },

@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CloseVotingComponent } from './close-voting.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -14,8 +14,9 @@ describe('CloseVotingComponent — topic without ideationId', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [CloseVotingComponent, TranslateModule.forRoot()],
+      imports: [CloseVotingComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: { id: 't1', ideationId: null } } },
         { provide: DialogRef, useValue: mockDialogRef }
       ]
@@ -43,8 +44,9 @@ describe('CloseVotingComponent — topic with ideationId', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CloseVotingComponent, TranslateModule.forRoot()],
+      imports: [CloseVotingComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: { id: 't1', ideationId: 'idea-1' } } },
         { provide: DialogRef, useValue: { close: vi.fn() } }
       ]

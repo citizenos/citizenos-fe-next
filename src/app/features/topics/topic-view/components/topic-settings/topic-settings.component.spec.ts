@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { TopicSettingsComponent } from './topic-settings.component';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -106,8 +106,7 @@ describe('TopicSettingsComponent', () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
-        TopicSettingsComponent,
-        TranslateModule.forRoot(),
+        TopicSettingsComponent, 
         MockIconComponent,
         MockButtonComponent,
         MockToggleComponent,
@@ -115,6 +114,7 @@ describe('TopicSettingsComponent', () => {
         MockTooltipComponent
       ],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: { ...MOCK_TOPIC } } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicService, useValue: mockTopicService },
@@ -128,7 +128,6 @@ describe('TopicSettingsComponent', () => {
         imports: [
           UpperCasePipe,
           DatePipe,
-          TranslateModule,
           FormsModule,
           A11yModule,
           DialogCloseDirective,
@@ -136,7 +135,8 @@ describe('TopicSettingsComponent', () => {
           MockToggleComponent,
           MockDropdownComponent,
           MockIconComponent,
-          MockTooltipComponent
+          MockTooltipComponent,
+          TranslatePipe
         ]
       }
     }).compileComponents();

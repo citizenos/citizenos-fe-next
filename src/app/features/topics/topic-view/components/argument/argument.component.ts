@@ -1,12 +1,11 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import {
   Component, input, model, output, signal, inject, ChangeDetectionStrategy,
-  ViewChild, ElementRef, forwardRef, computed, PLATFORM_ID
+  ViewChild, ElementRef, forwardRef, computed, PLATFORM_ID, DOCUMENT
 } from '@angular/core';
-import { DatePipe, isPlatformBrowser, DOCUMENT } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { TranslatePipe } from '@ngx-translate/core';
 import { timer, take } from 'rxjs';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -33,12 +32,20 @@ import { MarkdownPipe } from '../../../../../shared/pipes/markdown.pipe';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe, FormsModule, TranslateModule,
-    InitialsComponent, CosDropdownDirective,
-    TooltipComponent, ArgumentDeletedComponent,
-    ArgumentReplyComponent, ArgumentEditsComponent, EditArgumentComponent,
+    DatePipe,
+    FormsModule,
+    TranslatePipe,
+    InitialsComponent,
+    CosDropdownDirective,
+    TooltipComponent,
+    ArgumentDeletedComponent,
+    ArgumentReplyComponent,
+    ArgumentEditsComponent,
+    EditArgumentComponent,
     MarkdownPipe,
-    forwardRef(() => ArgumentComponent), IconComponent,],
+    forwardRef(() => ArgumentComponent),
+    IconComponent
+  ],
   templateUrl: './argument.component.html',
   styleUrls: ['./argument.component.scss']
 })
@@ -54,7 +61,6 @@ export class ArgumentComponent {
   private argumentService = inject(TopicArgumentService);
   private notification = inject(NotificationService);
   private dialog = inject(DialogService);
-  private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
   private doc = inject(DOCUMENT);
@@ -87,10 +93,6 @@ export class ArgumentComponent {
 
   canEdit() {
     return this.argument().creator?.id === this.userStore.user()?.id && !this.argument().deletedAt;
-  }
-
-  safe(html: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(html || '');
   }
 
   vote(value: number) {
@@ -172,8 +174,8 @@ export class ArgumentComponent {
 
   getParentAuthor() {
     const arg = this.argument();
-    if ((arg.parent as any)?.creator?.name) {
-      return (arg.parent as any).creator.name;
+    if (arg.parent?.creator?.name) {
+      return arg.parent.creator.name;
     }
     if (arg.parent?.id === this.root()?.id) {
       return this.root()?.creator?.name || '';

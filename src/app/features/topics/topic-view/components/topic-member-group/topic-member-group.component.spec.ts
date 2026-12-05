@@ -2,13 +2,12 @@ import { MockIconComponent } from '../../../../../shared/testing/mocks';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, RouterLink } from '@angular/router';
 
 import { TopicMemberGroupComponent } from './topic-member-group.component';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -84,22 +83,25 @@ describe('TopicMemberGroupComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicMemberGroupComponent,
-        TranslateModule.forRoot(),
-        RouterModule,
-      ],
+        TopicMemberGroupComponent],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: TopicService, useValue: topicServiceMock },
         { provide: TopicMemberGroupService, useValue: topicMemberGroupServiceMock },
-        { provide: DialogService, useValue: dialogServiceMock },
-      ],
+        { provide: DialogService, useValue: dialogServiceMock }],
     })
       .overrideComponent(TopicMemberGroupComponent, {
-        set: { imports: [TranslateModule, RouterModule, UpperCasePipe, MockInitialsComponent, CosDropdownDirective,
-          MockIconComponent] },
+        set: { imports: [
+          RouterLink,
+          UpperCasePipe,
+          MockInitialsComponent,
+          CosDropdownDirective,
+          MockIconComponent,
+          TranslatePipe
+  ] },
       })
       .compileComponents();
 

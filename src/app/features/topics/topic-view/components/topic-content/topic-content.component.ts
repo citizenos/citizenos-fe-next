@@ -1,32 +1,19 @@
 import { Component, signal, ViewChild, ElementRef, AfterViewInit, OnDestroy, inject, ChangeDetectionStrategy, model } from '@angular/core';
 import { NgClass, UpperCasePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
-import { trigger, state, style, transition, animate } from '@angular/animations';
+import { TranslateDirective } from '@ngx-translate/core';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { timer, take } from 'rxjs';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
+import { sanitizeHtml } from '../../../../../core/utils/sanitize-html';
 
 @Component({
   selector: 'app-topic-content',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, UpperCasePipe, TranslateModule, IconComponent],
+  imports: [NgClass, UpperCasePipe, TranslateDirective, IconComponent],
   templateUrl: './topic-content.component.html',
-  styleUrls: ['./topic-content.component.scss'],
-  animations: [
-    trigger('readMore', [
-      state('open', style({
-        maxHeight: '100%',
-        transition: '0.1s max-height',
-      })),
-      state('closed', style({
-        maxHeight: '384px',
-        transition: '0.1s max-height',
-      })),
-      transition('closed <=> open', animate('100ms ease-in-out')),
-    ])
-  ]
+  styleUrls: ['./topic-content.component.scss']
 })
 export class TopicContentComponent implements AfterViewInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);
@@ -77,6 +64,6 @@ export class TopicContentComponent implements AfterViewInit, OnDestroy {
   }
 
   getSafeHtml(html: string | null): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(html || '');
+    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(html));
   }
 }

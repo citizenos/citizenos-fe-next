@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LoginFormComponent } from './login-form.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../../core/state/user.store';
 import { UserService } from '../../../../core/services/user.service';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
@@ -23,8 +23,9 @@ describe('LoginFormComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [LoginFormComponent, TranslateModule.forRoot()],
+      imports: [LoginFormComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: class {} }]),
         { provide: UserStore, useValue: mockUserStore },
         { provide: UserService, useValue: mockUserService }

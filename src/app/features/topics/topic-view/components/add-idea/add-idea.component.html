@@ -97,6 +97,7 @@
                       </div>
                       @if (filtersData()['residence'].selectedValue === 'other') {
                         <input [id]="'demographics_' + key" [name]="'demographics_' + key" [formControlName]="'demographics_' + key" autocomplete="off"
+                               [attr.aria-label]="'VIEWS.IDEATION_CREATE.DEMOGRAPHICS_DATA_RESIDENCE_PLACEHOLDER' | translate"
                                [placeholder]="'VIEWS.IDEATION_CREATE.DEMOGRAPHICS_DATA_RESIDENCE_PLACEHOLDER' | translate" class="gray_borders"
                                [class.error_input]="filtersData()['residence'].error || (ideaForm.get('demographics_' + key)?.invalid && ideaForm.get('demographics_' + key)?.touched)" />
                       }
@@ -141,6 +142,7 @@
                   </div>
                   @if (filtersData()['gender'].selectedValue === 'other') {
                     <input [id]="'demographics_' + key" [name]="'demographics_' + key" [formControlName]="'demographics_' + key" autocomplete="off"
+                           [attr.aria-label]="'VIEWS.IDEATION_CREATE.DEMOGRAPHICS_DATA_GENDER_PLACEHOLDER' | translate"
                            [placeholder]="'VIEWS.IDEATION_CREATE.DEMOGRAPHICS_DATA_GENDER_PLACEHOLDER' | translate" class="gray_borders"
                            [class.error_input]="filtersData()['gender'].error || (ideaForm.get('demographics_' + key)?.invalid && ideaForm.get('demographics_' + key)?.touched)" />
                   }
@@ -169,6 +171,7 @@
       <div id="idea_description_wrap">
         <textarea cosMarkdown name="description" formControlName="description"
           [cosMarkdownTranslateCharacterStatusKey]="'COMPONENTS.ADD_IDEA.IDEA_TYPE_CHARACTER_LIMIT'" id="idea_description"
+          [attr.aria-label]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
           [item]="ideaForm.get('description')?.value || ''" class="gray_borders" (itemChange)="updateText($event)"
           [initialValue]="ideation().template || ''" [placeholder]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate" 
           [class.error_input]="ideaForm.get('description')?.invalid && ideaForm.get('description')?.touched" 
@@ -186,7 +189,7 @@
           @for (image of newImages(); track $index) {
             <div class="image">
               <div class="image_data">
-                <img [src]="image.link" [alt]="image.name" />
+                <img [src]="image.link" [alt]="image.name" loading="lazy"/>
                 <a class="name">{{ image.name }}</a>
               </div>
               <button type="button" class="btn_small_plain icon" (click)="removeNewImage($index)">

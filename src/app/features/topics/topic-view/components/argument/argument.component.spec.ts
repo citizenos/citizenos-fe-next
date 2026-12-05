@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TestBed } from '@angular/core/testing';
 import { ArgumentComponent } from './argument.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
@@ -43,15 +43,15 @@ describe('ArgumentComponent', () => {
     mockArgumentService.delete.mockReturnValue(of({}));
 
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: TopicArgumentService, useValue: mockArgumentService },
         { provide: UserStore, useValue: mockUserStore },
         { provide: NotificationService, useValue: mockNotification },
         { provide: DialogService, useValue: mockDialog },
         { provide: DomSanitizer, useValue: mockSanitizer },
-        { provide: AuthDialogService, useValue: mockAuthDialog },
-      ]
+        { provide: AuthDialogService, useValue: mockAuthDialog }]
     });
 
     fixture = TestBed.createComponent(ArgumentComponent);

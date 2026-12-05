@@ -90,7 +90,7 @@ export class ActivityService {
     this.loadTrigger$.next({ offset: 0, ctx: this.ctx });
     return this.loadTrigger$.pipe(
       exhaustMap(({ offset, ctx: c }) => this.fetchPage({ ...c, offset })),
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     );
   }
 
@@ -112,7 +112,7 @@ export class ActivityService {
   unreadCount$(params?: { groupId?: string; topicId?: string }): Observable<number> {
     return this.unreadTrigger$.pipe(
       exhaustMap(() => this.getUnreadCount(params)),
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     );
   }
 
@@ -352,7 +352,7 @@ export class ActivityService {
 
   handleActivityRedirect(activity: ActivityItem): void {
     if (!activity.data) return;
-    const lang = this.translate.currentLang;
+    const lang = (this.translate.currentLang() || 'en');
     const { type: activityType } = activity.data;
     const object = this.getActivityObject(activity);
     const target = activity.data.target;

@@ -1,5 +1,5 @@
 import { Component, input, output, signal, computed, ChangeDetectionStrategy, effect, inject, untracked } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, NgClass, UpperCasePipe } from '@angular/common';
 import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
@@ -7,7 +7,7 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
 @Component({
   selector: 'cos-deadline-picker',
   standalone: true,
-  imports: [TranslateModule, FormsModule, DatePipe, NgClass, UpperCasePipe, CosCalenderComponent],
+  imports: [TranslatePipe, TranslateDirective, FormsModule, DatePipe, NgClass, UpperCasePipe, CosCalenderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="radio_wrap date_selector" [ngClass]="theme()" [class.selected]="enabled()" [class.disabled]="disabled()">
@@ -37,6 +37,7 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
                   <input
                     class="time_input"
                     type="number"
+                    aria-label="Hours"
                     [min]="minHours()"
                     [max]="maxHours()"
                     [ngModel]="endsAtH()"
@@ -46,6 +47,7 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
                   <input
                     class="time_input"
                     type="number"
+                    aria-label="Minutes"
                     min="0"
                     max="59"
                     step="5"

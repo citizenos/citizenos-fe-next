@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { GroupInviteUserComponent } from './group-invite-user.component';
 import { GroupInviteUserService } from '../../../../../core/services/group-invite-user.service';
 import { GroupDetailService } from '../../../../../core/services/group-detail.service';
@@ -34,8 +34,9 @@ describe('GroupInviteUserComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: GroupInviteUserService, useValue: inviteUserService },
         { provide: GroupDetailService, useValue: groupDetailService },
         { provide: DialogService, useValue: dialog }

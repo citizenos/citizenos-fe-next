@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, model, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { UpperCasePipe } from '@angular/common';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { Ideation } from '../../../../../core/interfaces/ideation';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -14,8 +14,9 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
   selector: 'cos-step-ideation-settings',
   standalone: true,
   imports: [
-    CommonModule,
-    TranslateModule,
+    UpperCasePipe,
+    TranslatePipe,
+    TranslateDirective,
     FormsModule,
     InputComponent,
     ToggleComponent,
@@ -174,6 +175,7 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
                 [limit]="0"
                 name="idea_template"
                 id="idea_template"
+                [attr.aria-label]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
                 [item]="ideation().template || ''"
                 (itemChange)="updateTemplate($event)"
                 [placeholder]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"

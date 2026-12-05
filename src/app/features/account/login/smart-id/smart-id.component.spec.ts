@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
 import { SmartIdComponent } from './smart-id.component';
 import { UserStore } from '../../../../core/state/user.store';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { vi, describe, it, expect, beforeEach, afterEach, Mock } from 'vitest';
 import { MockButtonComponent, MockIconComponent } from '../../../../shared/testing/mocks';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
@@ -26,11 +26,11 @@ describe('SmartIdComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         SmartIdComponent,
-        ReactiveFormsModule,
-        TranslateModule.forRoot(),
-        RouterModule.forRoot([])
+        ReactiveFormsModule
       ],
       providers: [
+        provideRouter([]),
+        provideTranslateService(),
         { provide: UserStore, useValue: mockUserStore }
       ]
     })
@@ -78,9 +78,27 @@ describe('SmartIdComponent', () => {
     
     expect((mockUserStore as { loginSmartIdInit: Mock }).loginSmartIdInit).toHaveBeenCalledWith('12345678901', 'EE');
     expect(component.challengeID()).toBe(1234);
-    
-    await vi.advanceTimersByTimeAsync(3001);
+
+    await vi.advanceTimersByTimeAsync(501);
     expect((mockUserStore as { loginSmartIdStatus: Mock }).loginSmartIdStatus).toHaveBeenCalledWith('test-token');
+    vi.useRealTimers();
+  });
+
+  it('should not overlap pending Smart-ID login status requests (exhaustMap)', async () => {
+    vi.useFakeTimers();
+    const pendingStatus$ = new Subject<{ status: { code: number } }>();
+    const initResponse = { challengeID: 1234, token: 'test-token' };
+    (mockUserStore as { loginSmartIdInit: Mock }).loginSmartIdInit.mockResolvedValue(initResponse);
+    (mockUserStore as { loginSmartIdStatus: Mock }).loginSmartIdStatus.mockReturnValue(pendingStatus$.asObservable());
+
+    component.smartIdForm.controls.pid.setValue('12345678901');
+    await component.onSubmit();
+
+    await vi.advanceTimersByTimeAsync(500);
+    expect((mockUserStore as { loginSmartIdStatus: Mock }).loginSmartIdStatus).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect((mockUserStore as { loginSmartIdStatus: Mock }).loginSmartIdStatus).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 

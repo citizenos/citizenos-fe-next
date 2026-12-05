@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -9,7 +9,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
   selector: 'app-close-voting',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, DialogCloseDirective, IconComponent],
+  imports: [TranslatePipe, TranslateDirective, DialogCloseDirective, IconComponent],
   templateUrl: './close-voting.component.html'
 })
 export class CloseVotingComponent {

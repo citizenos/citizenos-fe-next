@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UiStateService } from '../../../services/ui-state.service';
 import { TourService } from '../../../services/tour.service';
 import { UserStore } from '../../../state/user.store';
@@ -8,7 +8,7 @@ import { UserStore } from '../../../state/user.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'cos-onboarding',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe, TranslateDirective],
   template: `
     @if (uiState.showOnboarding()) {
       <div class="feedback_overlay_root">
@@ -260,7 +260,7 @@ import { UserStore } from '../../../state/user.store';
             </div>
             <div class="dialog_content no_footer">
               <div class="button_wrap">
-                <button class="btn_big_submit" (click)="takeTour()">{{ 'COMPONENTS.ONBOARDING.BTN_SUBMIT' | translate }}</button>
+                <button type="button" class="btn_big_submit" (click)="takeTour()">{{ 'COMPONENTS.ONBOARDING.BTN_SUBMIT' | translate }}</button>
                 <a role="button" tabindex="0" (click)="uiState.showOnboarding.set(false)" (keydown.enter)="uiState.showOnboarding.set(false)">{{ 'COMPONENTS.ONBOARDING.BTN_CANCEL' | translate }}</a>
               </div>
             </div>

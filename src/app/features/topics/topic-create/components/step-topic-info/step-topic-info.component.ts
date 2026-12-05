@@ -2,20 +2,22 @@ import { Component, input, output, signal, effect, inject, ChangeDetectionStrate
 
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../../../shared';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { ImageUploadComponent } from '../../../../../shared/components/image-upload/image-upload.component';
 import { EtherpadDirective } from '../../../../../shared/directives/etherpad.directive';
 import { TopicAttachmentsComponent } from '../../../../../shared/components/topic-attachments/topic-attachments.component';
 import { TooltipComponent } from '../../../../../shared/components/tooltip/tooltip.component';
+import { ConfigStore } from '../../../../../core/state/config.store';
+import { isAllowedOriginUrl } from '../../../../../core/utils/url-validation';
 
 @Component({
   selector: 'cos-step-topic-info',
   standalone: true,
   imports: [
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ImageUploadComponent,
     IconComponent,
     EtherpadDirective,
@@ -28,6 +30,7 @@ import { TooltipComponent } from '../../../../../shared/components/tooltip/toolt
 })
 export class StepTopicInfoComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
+  private configStore = inject(ConfigStore);
 
   topic = input<Partial<Topic>>({
     title: '',
@@ -82,7 +85,11 @@ export class StepTopicInfoComponent implements OnInit {
 
   sanitizeURL(): SafeResourceUrl {
     const padUrl = this.topic().padUrl;
-    if (padUrl && padUrl !== this._cachedPadUrl) {
+    if (
+      padUrl &&
+      padUrl !== this._cachedPadUrl &&
+      isAllowedOriginUrl(padUrl, this.configStore.etherpad.baseUrl())
+    ) {
       this._cachedPadUrl = padUrl;
       this._cachedSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(padUrl);
     }

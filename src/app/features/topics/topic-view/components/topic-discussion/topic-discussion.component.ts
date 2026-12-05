@@ -1,21 +1,19 @@
 import { NoFeatureYetComponent } from '../../../../../shared/components/no-feature-yet/no-feature-yet.component';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import {
-  Component, input, signal, inject, ChangeDetectionStrategy, computed, effect, PLATFORM_ID
+  Component, input, signal, inject, ChangeDetectionStrategy, computed, effect, PLATFORM_ID, DOCUMENT
 } from '@angular/core';
-import { DatePipe, TitleCasePipe, DOCUMENT } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { DatePipe, TitleCasePipe, isPlatformBrowser } from '@angular/common';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { switchMap, of, take, tap, timer } from 'rxjs';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { toSignal, rxResource } from '@angular/core/rxjs-interop';
-import { isPlatformBrowser } from '@angular/common';
 
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { TopicDiscussionService } from '../../../../../core/services/topic-discussion.service';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
-import { ArgumentCount } from '../../../../../core/interfaces/discussion';
-import { Discussion } from '../../../../../core/interfaces/discussion';
+import { Argument, ArgumentCount, Discussion } from '../../../../../core/interfaces/discussion';
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { UserStore } from '../../../../../core/state/user.store';
 import { DialogService } from '../../../../../shared/dialog';
@@ -38,10 +36,16 @@ import { PaginationComponent } from '../../../../../shared/components/pagination
     CosDropdownDirective,
     ButtonComponent,
     NoFeatureYetComponent,
-    DatePipe, TitleCasePipe, TranslateModule,
-    ArgumentComponent, PostArgumentFormComponent,
+    DatePipe,
+    TitleCasePipe,
+    TranslatePipe,
+    ArgumentComponent,
+    PostArgumentFormComponent,
     PaginationComponent,
-    DropdownComponent, RouterLink, IconComponent],
+    DropdownComponent,
+    RouterLink,
+    IconComponent
+  ],
   templateUrl: './topic-discussion.component.html',
   styleUrls: ['./topic-discussion.component.scss']
 })
@@ -129,40 +133,63 @@ export class TopicDiscussionComponent {
     return this.argumentCount() as ArgumentCount;
   });
 
-flattenedArguments = computed(() => {
-    const results = this.arguments().concat([]);
-    const argArray: any[] = [];
-    const countTree = (parentNode: any, currentNode: any) => {
+  flattenedArguments = computed<Argument[]>(() => {
+    const cloneArg = (node: Argument): Argument => ({
+      ...node,
+      parent: node.parent ? { ...node.parent } : undefined,
+      replies: {
+        count: node.replies?.count ?? 0,
+        rows: (node.replies?.rows ?? []).map(cloneArg)
+      },
+      children: []
+    });
+
+    const results: Argument[] = this.arguments().map(cloneArg);
+    const argArray: Argument[] = [];
+    const countTree = (parentNode: Argument, currentNode: Argument) => {
       argArray.push(currentNode);
-      if (currentNode.replies && currentNode.replies.rows && currentNode.replies.rows.length > 0) {
-        currentNode.replies.rows.forEach((reply: any) => {
+      const replyRows = currentNode.replies?.rows ?? [];
+      if (replyRows.length > 0) {
+        replyRows.forEach((reply) => {
           if (parentNode.type !== this.argumentService.ARGUMENT_TYPES.reply) {
             countTree(reply, reply);
           } else {
             countTree(parentNode, reply);
-            const replyClone = { ...reply };
-            replyClone.replies = { count: 0, rows: [] };
-            if (!parentNode.children) parentNode.children = [];
+            const replyClone: Argument = {
+              ...reply,
+              replies: { count: 0, rows: [] }
+            };
+            if (!parentNode.children) {
+              parentNode.children = [];
+            }
             parentNode.children.push(replyClone);
           }
         });
       }
       if (currentNode.type === this.argumentService.ARGUMENT_TYPES.reply && currentNode.parent) {
-        const parent = argArray.find((arg: any) => arg.id === currentNode.parent.id);
+        const parent = argArray.find((arg) => arg.id === currentNode.parent?.id);
         if (parent) {
-          currentNode.parent = Object.assign(currentNode.parent, parent);
+          currentNode.parent = {
+            ...parent,
+            ...currentNode.parent,
+            creator: currentNode.parent.creator ?? parent.creator,
+            id: currentNode.parent.id,
+            version: currentNode.parent.version
+          };
         }
       }
     };
 
-    results.forEach((row: any) => {
+    results.forEach((row) => {
       countTree(row, row);
-      row.replies.count = row.replies?.rows?.length || 0;
-      row.replies?.rows?.forEach((reply: any) => {
-        if (reply.children?.length) {
-          row.replies.count += reply.children.length;
-        }
-      });
+      if (row.replies) {
+        row.replies.count = row.replies.rows?.length || 0;
+        row.replies.rows?.forEach((reply) => {
+          if (reply.children?.length) {
+            row.replies!.count += reply.children.length;
+          }
+        });
+      }
     });
     return results;
   });

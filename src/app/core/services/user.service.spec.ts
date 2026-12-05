@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UserService } from './user.service';
 import { ConfigStore } from '../state/config.store';
 
@@ -11,10 +11,9 @@ describe('UserService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        TranslateModule.forRoot()
-      ],
+      imports: [],
       providers: [
+        provideTranslateService(),
         UserService,
         ConfigStore,
         provideHttpClient(),
@@ -111,11 +110,16 @@ describe('UserService', () => {
       );
     });
 
-    it('should preserve absolute redirectSuccess', () => {
-      const target = 'https://dev.citizenos.com/en/topics/vote/create';
+    it('should preserve same-origin absolute redirectSuccess and reject external origins', () => {
+      const target = `${window.location.origin}/en/topics/vote/create`;
       const url = service.getPartnerLoginUrl('facebook', target);
       expect(url).toBe(
         `https://dev.api.citizenos.com:3003/api/auth/facebook?redirectSuccess=${encodeURIComponent(target)}`
+      );
+
+      const externalUrl = service.getPartnerLoginUrl('facebook', 'https://evil.example/phish');
+      expect(externalUrl).toBe(
+        `https://dev.api.citizenos.com:3003/api/auth/facebook?redirectSuccess=${encodeURIComponent(`${window.location.origin}/`)}`
       );
     });
 

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy, PLATFORM_ID, computed } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { UserStore } from '../../core/state/user.store';
@@ -23,10 +23,11 @@ import { GroupCardComponent } from '../../shared/components/group-card/group-car
   styleUrls: ['./home.component.scss'],
   imports: [
     RouterLink,
-    TranslateModule,
+    TranslatePipe,
     FeatureBoxComponent,
     TopicCardComponent,
-    GroupCardComponent]
+    GroupCardComponent
+  ]
 })
 export class HomeComponent implements OnInit {
   private router = inject(Router);
@@ -70,13 +71,13 @@ export class HomeComponent implements OnInit {
   ngOnInit() {
     this.seoService.setPageTitle();
     if (this.userStore.isAuthenticated()) {
-      this.router.navigate(['/', this.translate.currentLang, 'dashboard']);
+      this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'dashboard']);
       return;
     }
   }
 
   createGroup() {
-    const urlPath = ['/', this.translate.currentLang, 'my', 'groups', 'create'];
+    const urlPath = ['/', (this.translate.currentLang() || 'en'), 'my', 'groups', 'create'];
 
     if (!this.userStore.isAuthenticated()) {
       this.authDialog.openLogin(urlPath.join('/').replace('//', '/'));

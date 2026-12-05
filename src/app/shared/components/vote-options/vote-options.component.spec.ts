@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { VoteOptionsComponent } from './vote-options.component';
 import { VoteOption } from '../../../core/interfaces/vote';
 
@@ -15,7 +15,8 @@ describe('VoteOptionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VoteOptionsComponent, TranslateModule.forRoot()]
+      providers: [provideTranslateService()],
+      imports: [VoteOptionsComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(VoteOptionsComponent);

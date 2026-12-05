@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnonymousDraftDialogComponent } from './anonymous-draft-dialog.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DialogRef } from '../../../../../shared/dialog';
 import { By } from '@angular/platform-browser';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
@@ -16,8 +16,9 @@ describe('AnonymousDraftDialogComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [AnonymousDraftDialogComponent, TranslateModule.forRoot(), IconComponent],
+      imports: [AnonymousDraftDialogComponent,  IconComponent],
       providers: [
+        provideTranslateService(),
         { provide: DialogRef, useValue: mockDialogRef }
       ]
     }).compileComponents();

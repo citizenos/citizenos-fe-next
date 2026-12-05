@@ -5,7 +5,7 @@ import { PublicGroupsComponent } from './public-groups.component';
 import { PublicGroupService } from '../../../core/services/public-group.service';
 import { UserStore } from '../../../core/state/user.store';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const mockGroupService: Partial<PublicGroupService> = {
   items: signal([]),
@@ -26,12 +26,12 @@ describe('PublicGroupsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: PublicGroupService, useValue: mockGroupService },
-        { provide: UserStore, useValue: mockUserStore },
-      ],
+        { provide: UserStore, useValue: mockUserStore }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });

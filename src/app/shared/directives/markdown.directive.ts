@@ -9,10 +9,25 @@ import {
   inject,
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { marked } from 'marked';
+import type EasyMDE from 'easymde';
 import { DialogService } from '../dialog/dialog.service';
 import { MarkdownLinkDialogComponent } from './components/markdown-link-dialog/markdown-link-dialog.component';
 import { loadExternalStylesheet } from '../../core/utils/script-loader';
-import EasyMDE from 'easymde';
+import { sanitizeHtml } from '../../core/utils/sanitize-html';
+import { isSafeHttpUrl } from '../../core/utils/url-validation';
+
+type EasyMDEWithToolbar = EasyMDE & {
+  toolbarElements?: {
+    write?: HTMLElement;
+    preview?: HTMLElement;
+  };
+};
+
+type EasyMDEToolbarItem = EasyMDE.ToolbarIcon & { text?: string };
+type EasyMDEOptionsWithTextToolbar = Omit<EasyMDE.Options, 'toolbar'> & {
+  toolbar?: boolean | readonly ('|' | EasyMDEToolbarItem)[];
+};
 
 @Directive({
   selector: '[cosMarkdown]',
@@ -31,27 +46,38 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
   private dialog = inject(DialogService);
 
   private easymde: EasyMDE | null = null;
+  private easyMDEClass: typeof EasyMDE | null = null;
+  private destroyed = false;
   private readonly CHAR_COUNTER_ELEMENT_CLASS_NAME = 'charCounter';
-  private curLength = 0;
 
   ngOnInit(): void {
     loadExternalStylesheet('/assets/styles/easymde.css');
+    void this.initEditor();
+  }
+
+  private async initEditor(): Promise<void> {
+    const { default: EasyMDEConstructor } = await import('easymde');
+    if (this.destroyed) return;
+    this.easyMDEClass = EasyMDEConstructor;
+
     const placeholder =
       this.placeholder() ??
       this.el.nativeElement.attributes.getNamedItem('placeholder')?.value;
 
-    const config: any = {
+    const config: EasyMDEOptionsWithTextToolbar = {
       spellChecker: false,
+      previewRender: (plainText: string) => sanitizeHtml(marked.parse(plainText) as string),
       toolbar: [
         {
           name: 'write',
           className: 'no-disable tab-active tab-action',
           text: this.translate.instant('MDEDITOR_TOOLTIP_WRITE'),
-          action: (editor: any) => {
-            if (editor.isPreviewActive()) {
-              EasyMDE.togglePreview(editor);
-              if (editor.toolbarElements?.write) editor.toolbarElements.write.classList.add('tab-active');
-              if (editor.toolbarElements?.preview) editor.toolbarElements.preview.classList.remove('active');
+          action: (editor: EasyMDE) => {
+            const ed = editor as EasyMDEWithToolbar;
+            if (ed.isPreviewActive()) {
+              EasyMDEConstructor.togglePreview(ed);
+              ed.toolbarElements?.write?.classList.add('tab-active');
+              ed.toolbarElements?.preview?.classList.remove('active');
             }
           },
           title: this.translate.instant('MDEDITOR_TOOLTIP_WRITE'),
@@ -60,11 +86,12 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
           name: 'preview',
           className: 'no-disable tab-action',
           text: this.translate.instant('MDEDITOR_TOOLTIP_PREVIEW'),
-          action: (editor: any) => {
-            if (!editor.isPreviewActive()) {
-              EasyMDE.togglePreview(editor);
-              if (editor.toolbarElements?.write) editor.toolbarElements.write.classList.remove('tab-active');
-              if (editor.toolbarElements?.preview) editor.toolbarElements.preview.classList.add('active');
+          action: (editor: EasyMDE) => {
+            const ed = editor as EasyMDEWithToolbar;
+            if (!ed.isPreviewActive()) {
+              EasyMDEConstructor.togglePreview(ed);
+              ed.toolbarElements?.write?.classList.remove('tab-active');
+              ed.toolbarElements?.preview?.classList.add('active');
             }
           },
           title: this.translate.instant('MDEDITOR_TOOLTIP_PREVIEW'),
@@ -78,13 +105,13 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
         '|',
         {
           name: 'unordered-list',
-          action: EasyMDE.toggleUnorderedList,
+          action: EasyMDEConstructor.toggleUnorderedList,
           className: 'fa md-right fa-list-ul',
           title: this.translate.instant('MDEDITOR_TOOLTIP_UNORDERED_LIST'),
         },
         {
           name: 'ordered-list',
-          action: EasyMDE.toggleOrderedList,
+          action: EasyMDEConstructor.toggleOrderedList,
           className: 'fa md-right fa-list-ol',
           title: this.translate.instant('MDEDITOR_TOOLTIP_ORDERED_LIST'),
         },
@@ -117,7 +144,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
           onUpdate: (el: HTMLElement) => this.updateCharacterCount(el),
         },
       ],
-      minHeight: window.innerWidth < 560 ? '100px' : '100px',
+      minHeight: '100px',
       element: this.el.nativeElement,
       initialValue: this.initialValue() ?? this.item(),
     };
@@ -126,7 +153,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
       config.placeholder = this.translate.instant(placeholder);
     }
 
-    this.easymde = new EasyMDE(config);
+    this.easymde = new EasyMDEConstructor(config as EasyMDE.Options);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.easymde.codemirror.on('beforeChange', (cm: any, change: any) => { // CodeMirror types are complex, keeping any for now but narrowed in logic
@@ -139,7 +166,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
         if (delta <= 0) return true;
         delta = cm.getValue().length + delta - maxLength;
         if (delta > 0) {
-          str = str.substr(0, str.length - delta);
+          str = str.slice(0, str.length - delta);
           change.update(change.from, change.to, str.split('\n'));
         }
       }
@@ -158,6 +185,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     if (this.easymde) {
       this.easymde.toTextArea();
       this.easymde = null;
@@ -178,15 +206,24 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
   }
 
   private toggleStrikethrough() {
-    return () => { this.trimSelection(); if (this.easymde) EasyMDE.toggleStrikethrough(this.easymde); };
+    return () => {
+      this.trimSelection();
+      if (this.easymde && this.easyMDEClass) this.easyMDEClass.toggleStrikethrough(this.easymde);
+    };
   }
 
   private toggleItalic() {
-    return () => { this.trimSelection(); if (this.easymde) EasyMDE.toggleItalic(this.easymde); };
+    return () => {
+      this.trimSelection();
+      if (this.easymde && this.easyMDEClass) this.easyMDEClass.toggleItalic(this.easymde);
+    };
   }
 
   private toggleBold() {
-    return () => { this.trimSelection(); if (this.easymde) EasyMDE.toggleBold(this.easymde); };
+    return () => {
+      this.trimSelection();
+      if (this.easymde && this.easyMDEClass) this.easyMDEClass.toggleBold(this.easymde);
+    };
   }
 
   private toggleLink() {
@@ -199,11 +236,15 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
           next: (rawData: unknown) => {
             const data = rawData as { link?: string; linktext?: string } | undefined;
             if (!data?.link) return;
-            if (data.link.indexOf('http') === -1) data.link = `http://${data.link}`;
+            let linkUrl = data.link.trim();
+            if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(linkUrl)) {
+              linkUrl = `https://${linkUrl}`;
+            }
+            if (!isSafeHttpUrl(linkUrl)) return;
             const editor = this.easymde;
             if (!editor?.codemirror || editor.isPreviewActive()) return;
             const cm = editor.codemirror;
-            const end = `](#url#)`.replace('#url#', data.link);
+            const end = `](#url#)`.replace('#url#', linkUrl);
             const startPoint = cm.getCursor('start');
             const endPoint = cm.getCursor('end');
             const text = `[${data.linktext || cm.getSelection()}${end}`;
@@ -223,7 +264,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
   private updateCharacterCount(el: HTMLElement) {
     if (this.cosMarkdownTranslateCharacterStatusKey() && this.limit()) {
       const currentLength = this.easymde ? this.easymde.value().length : this.getCharLength();
-      el.innerHTML = this.translate.instant(this.cosMarkdownTranslateCharacterStatusKey()!, {
+      el.textContent = this.translate.instant(this.cosMarkdownTranslateCharacterStatusKey()!, {
         numberOfCharacters: this.limit() - currentLength,
       });
     }

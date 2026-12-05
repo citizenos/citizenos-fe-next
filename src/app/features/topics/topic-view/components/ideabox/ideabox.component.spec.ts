@@ -1,14 +1,14 @@
 import { provideRouter, Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
+import { runInInjectionContext, EnvironmentInjector, signal } from '@angular/core';
 import { IdeaboxComponent } from './ideabox.component';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { of } from 'rxjs';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { Idea, IdeaStatus } from '../../../../../core/interfaces/idea';
 import { Ideation } from '../../../../../core/interfaces/ideation';
@@ -51,17 +51,17 @@ describe('IdeaboxComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: TopicService, useValue: mockTopicService },
         { provide: UserStore, useValue: mockUserStore },
         { provide: DialogService, useValue: mockDialogService },
-        provideRouter([]),
-      ],
+        provideRouter([])],
     });
     injector = TestBed.inject(EnvironmentInjector);
-    Object.defineProperty(TestBed.inject(TranslateService), 'currentLang', { value: 'en' });
+    Object.defineProperty(TestBed.inject(TranslateService), 'currentLang', { value: signal('en'), configurable: true });
   });
 
   function makeComp(ideaOverride?: Partial<Idea>) {

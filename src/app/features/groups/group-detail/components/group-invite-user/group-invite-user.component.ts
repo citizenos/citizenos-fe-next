@@ -1,5 +1,5 @@
 import { Component, input, output, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { KeyValuePipe, UpperCasePipe } from '@angular/common';
 import { take, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -16,7 +16,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
   selector: 'app-group-invite-user',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, InitialsComponent, UpperCasePipe, KeyValuePipe, IconComponent],
+  imports: [TranslatePipe, InitialsComponent, UpperCasePipe, KeyValuePipe, IconComponent],
   templateUrl: './group-invite-user.component.html'
 })
 export class GroupInviteUserComponent {

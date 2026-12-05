@@ -2,13 +2,13 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { StepTopicSettingsComponent } from './step-topic-settings.component';
 import { UserGroupService } from '../../../../../core/services/user-group.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { signal } from '@angular/core';
 
 describe('StepTopicSettingsComponent (business logic)', () => {
   let component: StepTopicSettingsComponent;
   let fixture: ComponentFixture<StepTopicSettingsComponent>;
-  let mockUserGroupService: any;
+  let mockUserGroupService: { items: ReturnType<typeof signal<unknown[]>> };
 
   beforeEach(async () => {
     mockUserGroupService = {
@@ -16,8 +16,9 @@ describe('StepTopicSettingsComponent (business logic)', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), StepTopicSettingsComponent],
+      imports: [ StepTopicSettingsComponent],
       providers: [
+        provideTranslateService(),
         { provide: UserGroupService, useValue: mockUserGroupService }
       ]
     }).compileComponents();

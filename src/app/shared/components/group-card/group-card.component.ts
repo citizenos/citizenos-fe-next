@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, inject, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DatePipe } from '@angular/common';
 import { Group } from '../../../core/interfaces/group';
 import { InitialsComponent } from '../initials/initials.component';
@@ -16,13 +16,13 @@ import { ButtonComponent } from '../button/button.component';
   selector: 'cos-group-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslateModule, InitialsComponent, DatePipe, IconComponent, ButtonComponent],
+  imports: [RouterLink, TranslatePipe, InitialsComponent, DatePipe, IconComponent, ButtonComponent],
   template: `
     <div class="group" [class]="mode()" (click)="viewGroup()" (keydown.enter)="viewGroup()" role="button" tabindex="0" [attr.aria-label]="group().name">
       <div class="group_header">
         <div class="image_area">
           @if (group().imageUrl) {
-            <div class="group_icon"><img [src]="group().imageUrl" [alt]="group().name" /></div>
+            <div class="group_icon"><img [src]="group().imageUrl" [alt]="group().name" loading="lazy"/></div>
           } @else if (group().name) {
             <div class="initial_wrap">
               <cos-initials [name]="group().name" [limit]="1"></cos-initials>
@@ -88,7 +88,7 @@ import { ButtonComponent } from '../button/button.component';
         <div class="group_footer">
           <div class="group_description">
             @if (latestTopic(); as topic) {
-              <a [routerLink]="['/', translate.currentLang, 'topics', topic.id]" (click)="$event.stopPropagation()" class="bold">
+              <a [routerLink]="['/', (translate.currentLang() || 'en'), 'topics', topic.id]" (click)="$event.stopPropagation()" class="bold">
                 {{ topic.title }}
               </a>
             }
@@ -275,12 +275,12 @@ export class GroupCardComponent {
   });
 
   viewGroup() {
-    this.router.navigate(['/', this.translate.currentLang, 'groups', this.group().id]);
+    this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'groups', this.group().id]);
   }
 
   joinGroup() {
     if (!this.userStore.isAuthenticated()) {
-      const urlPath = [this.translate.currentLang, 'groups', this.group().id];
+      const urlPath = [(this.translate.currentLang() || 'en'), 'groups', this.group().id];
       const tree = this.router.createUrlTree(urlPath);
       const redirectSuccess = window.location.origin + this.router.serializeUrl(tree);
       const dialogRef = this.authDialog.openLogin(redirectSuccess);
@@ -297,9 +297,9 @@ export class GroupCardComponent {
   private executeJoinGroup() {
     const group = this.group();
     if (group.join?.token && this.groupDetailService.canShare(group)) {
-      this.router.navigate(['/', this.translate.currentLang, 'groups', 'join', group.join.token]);
+      this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'groups', 'join', group.join.token]);
     } else {
-      this.router.navigate(['/', this.translate.currentLang, 'groups', group.id, 'join']);
+      this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'groups', group.id, 'join']);
     }
   }
 }

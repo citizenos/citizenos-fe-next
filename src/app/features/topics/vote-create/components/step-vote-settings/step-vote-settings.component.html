@@ -145,7 +145,7 @@
           
           @if (vote().type === 'multiple') {
             <div class="vote_options_wrap">
-              @for (opt of vote().options || []; track $index) {
+              @for (opt of getOptions(); track $index) {
                 @if (!predefined.includes(opt.value) && !opt.ideaId) {
                   <div class="input_area">
                     <cos-input placeholder="{{'COMPONENTS.TOPIC_VOTE_CREATE.PLACEHOLDER_ENTER_A_POSSIBLE_ANSWER' | translate}}">

@@ -26,7 +26,7 @@
           </div>
           <div class="profile_image_wrap">
             @if (user.imageUrl) {
-              <img class="profile_image" [src]="user.imageUrl" alt="">
+              <img class="profile_image" [src]="user.imageUrl" alt="" loading="lazy">
             }
             @if (!user.imageUrl) {
               <div class="profile_image_filler">

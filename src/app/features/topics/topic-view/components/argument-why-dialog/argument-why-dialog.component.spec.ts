@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArgumentWhyDialogComponent } from './argument-why-dialog.component';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 const MOCK_ARGUMENT = {
   id: 'arg1',
@@ -16,8 +16,9 @@ describe('ArgumentWhyDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ArgumentWhyDialogComponent, TranslateModule.forRoot()],
+      imports: [ArgumentWhyDialogComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { argument: { ...MOCK_ARGUMENT } } },
         { provide: DialogRef, useValue: { close: vi.fn() } }
       ]

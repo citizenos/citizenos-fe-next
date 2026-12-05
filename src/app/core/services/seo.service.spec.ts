@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Title, Meta } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { Router, NavigationEnd, Event } from '@angular/router';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/core';
 import { Subject } from 'rxjs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SeoService } from './seo.service';
@@ -25,8 +25,9 @@ describe('SeoService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         SeoService,
         { provide: Router, useValue: mockRouter }
       ]
@@ -117,5 +118,17 @@ describe('SeoService', () => {
       expect(link).toBeTruthy();
       expect(link.getAttribute('href')).toContain(`/${lang}/topics/123`);
     });
+
+    const xDefault = doc.querySelector('link[rel="alternate"][hreflang="x-default"]') as HTMLLinkElement;
+    expect(xDefault?.getAttribute('href')).toContain('/en/topics/123');
+
+    const canonical = doc.querySelector('link[rel="canonical"]') as HTMLLinkElement;
+    expect(canonical?.getAttribute('href')).toContain('/en/topics/123');
+  });
+
+  it('should update documentElement.lang on init and language change', () => {
+    expect(doc.documentElement.lang).toBe('en');
+    translate.use('et');
+    expect(doc.documentElement.lang).toBe('et');
   });
 });

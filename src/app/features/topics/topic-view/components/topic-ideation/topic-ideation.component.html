@@ -30,7 +30,7 @@
 
           <div class="options">
             @if (canEditDeadline()) {
-              <a class="option" [routerLink]="['/', translate.currentLang, 'topics', 'edit', topic().id]" fragment="ideation">
+              <a class="option" [routerLink]="['/', (translate.currentLang() || 'en'), 'topics', 'edit', topic().id]" fragment="ideation">
                 <div class="icon_wrap">
                   <cos-icon name="edit" size="16"></cos-icon>
                 </div>
@@ -252,7 +252,7 @@
                                             <div class="author_wrap">
                                                 <div class="image_wrap">
                                                     @if (user.imageUrl) {
-                                                        <img class="profile_image" [src]="user.imageUrl" [alt]="user.name" />
+                                                        <img class="profile_image" [src]="user.imageUrl" [alt]="user.name" loading="lazy"/>
                                                     } @else {
                                                         <div class="profile_image_filler">
                                                             <cos-initials [name]="user.name || ''" />
@@ -376,7 +376,7 @@
               </div>
 
               @if (activeMobileFilter() !== null) {
-                <div class="overlay" tabindex="0" role="button" (click)="closeMobileFilter()" (keydown.enter)="closeMobileFilter()"></div>
+                <div class="overlay" tabindex="-1" role="presentation" (click)="closeMobileFilter()"></div>
                 <div class="mobile_filters_wrap filters_wrap active">
                   @if (activeMobileFilter() === 'type') {
                     <div class="options button_options">
@@ -458,7 +458,7 @@
                             <div class="author_wrap">
                               <div class="image_wrap">
                                 @if (user.imageUrl) {
-                                  <img class="profile_image" [src]="user.imageUrl" [alt]="user.name" />
+                                  <img class="profile_image" [src]="user.imageUrl" [alt]="user.name" loading="lazy"/>
                                 } @else {
                                   <div class="profile_image_filler">
                                     <cos-initials [name]="user.name || ''" />

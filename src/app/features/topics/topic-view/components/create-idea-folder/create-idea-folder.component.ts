@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { form, FormRoot, FormField, required, maxLength } from '@angular/forms/signals';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
@@ -20,7 +20,7 @@ interface IdeationFolderDialogData {
   imports: [
     FormRoot,
     FormField,
-    TranslateModule,
+    TranslatePipe,
     InputComponent,
     ButtonComponent
   ],

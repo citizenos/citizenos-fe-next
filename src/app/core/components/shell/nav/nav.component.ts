@@ -2,7 +2,7 @@ import {
   Component, signal, computed, inject, ChangeDetectionStrategy, ViewEncapsulation, HostListener, OnInit, DestroyRef
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CreateMenuComponent } from '../../../../shared/components/create-menu/create-menu.component';
 import { UserStore } from '../../../state/user.store';
 import { DialogService } from '../../../../shared/dialog';
@@ -21,17 +21,17 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [RouterLink, RouterLinkActive, TranslateModule, InitialsComponent, LogoComponent, IconComponent, CreateMenuComponent, TourItemDirective, ActivitiesButtonComponent],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, InitialsComponent, LogoComponent, IconComponent, CreateMenuComponent, TourItemDirective, ActivitiesButtonComponent],
   template: `
     <!-- Mobile top bar -->
     <div class="nav_mobile">
       <div class="logo_wrap">
-        <a [routerLink]="['/', translate.currentLang]" aria-label="Citizen OS">
+        <a [routerLink]="['/', (translate.currentLang() || 'en')]" aria-label="Citizen OS">
           <cos-logo />
         </a>
       </div>
       <div class="nav_mobile_actions">
-        <button class="nav_icon_btn" (click)="uiState.showHelp.update(v => !v)" [attr.aria-label]="'DEFAULT.NAV.LNK_HELP' | translate">
+        <button type="button" class="nav_icon_btn" (click)="uiState.showHelp.update(v => !v)" [attr.aria-label]="'DEFAULT.NAV.LNK_HELP' | translate">
           <div class="icon_wrap">
             <cos-icon name="help" [size]="24"></cos-icon>
             @if (helpExtraInfo()) {
@@ -39,7 +39,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
             }
           </div>
         </button>
-        <button class="nav_icon_btn" (click)="toggleNav()" [attr.aria-label]="'COMPONENTS.ACCESSIBILITY.NAV_TOGGLE' | translate" [attr.aria-expanded]="showNav()"
+        <button type="button" class="nav_icon_btn" (click)="toggleNav()" [attr.aria-label]="'COMPONENTS.ACCESSIBILITY.NAV_TOGGLE' | translate" [attr.aria-expanded]="showNav()"
           [cosTourItem]="{tourid: ['dashboard_mobile', 'dashboard_tablet'], index: 3, position: 'bottom'}">
           @if (!showNav()) {
             <cos-icon name="nav-menu" [size]="24"></cos-icon>
@@ -48,7 +48,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
           }
         </button>
         @if (userStore.isAuthenticated()) {
-          <a class="nav_avatar_link" [routerLink]="['/', translate.currentLang, 'account']" fragment="profile" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_ACCOUNT' | translate">
+          <a class="nav_avatar_link" [routerLink]="['/', (translate.currentLang() || 'en'), 'account']" fragment="profile" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_ACCOUNT' | translate">
             <div class="profile_photo">
               @if (userStore.user()?.imageUrl) {
                 <img [src]="userStore.user()?.imageUrl" [alt]="userStore.user()?.name">
@@ -70,13 +70,13 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
     @if (userStore.isAuthenticated()) {
       <div id="mobile_nav_wrap">
         <div id="tablet_nav">
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'dashboard']" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_DASHBOARD' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'dashboard']" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_DASHBOARD' | translate">
             <cos-icon name="home"></cos-icon>
           </a>
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'my', 'topics']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_TOPICS' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'topics']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_TOPICS' | translate">
             <cos-icon name="topic"></cos-icon>
           </a>
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'my', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_GROUPS' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_GROUPS' | translate">
             <cos-icon name="groups"></cos-icon>
           </a>
           <button type="button" id="tablet_create" class="btn_nav_create icon" (click)="toggleCreateMenu()" [attr.aria-expanded]="showCreateMenu()" aria-haspopup="true" [attr.aria-label]="'DEFAULT.NAV.BTN_CREATE' | translate">
@@ -86,19 +86,19 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
               <cos-icon name="nav-create-active" [size]="40"></cos-icon>
             }
           </button>
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'public', 'topics']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_PUBLIC_TOPICS' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_PUBLIC_TOPICS' | translate">
             <cos-icon name="public-topic"></cos-icon>
           </a>
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'public', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_PUBLIC_GROUPS' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_PUBLIC_GROUPS' | translate">
             <cos-icon name="public-groups"></cos-icon>
           </a>
           <cos-activities-button></cos-activities-button>
         </div>
         <div id="mobile_nav">
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'dashboard']" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_DASHBOARD' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'dashboard']" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_DASHBOARD' | translate">
             <cos-icon name="home"></cos-icon>
           </a>
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'my', 'topics']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_TOPICS' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'topics']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_TOPICS' | translate">
             <cos-icon name="topic"></cos-icon>
           </a>
           <button type="button" id="mobile_create" class="btn_nav_create icon" (click)="toggleCreateMenu()" [attr.aria-expanded]="showCreateMenu()" aria-haspopup="true" [attr.aria-label]="'DEFAULT.NAV.BTN_CREATE' | translate">
@@ -108,7 +108,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
               <cos-icon name="nav-create-active" [size]="40"></cos-icon>
             }
           </button>
-          <a class="btn_medium_nav icon" [routerLink]="['/', translate.currentLang, 'my', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_GROUPS' | translate">
+          <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_GROUPS' | translate">
             <cos-icon name="groups"></cos-icon>
           </a>
           <cos-activities-button></cos-activities-button>
@@ -135,7 +135,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
 
         <!-- Logo and Close Button (Tablet/Mobile) -->
         <div class="logo_wrap sidebar_header">
-          <a [routerLink]="['/', translate.currentLang]" aria-label="Citizen OS">
+          <a [routerLink]="['/', (translate.currentLang() || 'en')]" aria-label="Citizen OS">
             <cos-logo />
           </a>
           <button type="button" class="btn_medium_close icon tablet_show" (click)="closeNav()" [attr.aria-label]="'BTN_CLOSE' | translate">
@@ -195,12 +195,12 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
                         </div>
                       </div>
                       <div class="separator"></div>
-                      <a class="dropdown_option" [routerLink]="['/', translate.currentLang, 'account']" fragment="profile" (click)="closeNav()">
+                      <a class="dropdown_option" [routerLink]="['/', (translate.currentLang() || 'en'), 'account']" fragment="profile" (click)="closeNav()">
                         <cos-icon name="user" [size]="16"></cos-icon>
                         <span>{{ 'DEFAULT.NAV.OPT_ACCOUNT_DETAILS' | translate }}</span>
                       </a>
                       <div class="separator"></div>
-                      <a class="dropdown_option" [routerLink]="['/', translate.currentLang, 'account']" fragment="notifications" (click)="closeNav()">
+                      <a class="dropdown_option" [routerLink]="['/', (translate.currentLang() || 'en'), 'account']" fragment="notifications" (click)="closeNav()">
                         <cos-icon name="bell" [size]="16"></cos-icon>
                         <span>{{ 'DEFAULT.NAV.OPT_NOTIFICATION_SETTINGS' | translate }}</span>
                       </a>
@@ -218,19 +218,19 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
 
             <!-- Authenticated nav links -->
             <div class="nav_items_wrap">
-              <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', translate.currentLang, 'dashboard']" (click)="closeNav()">
+              <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', (translate.currentLang() || 'en'), 'dashboard']" (click)="closeNav()">
                 <div class="icon_wrap">
                   <cos-icon name="home" [size]="16"></cos-icon>
                 </div>
                 <span>{{ 'DEFAULT.NAV.LNK_DASHBOARD' | translate }}</span>
               </a>
-              <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', translate.currentLang, 'my', 'topics']" (click)="closeNav()">
+              <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'topics']" (click)="closeNav()">
                 <div class="icon_wrap">
                   <cos-icon name="topic" [size]="16"></cos-icon>
                 </div>
                 <span>{{ 'DEFAULT.NAV.LNK_MY_TOPICS' | translate }}</span>
               </a>
-              <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', translate.currentLang, 'my', 'groups']" (click)="closeNav()">
+              <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'groups']" (click)="closeNav()">
                 <div class="icon_wrap">
                   <cos-icon name="groups" [size]="16"></cos-icon>
                 </div>
@@ -249,13 +249,13 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
           }
           <!-- Public nav links -->
           <div class="nav_items_wrap">
-            <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', translate.currentLang, 'public', 'topics']" (click)="closeNav()">
+            <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']" (click)="closeNav()">
               <div class="icon_wrap">
                 <cos-icon name="public-topic" [size]="16"></cos-icon>
               </div>
               <span>{{ 'DEFAULT.NAV.LNK_PUBLIC_TOPICS' | translate }}</span>
             </a>
-            <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', translate.currentLang, 'public', 'groups']" (click)="closeNav()">
+            <a class="nav_item" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'groups']" (click)="closeNav()">
               <div class="icon_wrap">
                 <cos-icon name="public-groups" [size]="16"></cos-icon>
               </div>
@@ -283,7 +283,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
               </div>
               <span>{{ 'DEFAULT.NAV.LNK_HELP' | translate }}</span>
             </button>
-            <a class="nav_item" [href]="lnkAbout()" target="_blank">
+            <a class="nav_item" [href]="lnkAbout()" target="_blank" rel="noopener noreferrer">
                <div class="icon_wrap">
                 <cos-icon name="about" [size]="16"></cos-icon>
               </div>
@@ -374,7 +374,7 @@ export class NavComponent implements OnInit {
 
   lnkDonate = computed(() => {
     const links = this.configStore.links.donate();
-    return links[this.translate.currentLang] || links['en'];
+    return links[this.translate.currentLang() || 'en'] || links['en'];
   });
 
   lnkAbout = computed(() => {
@@ -383,7 +383,7 @@ export class NavComponent implements OnInit {
 
   lnkFaq = computed(() => {
     const links = this.configStore.links.faq();
-    return links[this.translate.currentLang] || links['en'];
+    return links[this.translate.currentLang() || 'en'] || links['en'];
   });
 
   showNav = signal(false);
@@ -405,7 +405,7 @@ export class NavComponent implements OnInit {
   }
 
   get currentLanguageLabel(): string {
-    return SELECTED_LANGUAGES[this.translate.currentLang] ?? this.translate.currentLang.toUpperCase();
+    return SELECTED_LANGUAGES[this.translate.currentLang() || 'en'] ?? (this.translate.currentLang() || 'en').toUpperCase();
   }
 
   toggleNav() {
@@ -432,7 +432,7 @@ export class NavComponent implements OnInit {
     if (this.router.url && !this.router.url.includes('/account/')) {
       queryParams['redirectSuccess'] = this.router.url;
     }
-    this.router.navigate(['/', this.translate.currentLang, 'account', 'login'], { queryParams });
+    this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'account', 'login'], { queryParams });
   }
 
   doShowRegister() {
@@ -441,7 +441,7 @@ export class NavComponent implements OnInit {
     if (this.router.url && !this.router.url.includes('/account/')) {
       queryParams['redirectSuccess'] = this.router.url;
     }
-    this.router.navigate(['/', this.translate.currentLang, 'account', 'signup'], { queryParams });
+    this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'account', 'signup'], { queryParams });
   }
 
   toggleCreateMenu() {
@@ -465,7 +465,7 @@ export class NavComponent implements OnInit {
   async logout() {
     await this.userStore.logout();
     this.closeNav();
-    this.router.navigate(['/', this.translate.currentLang]);
+    this.router.navigate(['/', (this.translate.currentLang() || 'en')]);
   }
 
   @HostListener('document:keydown.escape')

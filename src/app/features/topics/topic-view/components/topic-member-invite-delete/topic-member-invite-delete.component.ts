@@ -1,6 +1,6 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { TopicMemberUser } from '../../../../../core/services/topic-member-user.service';
@@ -11,9 +11,11 @@ import { InitialsComponent } from '../../../../../shared/components/initials/ini
   selector: 'app-topic-member-invite-delete',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     InitialsComponent,
-    DialogCloseDirective, IconComponent,],
+    DialogCloseDirective,
+    IconComponent
+  ],
   templateUrl: './topic-member-invite-delete.component.html',
   styleUrls: ['./topic-member-invite-delete.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

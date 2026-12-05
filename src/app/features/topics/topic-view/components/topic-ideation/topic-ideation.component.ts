@@ -5,8 +5,8 @@ import { NoFeatureYetComponent } from '../../../../../shared/components/no-featu
 
 import { DatePipe, isPlatformBrowser, AsyncPipe, TitleCasePipe } from '@angular/common';
 import { toObservable, rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { RouterModule, ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { of, switchMap, take, map, catchError, BehaviorSubject, combineLatest, tap, shareReplay } from 'rxjs';
 
@@ -41,17 +41,19 @@ import { ButtonComponent } from '../../../../../shared/components/button/button.
     DatePipe,
     TitleCasePipe,
     FormsModule,
-    TranslateModule,
-    RouterModule,
+    TranslatePipe,
+    RouterLink,
     IdeaboxComponent,
     AddIdeaComponent,
     PaginationComponent,
-    DropdownComponent, NoFeatureYetComponent,
+    DropdownComponent,
+    NoFeatureYetComponent,
     CosDropdownDirective,
     InitialsComponent,
     InputComponent,
-    AsyncPipe
-  , IconComponent],
+    AsyncPipe,
+    IconComponent
+  ],
   templateUrl: './topic-ideation.component.html',
   styleUrls: ['./topic-ideation.component.scss'],
 })
@@ -551,7 +553,7 @@ export class TopicIdeationComponent {
   exportIdeas() {
     if (isPlatformBrowser(this.platformId)) {
       const url = this.ideationService.downloadIdeas(this.topic().id, this.ideation().id);
-      window.open(url);
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
 

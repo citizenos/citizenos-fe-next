@@ -1,8 +1,8 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
-import { MissingTranslationHandler, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
+import { provideMissingTranslationHandler, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { TopicVoteSignSmartidComponent } from './topic-vote-sign-smartid.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -15,7 +15,7 @@ const mockData = { topic: { id: 't1', voteId: 'v1' }, options: [{ id: 'o1', valu
 const mockDialogRef = { close: vi.fn() };
 const mockTopicVoteService = { cast: vi.fn(), status: vi.fn(), loadVote$: of(null) };
 const mockTopicService = { reloadTopic: vi.fn() };
-const mockNotification = { success: vi.fn(), error: vi.fn(), dismiss: vi.fn(), notifications: signal([]) };
+const mockNotification = { success: vi.fn(), error: vi.fn(), showRaw: vi.fn(), dismiss: vi.fn(), notifications: signal([]) };
 const mockTranslate = { instant: vi.fn((key: string) => key) };
 
 describe('TopicVoteSignSmartidComponent', () => {
@@ -81,14 +81,47 @@ describe('TopicVoteSignSmartidComponent', () => {
     component.signForm.setValue({ countryCode: 'EE', pid: '12345678901' });
     component.doSignWithSmartId();
 
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(500);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(1);
     expect(mockDialogRef.close).not.toHaveBeenCalled();
     expect(component.isLoading()).toBe(true);
 
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(1000);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(2);
     expect(mockDialogRef.close).toHaveBeenCalledWith(true);
     expect(mockTopicService.reloadTopic).toHaveBeenCalled();
     expect(mockNotification.success).toHaveBeenCalledWith('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
+  });
+
+  it('pollSmartIdStatus should not overlap or abort pending status requests (exhaustMap)', () => {
+    vi.useFakeTimers();
+    const pendingStatus$ = new Subject<{ status: { code: number }; data: Record<string, unknown> }>();
+    mockTopicVoteService.cast.mockReturnValue(of({ challengeID: '4242', token: 'tok' }));
+    mockTopicVoteService.status.mockReturnValue(pendingStatus$.asObservable());
+
+    component.signForm.setValue({ countryCode: 'EE', pid: '12345678901' });
+    component.doSignWithSmartId();
+
+    vi.advanceTimersByTime(500);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(3000);
+    expect(mockTopicVoteService.status).toHaveBeenCalledTimes(1);
+
+    pendingStatus$.next({ status: { code: 20000 }, data: {} });
+    pendingStatus$.complete();
+    expect(mockDialogRef.close).toHaveBeenCalledWith(true);
+  });
+
+  it('doSignWithSmartId should ignore duplicate submit while request is loading', () => {
+    const pendingCast$ = new Subject<{ challengeID?: string; token?: string }>();
+    mockTopicVoteService.cast.mockReturnValue(pendingCast$.asObservable());
+    component.signForm.setValue({ countryCode: 'EE', pid: '12345678901' });
+
+    component.doSignWithSmartId();
+    component.doSignWithSmartId();
+
+    expect(mockTopicVoteService.cast).toHaveBeenCalledTimes(1);
   });
 
   it('getOptionValueText should return option value if key not translated', () => {
@@ -141,15 +174,12 @@ describe('TopicVoteSignSmartidComponent (template)', () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
-        TopicVoteSignSmartidComponent,
-        TranslateModule.forRoot({
-          missingTranslationHandler: {
-            provide: MissingTranslationHandler,
-            useClass: CosMissingTranslationHandler
-          }
-        })
+        TopicVoteSignSmartidComponent
       ],
       providers: [
+        provideTranslateService({
+          missingTranslationHandler: provideMissingTranslationHandler(CosMissingTranslationHandler)
+        }),
         { provide: DIALOG_DATA, useValue: { topic: { id: 't1', voteId: 'v1' }, options } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicVoteService, useValue: mockTopicVoteService },

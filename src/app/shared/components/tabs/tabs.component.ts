@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 import { IconName } from '../icon/icon.registry';
 
@@ -13,7 +13,7 @@ export interface TabItem {
 @Component({
   selector: 'cos-tabs',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslatePipe, IconComponent],
   templateUrl: './tabs.component.html',
   styleUrl: './tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

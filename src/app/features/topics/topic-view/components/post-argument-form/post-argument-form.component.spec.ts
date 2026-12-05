@@ -3,7 +3,7 @@ import { Component, Directive, Input, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { PostArgumentFormComponent } from './post-argument-form.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
@@ -60,14 +60,14 @@ describe('PostArgumentFormComponent (class)', () => {
     mockArgumentService.save.mockReturnValue(of({ id: 'arg-123' }));
 
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: TopicArgumentService, useValue: mockArgumentService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: UserStore, useValue: mockUserStore },
         { provide: Router, useValue: mockRouter },
-        { provide: AuthDialogService, useValue: mockAuthDialog },
-      ],
+        { provide: AuthDialogService, useValue: mockAuthDialog }],
     });
 
     component = TestBed.runInInjectionContext(() => new PostArgumentFormComponent());
@@ -218,17 +218,17 @@ describe('PostArgumentFormComponent (template)', () => {
     mockArgumentService.save.mockReturnValue(of({ id: 'arg-123' }));
 
     await TestBed.configureTestingModule({
-      imports: [PostArgumentFormComponent, TranslateModule.forRoot()],
+      imports: [PostArgumentFormComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicArgumentService, useValue: mockArgumentService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: UserStore, useValue: mockUserStore },
         { provide: Router, useValue: mockRouter },
-        { provide: AuthDialogService, useValue: mockAuthDialog },
-      ],
+        { provide: AuthDialogService, useValue: mockAuthDialog }],
     })
     .overrideComponent(PostArgumentFormComponent, {
-      set: { imports: [FormsModule, TranslateModule, MockInputComponent, MockButtonComponent, MockIconComponent, MockMarkdownDirective] },
+      set: { imports: [FormsModule, MockInputComponent, MockButtonComponent, MockIconComponent, MockMarkdownDirective, TranslatePipe, TranslateDirective] },
     })
     .compileComponents();
 

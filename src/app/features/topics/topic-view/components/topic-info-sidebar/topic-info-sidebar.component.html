@@ -159,7 +159,7 @@
         <cos-icon [name]="showAttachments() ? 'chevron-up' : 'chevron-down'" size="24"></cos-icon>
       </span>
     </div>
-    <div class="info_items" [@openClose]="showAttachments() ? 'open' : 'closed'">
+    <div class="info_items" [class.closed]="!showAttachments()">
       @for (attachment of attachments(); track attachment.id) {
       <button type="button" class="info_item btn_link" (click)="onDownloadAttachment($event, attachment)">
         <cos-icon name="download" size="14"></cos-icon>
@@ -180,7 +180,7 @@
         <cos-icon [name]="showGroups() ? 'chevron-up' : 'chevron-down'" size="24"></cos-icon>
       </span>
     </div>
-    <div class="info_items" [@openClose]="showGroups() ? 'open' : 'closed'">
+    <div class="info_items" [class.closed]="!showGroups()">
       @for (group of groups(); track group.id) {
       <a class="info_item" [routerLink]="['/', lang(), 'groups', group.id]">
         <cos-icon name="groups" size="14"></cos-icon>
@@ -201,7 +201,7 @@
         <cos-icon [name]="showCategories() ? 'chevron-up' : 'chevron-down'" size="24"></cos-icon>
       </span>
     </div>
-    <div class="info_items" [@openClose]="showCategories() ? 'open' : 'closed'">
+    <div class="info_items" [class.closed]="!showCategories()">
       @for (category of topic().categories; track category) {
       <div class="info_item">
         {{ ('TXT_TOPIC_CATEGORY_' + category.toUpperCase()) | translate : { default: category } }}

@@ -1,12 +1,13 @@
 import { Component, inject, input, signal, output, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
-import { interval, Subscription, takeWhile, switchMap } from 'rxjs';
+import { timer, Subscription, takeWhile, exhaustMap } from 'rxjs';
 import { UserStore } from '../../../../core/state/user.store';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-esteid',
@@ -14,7 +15,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     RouterLink,
     ButtonComponent,
     InputComponent,
@@ -258,7 +260,7 @@ export class EstEidComponent implements OnDestroy {
   }
 
   async onMobileSubmit() {
-    if (this.mobileIdForm.valid) {
+    if (this.mobileIdForm.valid && !this.userStore.isLoading() && !this.isLoadingIdCard() && !this.challengeID()) {
       const { pid, phoneNumber } = this.mobileIdForm.getRawValue();
       this.error.set(null);
       try {
@@ -287,9 +289,9 @@ export class EstEidComponent implements OnDestroy {
       }
       const authResponse = await authenticate(nonce, { lang: 'et' });
       await this.userStore.loginIdCard({ ...authResponse, nonce });
-      const redirectSuccess = this.route.snapshot.queryParams['redirectSuccess'];
-      if (redirectSuccess) {
-        window.location.href = redirectSuccess;
+      const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
+      if (safeRedirect) {
+        window.location.href = safeRedirect;
       } else {
         this.router.navigate(['/']);
       }
@@ -303,9 +305,9 @@ export class EstEidComponent implements OnDestroy {
 
   private startPolling(token: string) {
     this.stopPolling();
-    this.pollSubscription = interval(3000)
+    this.pollSubscription = timer(500, 1500)
       .pipe(
-        switchMap(() => this.userStore.loginMobiilIdStatus(token)),
+        exhaustMap(() => this.userStore.loginMobiilIdStatus(token)),
         takeWhile((rawRes) => {
           const res = rawRes as { status?: { code?: number } } | undefined;
           return !res || res.status?.code === 20001;
@@ -322,9 +324,9 @@ export class EstEidComponent implements OnDestroy {
               // ignore
             }
             this.challengeID.set(null);
-            const redirectSuccess = this.route.snapshot.queryParams['redirectSuccess'];
-            if (redirectSuccess) {
-              window.location.href = redirectSuccess;
+            const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
+            if (safeRedirect) {
+              window.location.href = safeRedirect;
             } else {
               this.router.navigate(['/']);
             }

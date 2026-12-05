@@ -20,4 +20,13 @@ describe('SafeHtmlPipe', () => {
     expect(result).toBeDefined();
     expect(typeof result).not.toBe('string');
   });
+
+  it('should strip XSS payloads before bypassing sanitization', () => {
+    const result = pipe.transform('<p>Safe</p><script>alert(1)</script><img src=x onerror=alert(2)>') as {
+      changingThisBreaksApplicationSecurity?: string;
+    };
+    expect(result.changingThisBreaksApplicationSecurity).toContain('<p>Safe</p>');
+    expect(result.changingThisBreaksApplicationSecurity).not.toContain('<script');
+    expect(result.changingThisBreaksApplicationSecurity).not.toContain('onerror');
+  });
 });

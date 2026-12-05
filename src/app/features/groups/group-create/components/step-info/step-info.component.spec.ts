@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { StepInfoComponent } from './step-info.component';
 
 const baseGroup = {
@@ -16,7 +16,8 @@ describe('StepInfoComponent', () => {
   let injector: EnvironmentInjector;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({
+      providers: [provideTranslateService()], imports: [] });
     injector = TestBed.inject(EnvironmentInjector);
   });
 

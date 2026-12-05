@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DialogService } from '../../../../shared/dialog/dialog.service';
@@ -22,7 +22,7 @@ export interface AddEmailData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-add-email',
   standalone: true,
-  imports: [TranslateModule, ReactiveFormsModule, DialogCloseDirective, NotificationComponent, IconComponent],
+  imports: [TranslatePipe, ReactiveFormsModule, DialogCloseDirective, NotificationComponent, IconComponent],
   templateUrl: './add-email.component.html',
   styleUrl: './add-email.component.scss',
 })

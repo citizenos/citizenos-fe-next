@@ -2,7 +2,7 @@
   <div class="name">
     <div class="profile_image_wrap">
       @if (group().imageUrl) {
-        <img class="profile_image" [src]="group().imageUrl" alt="">
+        <img class="profile_image" [src]="group().imageUrl" alt="" loading="lazy">
       }
       @if (!group().imageUrl) {
         <div class="profile_image_filler">

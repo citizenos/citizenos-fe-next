@@ -487,10 +487,10 @@
       </div>
     </div>
     <div id="button_area">
-      <button class="btn_medium_secondary" [innerHTML]="'VIEWS.HOME.FEATURE_GROUP_BTN' | translate"
+      <button type="button" class="btn_medium_secondary" [innerHTML]="'VIEWS.HOME.FEATURE_GROUP_BTN' | translate"
         (click)="createGroup()"></button>
       <a [innerHTML]="'VIEWS.HOME.FEATURE_GROUP_LNK' | translate"
-        [routerLink]="['/', translate.currentLang, 'public', 'groups']"></a>
+        [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'groups']"></a>
     </div>
   </div>
 
@@ -508,7 +508,7 @@
   </div>
 
   <div class="view_more_button">
-    <a class="btn_medium_submit" [routerLink]="['/', translate.currentLang, 'public', 'topics']"
+    <a class="btn_medium_submit" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'topics']"
       [innerHTML]="'VIEWS.HOME.BTN_VIEW_ALL_TOPICS' | translate"></a>
   </div>
 </div>
@@ -626,11 +626,11 @@
       <div class="description" [innerHTML]="'VIEWS.HOME.MISSION_BOX_DESC' | translate"></div>
     </div>
     <div id="button_area">
-      <button class="btn_big_submit" [innerHTML]="'VIEWS.HOME.MISSION_BOX_SIGN_UP' | translate"
-        [routerLink]="['/', translate.currentLang, 'account', 'signup']"></button>
+      <button type="button" class="btn_big_submit" [innerHTML]="'VIEWS.HOME.MISSION_BOX_SIGN_UP' | translate"
+        [routerLink]="['/', (translate.currentLang() || 'en'), 'account', 'signup']"></button>
       <a class="btn_big_submit_ghost" target="_blank" href="https://citizenos.com/about-us/"
         [attr.aria-label]="('VIEWS.HOME.MISSION_BOX_LEARN_MORE' | translate) + ' - ' + ('VIEWS.HOME.MISSION_BOX_HEADING' | translate)"
-        [innerHTML]="'VIEWS.HOME.MISSION_BOX_LEARN_MORE' | translate"></a>
+        [innerHTML]="'VIEWS.HOME.MISSION_BOX_LEARN_MORE' | translate" rel="noopener noreferrer"></a>
     </div>
   </div>
 </div>

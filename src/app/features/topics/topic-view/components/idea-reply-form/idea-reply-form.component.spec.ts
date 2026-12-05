@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { IdeaReplyFormComponent } from './idea-reply-form.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
@@ -8,7 +8,6 @@ import { UserStore } from '../../../../../core/state/user.store';
 import { Router, ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { IdeaComment } from '../../../../../core/interfaces/ideation';
 
 describe('IdeaReplyFormComponent', () => {
@@ -34,11 +33,10 @@ describe('IdeaReplyFormComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         IdeaReplyFormComponent,
-        TranslateModule.forRoot(),
-        ReactiveFormsModule,
-        NoopAnimationsModule
+        ReactiveFormsModule
       ],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: NotificationService, useValue: mockNotification },
         { provide: UserStore, useValue: mockUserStore },

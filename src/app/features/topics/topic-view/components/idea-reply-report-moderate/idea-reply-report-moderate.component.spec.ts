@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -42,8 +42,9 @@ describe('IdeaReplyReportModerateComponent', () => {
     mockIdeationService.moderateIdeaComment.mockReturnValue(of({}));
 
     await TestBed.configureTestingModule({
-      imports: [IdeaReplyReportModerateComponent, TranslateModule.forRoot()],
+      imports: [IdeaReplyReportModerateComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: mockDialogData },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicIdeationService, useValue: mockIdeationService },
@@ -75,8 +76,9 @@ describe('IdeaReplyReportModerateComponent', () => {
   it('hides argument subject when null', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [IdeaReplyReportModerateComponent, TranslateModule.forRoot()],
+      imports: [IdeaReplyReportModerateComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { ...mockDialogData, argument: { id: 'c1', subject: null, text: null }, report: mockReport } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicIdeationService, useValue: mockIdeationService },

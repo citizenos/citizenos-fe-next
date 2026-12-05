@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicSettingsDisabledDialogComponent } from './topic-settings-disabled-dialog.component';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 
@@ -13,8 +13,8 @@ describe('TopicSettingsDisabledDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicSettingsDisabledDialogComponent, TranslateModule.forRoot()],
-      providers: [{ provide: DialogRef, useValue: mockDialogRef }],
+      imports: [TopicSettingsDisabledDialogComponent],
+      providers: [provideTranslateService(), { provide: DialogRef, useValue: mockDialogRef }],
     })
       .overrideComponent(TopicSettingsDisabledDialogComponent, { set: { schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();

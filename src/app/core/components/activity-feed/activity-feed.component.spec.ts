@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ActivityFeedComponent } from './activity-feed.component';
 import { ActivityFeedState } from '../../state/activity-feed.state';
@@ -26,11 +26,11 @@ describe('ActivityFeedComponent', () => {
     vi.clearAllMocks();
     mockActivityService.loadItems.mockReturnValue(of([]));
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: ActivityFeedState, useValue: mockFeedState },
-        { provide: ActivityService, useValue: mockActivityService },
-      ],
+        { provide: ActivityService, useValue: mockActivityService }],
     });
   });
 

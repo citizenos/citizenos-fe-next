@@ -77,7 +77,7 @@ const mockTopic: Topic = {
   members: { users: { count: 5 } }
 } as Topic;
 
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 describe('TopicVoteCastComponent', () => {
   let component: TopicVoteCastComponent;
@@ -87,8 +87,9 @@ describe('TopicVoteCastComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicVoteCastComponent, TranslateModule.forRoot()],
+      imports: [TopicVoteCastComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicVoteService, useValue: mockTopicVoteService },
         { provide: VoteDelegationService, useValue: mockVoteDelegationService },

@@ -1,12 +1,13 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { form, FormRoot, FormField, required, email } from '@angular/forms/signals';
-import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { UserService } from '../../../core/services/user.service';
+import { getSafeRedirectUrl } from '../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-login',
@@ -15,8 +16,9 @@ import { UserService } from '../../../core/services/user.service';
   imports: [
     FormRoot,
     FormField,
-    RouterModule,
-    TranslateModule,
+    RouterLink,
+    TranslatePipe,
+    TranslateDirective,
     ButtonComponent,
     InputComponent,
     IconComponent
@@ -63,7 +65,7 @@ import { UserService } from '../../../core/services/user.service';
             <cos-input
               [placeholder]="'COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_EMAIL' | translate"
               [hasError]="loginForm.email().invalid() && loginForm.email().touched()"
-              [errorMessage]="'Invalid email address'"
+              [errorMessage]="'COMPONENTS.REGISTER_FORM.ERROR_EMAIL' | translate"
             >
               <input type="email" [formField]="loginForm.email" [placeholder]="('COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_EMAIL' | translate) + ' *'">
             </cos-input>
@@ -73,7 +75,7 @@ import { UserService } from '../../../core/services/user.service';
             <cos-input
               [placeholder]="'COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_PASSWORD' | translate"
               [hasError]="loginForm.password().invalid() && loginForm.password().touched()"
-              [errorMessage]="'Password is required'"
+              [errorMessage]="'COMPONENTS.LOGIN_FORM.ERROR_PASSWORD_REQUIRED' | translate"
             >
               <input [type]="showPassword() ? 'text' : 'password'" [formField]="loginForm.password" [placeholder]="('COMPONENTS.LOGIN_FORM.LOGIN_PLACEHOLDER_PASSWORD' | translate) + ' *'">
               <button type="button" class="view_password" (click)="togglePassword()" [attr.aria-label]="(showPassword() ? 'CONTROL.HIDE' : 'CONTROL.SHOW') | translate">
@@ -293,8 +295,8 @@ export class LoginComponent {
   }
 
   doLoginPartner(partnerId: string) {
-    const redirectSuccess = this.route.snapshot.queryParamMap.get('redirectSuccess')
-      || (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
+    const redirectSuccess = getSafeRedirectUrl(this.route.snapshot.queryParamMap.get('redirectSuccess'))
+      ?? (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
     window.location.href = this.userService.getPartnerLoginUrl(partnerId, redirectSuccess);
   }
 
@@ -302,9 +304,9 @@ export class LoginComponent {
     try {
       this.error.set(null);
       await this.userStore.login(data.email, data.password);
-      const redirectSuccess = this.route.snapshot.queryParamMap.get('redirectSuccess');
-      if (redirectSuccess) {
-        window.location.href = redirectSuccess;
+      const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParamMap.get('redirectSuccess'));
+      if (safeRedirect) {
+        window.location.href = safeRedirect;
       } else {
         this.router.navigate(['/']);
       }

@@ -16,7 +16,7 @@ import {
   forwardRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 
 export interface TypeaheadItemData {
@@ -79,7 +79,7 @@ export class TypeaheadSelectDirective  {
 @Component({
   selector: 'cos-typeahead',
   standalone: true,
-  imports: [FormsModule, TranslateModule, IconComponent],
+  imports: [FormsModule, TranslatePipe, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -102,6 +102,7 @@ export class TypeaheadSelectDirective  {
         #input
         type="text"
         autocomplete="off"
+        [attr.aria-label]="placeholder() || ''"
         [placeholder]="placeholder() || ''"
         [ngModel]="term()"
         (ngModelChange)="term.set($event); onQuery()"
@@ -111,8 +112,8 @@ export class TypeaheadSelectDirective  {
       />
 
       @if (showEnterHint()) {
-        <a class="typeahead-enter-hint" role="button" tabindex="0" (click)="doEnterAction()" (keydown.enter)="doEnterAction()" translate>
-          COMPONENTS.TYPEAHEAD.PRESS_ENTER_TO_ADD
+        <a class="typeahead-enter-hint" role="button" tabindex="0" (click)="doEnterAction()" (keydown.enter)="doEnterAction()">
+          {{ 'COMPONENTS.TYPEAHEAD.PRESS_ENTER_TO_ADD' | translate }}
         </a>
       }
     </div>

@@ -1,5 +1,5 @@
 import { Component, input, output, ChangeDetectionStrategy, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicSettingsPanelComponent, TopicMemberGroup } from '../../../../../shared/components/topic-settings-panel/topic-settings-panel.component';
 import { AnyPipe } from '../../../../../shared/pipes/any.pipe';
@@ -8,7 +8,7 @@ import { UserGroupService } from '../../../../../core/services/user-group.servic
 @Component({
   selector: 'cos-step-topic-settings',
   standalone: true,
-  imports: [TranslateModule, TopicSettingsPanelComponent, AnyPipe],
+  imports: [TopicSettingsPanelComponent, AnyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="step-container">

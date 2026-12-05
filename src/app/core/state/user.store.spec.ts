@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { UserStore } from './user.store';
 import { ConfigStore } from './config.store';
 import { UserService } from '../services/user.service';
@@ -13,10 +13,9 @@ describe('UserStore', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        TranslateModule.forRoot()
-      ],
+      imports: [],
       providers: [
+        provideTranslateService(),
         UserStore,
         ConfigStore,
         UserService,

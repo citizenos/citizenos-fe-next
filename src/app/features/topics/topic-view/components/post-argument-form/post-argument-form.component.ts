@@ -2,7 +2,7 @@ import {
   Component, input, output, signal, inject, ChangeDetectionStrategy, OnInit, model
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { Argument } from '../../../../../core/interfaces/discussion';
 import { Router } from '@angular/router';
@@ -18,7 +18,7 @@ import { MarkdownDirective } from '../../../../../shared/directives/markdown.dir
   selector: 'cos-post-argument-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslateModule, InputComponent, IconComponent, MarkdownDirective],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, InputComponent, IconComponent, MarkdownDirective],
   templateUrl: './post-argument-form.component.html',
   styleUrls: ['./post-argument-form.component.scss']
 })
@@ -120,7 +120,7 @@ export class PostArgumentFormComponent implements OnInit {
         const argId = res?.id;
         if (argId && typeof argId === 'string' && typeof window !== 'undefined') {
           const argumentIdWithVersion = this.argumentService.getArgumentIdWithVersion(argId, 0);
-          const lang = this.translate.currentLang || this.translate.defaultLang || 'en';
+          const lang = this.translate.currentLang() || this.translate.getFallbackLang() || 'en';
           this.router.navigate(['/', lang, 'topics', this.topicId()], {
             queryParams: { argumentId: argumentIdWithVersion },
             fragment: 'discussion'

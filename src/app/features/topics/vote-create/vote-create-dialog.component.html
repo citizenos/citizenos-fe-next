@@ -759,11 +759,11 @@
                           </div>
                           <div class="input_wrap">
                             <div class="time_wrap">
-                              <input class="time_input" [(ngModel)]="endsAt.h"
+                              <input class="time_input" aria-label="Hours" [(ngModel)]="endsAt.h"
                                 (change)="formatTime(endsAt.h); setEndsAtTime()" type="number" [min]="minHours()"
                                 [max]="HCount" step="1" />
                               <span class="time_separator">:</span>
-                              <input type="number" class="time_input" [min]="minMinutes()" max="59" step="5"
+                              <input type="number" class="time_input" aria-label="Minutes" [min]="minMinutes()" max="59" step="5"
                                 [(ngModel)]="endsAt.min" (change)="formatTime(endsAt.min); setEndsAtTime()" />
                             </div>
 

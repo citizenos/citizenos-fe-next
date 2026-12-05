@@ -1,7 +1,7 @@
 import { Component, output, inject, ChangeDetectionStrategy, model, effect } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgClass, DatePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -19,7 +19,7 @@ import { DomainIconComponent } from '../../../../../shared/components/domain-ico
   selector: 'app-topic-state-items',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, DatePipe, TranslateModule, DomainIconComponent],
+  imports: [NgClass, DatePipe, TranslatePipe, DomainIconComponent],
   templateUrl: './topic-state-items.component.html',
   styleUrls: ['./topic-state-items.component.scss']
 })

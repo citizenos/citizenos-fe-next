@@ -1,7 +1,7 @@
 import { NoFeatureYetComponent } from '../no-feature-yet/no-feature-yet.component';
 import { Component, ChangeDetectionStrategy, input, model, inject, signal, viewChild, ElementRef, afterNextRender } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Topic } from '../../../core/interfaces/topic';
 import { TopicMemberGroup } from '../topic-settings-panel/topic-settings-panel.component';
 import { Ideation } from '../../../core/interfaces/ideation';
@@ -17,7 +17,15 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
   selector: 'cos-topic-preview',
   standalone: true,
   imports: [
-    NoFeatureYetComponent,TranslateModule, SafeHtmlPipe, DatePipe, NgClass, IconComponent, VoteOptionsComponent, ButtonComponent],
+    NoFeatureYetComponent,
+    TranslatePipe,
+    SafeHtmlPipe,
+    DatePipe,
+    NgClass,
+    IconComponent,
+    VoteOptionsComponent,
+    ButtonComponent
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="topic_content_wrap">
@@ -39,7 +47,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
       @if (topic(); as t) {
         @if (t.imageUrl) {
           <div class="topic_image">
-            <img [src]="t.imageUrl" [alt]="t.title || ''" />
+            <img [src]="t.imageUrl" [alt]="t.title || ''" loading="lazy"/>
           </div>
         }
 

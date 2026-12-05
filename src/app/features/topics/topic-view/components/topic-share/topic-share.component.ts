@@ -1,6 +1,6 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, ChangeDetectionStrategy, inject, signal, computed, ElementRef, ViewChild, OnInit, model, PLATFORM_ID } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UpperCasePipe, isPlatformBrowser } from '@angular/common';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -19,11 +19,13 @@ import { take, timer } from 'rxjs';
   standalone: true,
   imports: [
     UpperCasePipe,
-    TranslateModule,
+    TranslatePipe,
     QRCodeComponent,
     ButtonComponent,
     DropdownComponent,
-    TooltipComponent, IconComponent],
+    TooltipComponent,
+    IconComponent
+  ],
   templateUrl: './topic-share.component.html',
   styleUrls: ['./topic-share.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

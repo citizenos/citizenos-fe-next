@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed, output, ChangeDetectionStrategy, effect, model } from '@angular/core';
 import { form, FormRoot, FormField, required, maxLength } from '@angular/forms/signals';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IdeaComment } from '../../../../../core/interfaces/ideation';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -11,7 +11,7 @@ import { Router, ActivatedRoute } from '@angular/router';
   selector: 'app-idea-reply-form',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     FormRoot,
     FormField
   ],

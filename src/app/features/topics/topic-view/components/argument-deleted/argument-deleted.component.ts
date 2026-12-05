@@ -1,5 +1,5 @@
 import { Component, input, output, signal, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { Argument } from '../../../../../core/interfaces/discussion';
 import { DialogService } from '../../../../../shared/dialog';
@@ -9,7 +9,7 @@ import { ArgumentWhyDialogComponent } from '../argument-why-dialog/argument-why-
 @Component({
   selector: 'app-argument-deleted',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslatePipe, IconComponent],
   templateUrl: './argument-deleted.component.html',
   styleUrls: ['./argument-deleted.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

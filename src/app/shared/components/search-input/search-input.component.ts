@@ -19,7 +19,7 @@ import { FormsModule } from '@angular/forms';
                [placeholder]="placeholder()" />
       </cos-input>
       @if (value()) {
-        <button class="clear-button" (click)="clearValue()" aria-label="Clear Search">
+        <button type="button" class="clear-button" (click)="clearValue()" aria-label="Clear Search">
           <cos-icon name="close" size="20"></cos-icon>
         </button>
       }

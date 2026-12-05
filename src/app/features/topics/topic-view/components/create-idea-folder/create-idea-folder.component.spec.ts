@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateIdeaFolderComponent } from './create-idea-folder.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
@@ -10,7 +10,6 @@ import { Component, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Idea } from '../../../../../core/interfaces/idea';
 
 @Component({
@@ -46,11 +45,10 @@ describe('CreateIdeaFolderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         CreateIdeaFolderComponent,
-        TranslateModule.forRoot(),
-        ReactiveFormsModule,
-        NoopAnimationsModule
+        ReactiveFormsModule
       ],
       providers: [
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: DIALOG_DATA, useValue: mockDialogData }

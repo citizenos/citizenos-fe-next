@@ -1,5 +1,5 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { Idea } from '../../../../../core/interfaces/idea';
@@ -18,7 +18,7 @@ interface IdeationFolderDialogData {
   selector: 'app-add-ideas-to-folder',
   standalone: true,
   imports: [
-    TranslateModule
+    TranslatePipe
   ],
   template: `
     <div class="dialog">

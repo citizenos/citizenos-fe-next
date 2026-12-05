@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { TopicReportResolveComponent } from './topic-report-resolve.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -37,15 +37,15 @@ describe('TopicReportResolveComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TopicReportResolveComponent, TranslateModule.forRoot()],
+      imports: [TopicReportResolveComponent],
       providers: [
+        provideTranslateService(),
         { provide: DIALOG_DATA, useValue: { topic: MOCK_TOPIC } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicReportService, useValue: mockTopicReportService },
-        { provide: NotificationService, useValue: mockNotificationService },
-      ],
+        { provide: NotificationService, useValue: mockNotificationService }],
     })
-      .overrideComponent(TopicReportResolveComponent, { set: { imports: [TranslateModule, MockIconComponent, MockButtonComponent] } })
+      .overrideComponent(TopicReportResolveComponent, { set: { imports: [MockIconComponent, MockButtonComponent, TranslatePipe, TranslateDirective] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(TopicReportResolveComponent);

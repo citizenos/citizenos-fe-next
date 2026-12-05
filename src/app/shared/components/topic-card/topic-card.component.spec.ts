@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TopicCardComponent } from './topic-card.component';
 import { Topic } from '../../../core/interfaces/topic';
 
@@ -43,8 +43,8 @@ describe('TopicCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TopicCardComponent, TranslateModule.forRoot()],
-      providers: [provideRouter([])],
+      imports: [TopicCardComponent],
+      providers: [provideTranslateService(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TopicCardComponent);
@@ -161,7 +161,7 @@ describe('TopicCardComponent', () => {
   it('should fall back to "TOPIC.NO_TITLE" translate key when title is null', () => {
     componentRef.setInput('topic', { ...BASE_TOPIC, title: null });
     fixture.detectChanges();
-    // TranslateModule.forRoot() returns the key when no translations loaded
+    //returns the key when no translations loaded
     const title = fixture.nativeElement.querySelector('.topic_title');
     expect(title).toBeTruthy();
   });

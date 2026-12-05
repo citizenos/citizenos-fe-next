@@ -21,7 +21,7 @@
           <div class="row_cell">
             <div class="profile_image_wrap">
               @if (member.imageUrl) {
-                <img class="profile_image" [src]="member.imageUrl" alt="">
+                <img class="profile_image" [src]="member.imageUrl" alt="" loading="lazy">
               } @else {
                 <div class="profile_image_filler">
                   <cos-initials class="table_cell" [name]="member.name" />

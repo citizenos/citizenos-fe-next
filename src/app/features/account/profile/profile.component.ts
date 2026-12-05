@@ -4,7 +4,7 @@ import { KeyValuePipe, UpperCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { form, FormRoot, FormField, required, maxLength, email } from '@angular/forms/signals';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { ConfigStore } from '../../../core/state/config.store';
 import { UserService } from '../../../core/services/user.service';
@@ -32,7 +32,8 @@ type ProfileTab = 'profile' | 'notifications';
     FormsModule,
     FormRoot,
     FormField,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     ToggleComponent,
     DropdownComponent,
     InputComponent,
@@ -42,7 +43,9 @@ type ProfileTab = 'profile' | 'notifications';
     UpperCasePipe,
     InitialsComponent,
     PaginationComponent,
-    ImageEditorComponent, IconComponent],
+    ImageEditorComponent,
+    IconComponent
+  ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss'
 })

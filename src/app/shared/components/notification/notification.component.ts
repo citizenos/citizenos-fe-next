@@ -1,12 +1,12 @@
 import { Component, inject, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'cos-notifications',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslateDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -49,7 +49,7 @@ import { NotificationService } from '../../../core/services/notification.service
             }
           </div>
 
-          <button
+          <button type="button"
             class="cos-notification-close"
             (click)="dismiss(n.id)"
             aria-label="Dismiss"

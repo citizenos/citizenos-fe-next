@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TopicTabsComponent } from './topic-tabs.component';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ComponentRef } from '@angular/core';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -42,12 +42,12 @@ describe('TopicTabsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TopicTabsComponent, TranslateModule.forRoot()],
+      imports: [TopicTabsComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: TopicService, useValue: mockTopicService },
-        { provide: UserStore, useValue: mockUserStore },
-      ],
+        { provide: UserStore, useValue: mockUserStore }],
     })
     .compileComponents();
 

@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, input, model, ChangeDetectionStrategy, OnInit, AfterViewInit, ViewChild, ElementRef, forwardRef, PLATFORM_ID } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
-import { RouterModule, Router, ActivatedRoute } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { take } from 'rxjs';
 
@@ -16,6 +16,7 @@ import { InitialsComponent } from '../../../../../shared/components/initials/ini
 import { IdeaReplyFormComponent } from '../idea-reply-form/idea-reply-form.component';
 import { IdeaReplyReportComponent } from '../idea-reply-report/idea-reply-report.component';
 import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropdown.directive';
+import { sanitizeHtml } from '../../../../../core/utils/sanitize-html';
 
 interface IdeaCommentWithParent extends IdeaComment {
   parent?: {
@@ -30,8 +31,7 @@ interface IdeaCommentWithParent extends IdeaComment {
   standalone: true,
   imports: [
     DatePipe,
-    TranslateModule,
-    RouterModule,
+    TranslatePipe,
     InitialsComponent,
     IdeaReplyFormComponent,
     CosDropdownDirective,
@@ -47,7 +47,7 @@ interface IdeaCommentWithParent extends IdeaComment {
             <div class="author_wrap">
               <div class="image_wrap">
                 @if (creator.imageUrl) {
-                  <img class="profile_image" [src]="creator.imageUrl" [alt]="creator.name" />
+                  <img class="profile_image" [src]="creator.imageUrl" [alt]="creator.name" loading="lazy"/>
                 } @else {
                   <div class="profile_image_filler">
                     <cos-initials [name]="creator.name || ''"></cos-initials>
@@ -416,7 +416,7 @@ export class IdeaReplyComponent implements OnInit, AfterViewInit {
   }
 
   getSafeHtml(text: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(text || '');
+    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(text));
   }
 
   toggleEdit() {

@@ -1,12 +1,12 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ConfigStore } from '../../../core/state/config.store';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'cos-site-notification',
   standalone: true,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslatePipe, IconComponent],
   template: `
     @if (showNotification()) {
       <div class="notification_top warning">
@@ -21,7 +21,7 @@ import { IconComponent } from '../icon/icon.component';
           <div class="title">{{ 'MSG_ISSUE_NOTIFICATION_TITLE' | translate }}</div>
           <div class="content">{{ 'MSG_ISSUE_NOTIFICATION' | translate }}</div>
         </div>
-        <button class="btn_medium_nav icon" (click)="close()">
+        <button type="button" class="btn_medium_nav icon" (click)="close()">
           <cos-icon name="close" [size]="24"></cos-icon>
         </button>
       </div>

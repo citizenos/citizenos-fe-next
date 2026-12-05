@@ -35,7 +35,7 @@
             <cos-tooltip [noIcon]="true" [title]="idea().author?.name || ''">
               <div trigger class="avatar_inner">
                 @if (idea().author?.imageUrl) {
-                  <img [src]="idea().author!.imageUrl" [alt]="idea().author!.name" />
+                  <img [src]="idea().author!.imageUrl" [alt]="idea().author!.name" loading="lazy"/>
                 } @else {
                   <div class="profile_image_filler">
                     <cos-initials [name]="idea().author!.name || ''" />

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
 import { UpperCasePipe, DatePipe } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 import { take, switchMap } from 'rxjs';
@@ -29,7 +29,7 @@ export interface TopicSettingsData {
   imports: [
     UpperCasePipe,
     DatePipe,
-    TranslateModule,
+    TranslatePipe,
     FormsModule,
     ButtonComponent,
     ToggleComponent,
@@ -246,11 +246,11 @@ export class TopicSettingsComponent implements OnInit {
   }
 
   doLeaveTopic() {
-    this.topicMemberUserService.doLeaveTopic(this.topic(), [this.translate.currentLang, 'my', 'topics']);
+    this.topicMemberUserService.doLeaveTopic(this.topic(), [(this.translate.currentLang() || 'en'), 'my', 'topics']);
   }
 
   doDeleteTopic() {
-    this.topicService.doDeleteTopic(this.topic(), [this.translate.currentLang, 'my', 'topics']);
+    this.topicService.doDeleteTopic(this.topic(), [(this.translate.currentLang() || 'en'), 'my', 'topics']);
   }
 
   addTopicCategory(category: string) {

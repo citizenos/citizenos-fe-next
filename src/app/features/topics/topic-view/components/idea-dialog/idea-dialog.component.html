@@ -74,7 +74,7 @@
               @if (idea().author) {
                 <div class="avatar">
                   @if (idea().author?.imageUrl) {
-                    <img [src]="idea().author!.imageUrl" [alt]="idea().author!.name" />
+                    <img [src]="idea().author!.imageUrl" [alt]="idea().author!.name" loading="lazy"/>
                   } @else {
                     <div class="profile_image_filler">
                       <cos-initials [name]="idea().author!.name || ''" />
@@ -196,7 +196,7 @@
                 @for (image of images; track image.id) {
                   <div class="image" [class.view]="isImageViewed(image.id)">
                     <div class="image_view_buttons_wrap">
-                      <a [href]="image.link" [download]="image.name" [title]="image.name" target="_blank" class="image_view_button btn_medium_close icon">
+                      <a [href]="image.link" [download]="image.name" [title]="image.name" target="_blank" class="image_view_button btn_medium_close icon" rel="noopener noreferrer">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M9.45327 6.31262C9.85294 5.89579 10.5009 5.89579 10.9006 6.31262C11.3003 6.72945 11.3003 7.40527 10.9006 7.8221L7.91837 11L18 11C18.5652 11 19 11.4108 19 12.0003C19 12.5897 18.5652 12.9824 18 12.9824L7.91837 12.9824L10.9006 16.1779C11.3003 16.5947 11.3003 17.2705 10.9006 17.6874C10.5009 18.1042 9.85294 18.1042 9.45327 17.6874L4 12L9.45327 6.31262Z"
@@ -212,7 +212,7 @@
         </svg>
                       </button>
                     </div>
-                    <img [alt]="image.name" [src]="image.link" tabindex="0" (click)="toggleImageView(image.id)" (keydown.enter)="toggleImageView(image.id)" />
+                    <img [alt]="image.name" [src]="image.link" tabindex="0" (click)="toggleImageView(image.id)" (keydown.enter)="toggleImageView(image.id)" loading="lazy"/>
                     <span class="name link" role="button" tabindex="0" (click)="toggleImageView(image.id)" (keydown.enter)="toggleImageView(image.id)">{{ image.name }}</span>
                   </div>
                 }

@@ -1,7 +1,7 @@
 import { Component, inject, signal, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { form, FormRoot, FormField, required, email } from '@angular/forms/signals';
-import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../../core/state/user.store';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
@@ -10,6 +10,7 @@ import { UserService } from '../../../../core/services/user.service';
 import { SmartIdComponent } from '../../login/smart-id/smart-id.component';
 import { EstEidComponent } from '../../login/esteid/esteid.component';
 import { PasswordForgotComponent } from '../../password-forgot/password-forgot.component';
+import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-login-form',
@@ -18,8 +19,7 @@ import { PasswordForgotComponent } from '../../password-forgot/password-forgot.c
   imports: [
     FormRoot,
     FormField,
-    RouterModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonComponent,
     InputComponent,
     IconComponent,
@@ -182,9 +182,9 @@ export class LoginFormComponent {
   }
 
   doLoginPartner(partnerId: string) {
-    const redirect = this.redirectSuccess()
-      || this.route.snapshot.queryParamMap.get('redirectSuccess')
-      || (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
+    const rawRedirect = this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess');
+    const redirect = getSafeRedirectUrl(rawRedirect)
+      ?? (typeof window !== 'undefined' && !window.location.pathname.includes('/account/login') && !window.location.pathname.includes('/account/signup') ? window.location.href : undefined);
     window.location.href = this.userService.getPartnerLoginUrl(partnerId, redirect);
   }
 
@@ -193,7 +193,7 @@ export class LoginFormComponent {
     if (this.isDialog()) {
       this.selectedMethod.set('forgot');
     } else {
-      const lang = this.translate.currentLang || this.translate.defaultLang || 'en';
+      const lang = this.translate.currentLang() || this.translate.getFallbackLang() || 'en';
       this.router.navigate(['/', lang, 'account', 'password', 'forgot']);
     }
   }
@@ -206,7 +206,7 @@ export class LoginFormComponent {
   onSwitchToRegister() {
     this.switchToRegister.emit();
     if (!this.isDialog()) {
-      const lang = this.translate.currentLang || this.translate.defaultLang || 'en';
+      const lang = this.translate.currentLang() || this.translate.getFallbackLang() || 'en';
       this.router.navigate(['/', lang, 'account', 'signup']);
     }
   }
@@ -223,11 +223,13 @@ export class LoginFormComponent {
       this.loggedIn.emit();
 
       if (!this.isDialog()) {
-        const redirect = this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess');
-        if (redirect) {
-          window.location.href = redirect;
+        const safeRedirect = getSafeRedirectUrl(
+          this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess')
+        );
+        if (safeRedirect) {
+          window.location.href = safeRedirect;
         } else {
-          this.router.navigate(['/', this.translate.currentLang, 'dashboard']);
+          this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'dashboard']);
         }
       }
     } catch {

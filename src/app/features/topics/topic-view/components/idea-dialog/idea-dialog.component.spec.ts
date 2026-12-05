@@ -1,12 +1,12 @@
 import { provideRouter } from '@angular/router';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 @Component({ template: '' }) class EmptyComponent {}
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Location } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { IdeaDialogComponent, IdeaCommentWithParent } from './idea-dialog.component';
 import { TranslateService } from '@ngx-translate/core';
@@ -82,8 +82,9 @@ function createFixture(
 ): ComponentFixture<IdeaDialogComponent> {
   const idea = overrides.idea ? { ...mockIdea, ...overrides.idea } : mockIdea;
   TestBed.configureTestingModule({
-    imports: [IdeaDialogComponent, TranslateModule.forRoot()],
+    imports: [IdeaDialogComponent],
     providers: [
+      provideTranslateService(),
       { provide: DIALOG_DATA, useValue: { idea, topic: mockTopic, ideation: mockIdeation, showReplies: overrides.showReplies } },
       { provide: DialogRef, useValue: dialogRefMock },
       { provide: TopicIdeationService, useValue: ideationServiceMock },
@@ -93,14 +94,13 @@ function createFixture(
       { provide: NotificationService, useValue: notificationServiceMock },
       { provide: AuthDialogService, useValue: authDialogMock },
       { provide: UserStore, useValue: overrides.userStore ?? unauthUserStore },
-      provideRouter([{ path: '**', component: EmptyComponent }]),
-    ],
+      provideRouter([{ path: '**', component: EmptyComponent }])],
     schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(IdeaDialogComponent);
   fixture.detectChanges();
-  Object.defineProperty(TestBed.inject(TranslateService), 'currentLang', { value: 'en' });
+  Object.defineProperty(TestBed.inject(TranslateService), 'currentLang', { value: signal('en'), configurable: true });
   return fixture;
 }
 

@@ -5,6 +5,7 @@ import { map, Observable } from 'rxjs';
 import { User } from '../interfaces/user';
 import { UploadService } from './upload.service';
 import { ApiResponse } from '../interfaces/api-response';
+import { getSafeRedirectUrl } from '../utils/url-validation';
 
 export interface UserConnection {
   id: string;
@@ -51,7 +52,7 @@ export class UserService {
   }
 
   getPartnerLoginUrl(partnerId: string, redirectSuccess?: string): string {
-    let target = redirectSuccess;
+    let target = getSafeRedirectUrl(redirectSuccess) ?? undefined;
     if (!target && typeof window !== 'undefined') {
       const pathname = window.location.pathname;
       if (!pathname.includes('/account/login') && !pathname.includes('/account/signup')) {
@@ -65,7 +66,7 @@ export class UserService {
       target = `${window.location.origin}${target}`;
     }
 
-    let url = `${this.apiUrl}/api/auth/${partnerId}`;
+    let url = `${this.apiUrl}/api/auth/${encodeURIComponent(partnerId)}`;
     if (target) {
       url += `?redirectSuccess=${encodeURIComponent(target)}`;
     } else {

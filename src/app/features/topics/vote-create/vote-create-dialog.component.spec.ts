@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
@@ -92,16 +92,16 @@ describe('VoteCreateDialogComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [VoteCreateDialogComponent, TranslateModule.forRoot()],
+      imports: [VoteCreateDialogComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: DIALOG_DATA, useValue: { topic: { ...mockTopic } } },
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: TopicVoteService, useValue: mockVoteService },
         { provide: TopicIdeationService, useValue: mockTopicIdeationService },
         { provide: TopicService, useValue: mockTopicService },
-        { provide: NotificationService, useValue: mockNotification },
-      ],
+        { provide: NotificationService, useValue: mockNotification }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(VoteCreateDialogComponent);

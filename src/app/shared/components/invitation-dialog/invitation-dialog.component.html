@@ -52,7 +52,7 @@
               class="content_image"
               [class]="data.view"
               [alt]="data.title || ''"
-            />
+            loading="lazy"/>
           </div>
         }
 
@@ -77,7 +77,7 @@
               }
               <div class="profile_image_wrap">
                 @if (data.creator.imageUrl) {
-                  <img class="profile_image" [src]="data.creator.imageUrl" [alt]="data.creator.name" />
+                  <img class="profile_image" [src]="data.creator.imageUrl" [alt]="data.creator.name" loading="lazy"/>
                 }
                 @if (!data.creator.imageUrl) {
                   <div class="profile_image_filler">
@@ -254,7 +254,7 @@
         <span>{{ 'MODALS.GROUP_INVITE_NEW_TO_CITIZEN_OS' | translate }}</span>
       </div>
 
-      <a class="line_wrapper" href="https://citizenos.com" target="_blank">
+      <a class="line_wrapper" href="https://citizenos.com" target="_blank" rel="noopener noreferrer">
         <span class="bold">{{ 'MODALS.GROUP_INVITE_READ_MORE' | translate }}</span>
 
         <cos-icon name="invitation-icon-3-legacy" size="16"></cos-icon>

@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take, combineLatest, switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -27,7 +27,7 @@ interface IdeaReportModerateData {
 @Component({
   selector: 'app-idea-report-moderate',
   standalone: true,
-  imports: [UpperCasePipe, ReactiveFormsModule, TranslateModule, DialogCloseDirective, InputComponent, IconComponent, DropdownComponent],
+  imports: [UpperCasePipe, ReactiveFormsModule, TranslatePipe, DialogCloseDirective, InputComponent, IconComponent, DropdownComponent],
   templateUrl: './idea-report-moderate.component.html',
   styleUrls: ['./idea-report-moderate.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

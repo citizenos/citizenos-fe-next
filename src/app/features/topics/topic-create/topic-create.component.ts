@@ -1,7 +1,7 @@
 import { Component, signal, inject, ChangeDetectionStrategy, OnInit, computed } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { form, required } from '@angular/forms/signals';
 import { TopicService } from '../../../core/services/topic.service';
@@ -34,13 +34,13 @@ export type TopicCreateStep = 'info' | 'settings' | 'discussion' | 'preview';
   selector: 'cos-topic-create',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslateDirective,
     CreateWizardShellComponent,
     StepTopicInfoComponent,
     StepTopicSettingsComponent,
     StepTopicDiscussionComponent,
     StepTopicPreviewComponent,
-    MemberEditorsPanelComponent,
+    MemberEditorsPanelComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './topic-create.component.html',
@@ -376,7 +376,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
         this.groupsToRemove.set([]);
         this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
-        this.router.navigate(['/', this.translate.currentLang || 'en', 'topics', this.topicModel().id]);
+        this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topicModel().id]);
       },
       error: () => {
         this.isLoading.set(false);
@@ -428,7 +428,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
       this.notification.showRaw('success', successMessage);
 
       this.hasChanges.set(false);
-      this.router.navigate(['/', this.translate.currentLang || 'en', 'topics', this.topicModel().id]).then(() => {
+      this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topicModel().id]).then(() => {
         if (isNewOrDraft) {
           this.dialog.open(TopicInviteDialogComponent, {
             data: { topic: this.topicModel() }

@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { OverlayRef } from '@angular/cdk/overlay';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { TourService } from '../../../../../core/services/tour.service';
@@ -13,11 +13,11 @@ describe('TopicOnboardingComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: DialogRef, useValue: { close: vi.fn() } },
-        { provide: TourService, useValue: mockTourService },
-      ]
+        { provide: TourService, useValue: mockTourService }]
     });
   });
 

@@ -1,7 +1,7 @@
 import { IconComponent } from '../icon/icon.component';
 import { Component, ChangeDetectionStrategy, inject, input, computed } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ActivityService } from '../../../core/services/activity.service';
 import { ActivityFeedState } from '../../../core/state/activity-feed.state';
 import { UserStore } from '../../../core/state/user.store';
@@ -11,7 +11,7 @@ import { of } from 'rxjs';
   selector: 'cos-activities-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, IconComponent],
+  imports: [TranslatePipe, IconComponent],
   templateUrl: './activities-button.component.html',
   styleUrls: ['./activities-button.component.scss']
 })

@@ -5,7 +5,7 @@ import { PublicTopicsComponent } from './public-topics.component';
 import { PublicTopicService } from '../../../core/services/public-topic.service';
 import { of, BehaviorSubject } from 'rxjs';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 
 const mockService = {
@@ -22,8 +22,9 @@ describe('PublicTopicsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: PublicTopicService, useValue: mockService }
       ],

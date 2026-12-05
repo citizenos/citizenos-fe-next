@@ -1,13 +1,16 @@
 'use strict';
 
 const express = require('express');
+const compression = require('compression');
 const path = require('path');
 const https = require('https');
 const http = require('http');
 const fs = require('fs');
 const config = require('config');
-const _ = require('lodash');
 const { expressCspHeader, INLINE, NONE, SELF } = require('express-csp-header');
+
+const ALLOWED_ENVS = new Set(['development', 'test', 'production']);
+const FORBIDDEN_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 // ── Regenerate frontend config.json at startup (like the old prebuildDist.js) ──
 // This ensures Heroku dyno restarts always use the latest env vars.
@@ -20,14 +23,21 @@ const { expressCspHeader, INLINE, NONE, SELF } = require('express-csp-header');
   }
   function deepMerge(target, source) {
     for (const key of Object.keys(source)) {
+      if (FORBIDDEN_MERGE_KEYS.has(key)) continue;
       if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-        target[key] = deepMerge(target[key] || {}, source[key]);
-      } else { target[key] = source[key]; }
+        if (!Object.prototype.hasOwnProperty.call(target, key) || typeof target[key] !== 'object' || target[key] === null) {
+          target[key] = {};
+        }
+        deepMerge(target[key], source[key]);
+      } else {
+        target[key] = source[key];
+      }
     }
     return target;
   }
   function applyEnvVars(cfg, mappings) {
     for (const [key, value] of Object.entries(mappings)) {
+      if (FORBIDDEN_MERGE_KEYS.has(key)) continue;
       if (typeof value === 'string') {
         if (process.env[value] !== undefined) cfg[key] = process.env[value];
       } else if (value && typeof value === 'object') {
@@ -44,8 +54,9 @@ const { expressCspHeader, INLINE, NONE, SELF } = require('express-csp-header');
     }
   }
 
-  const NODE_ENV = process.env.NODE_ENV || 'production';
-  let cfg = loadJson(path.join(CONFIG_DIR, 'default.json'));
+  const rawEnv = process.env.NODE_ENV || 'production';
+  const NODE_ENV = ALLOWED_ENVS.has(rawEnv) ? rawEnv : 'production';
+  const cfg = loadJson(path.join(CONFIG_DIR, 'default.json'));
   deepMerge(cfg, loadJson(path.join(CONFIG_DIR, `${NODE_ENV}.json`)));
   applyEnvVars(cfg, loadJson(path.join(CONFIG_DIR, 'custom-environment-variables.json')));
 
@@ -59,30 +70,37 @@ const { expressCspHeader, INLINE, NONE, SELF } = require('express-csp-header');
 })();
 
 const app = express();
+app.disable('x-powered-by');
+app.use(compression());
+
+// Global security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'interest-cohort=()');
+  if (app.get('env') === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
 
 // Content Security Policy setup
-const cspConfig = config.csp;
-const cspOptions = _.cloneDeep(cspConfig);
+const cspConfig = config.has('csp') ? config.get('csp') : null;
 if (cspConfig) {
-  if (cspConfig.directives) {
-    if (typeof cspConfig.directives === 'string') {
-      cspConfig.directives = JSON.parse(cspConfig.directives);
-      cspOptions.directives = {};
-    }
-    Object.keys(cspConfig.directives).forEach(function (key) {
-      cspConfig.directives[key].forEach(function (value, k) {
-        if (k === 0) {
-          cspOptions.directives[key] = [];
-        }
-        if (value === 'none') {
-          cspOptions.directives[key].push(NONE);
-        } else if (value === 'self') {
-          cspOptions.directives[key].push(SELF);
-        } else if (value === 'inline') {
-          cspOptions.directives[key].push(INLINE);
-        } else {
-          cspOptions.directives[key].push(value);
-        }
+  const cspOptions = JSON.parse(JSON.stringify(cspConfig));
+  if (cspOptions.directives) {
+    const rawDirectives =
+      typeof cspOptions.directives === 'string'
+        ? JSON.parse(cspOptions.directives)
+        : cspOptions.directives;
+    cspOptions.directives = {};
+    Object.keys(rawDirectives).forEach(function (key) {
+      cspOptions.directives[key] = rawDirectives[key].map(function (value) {
+        if (value === 'none' || value === "'none'") return NONE;
+        if (value === 'self' || value === "'self'") return SELF;
+        if (value === 'inline' || value === 'unsafe-inline' || value === "'unsafe-inline'") return INLINE;
+        return value;
       });
     });
   }
@@ -94,17 +112,7 @@ if (cspConfig) {
 const browserDetect = (req, res, next) => {
   const ua = req.headers['user-agent'] || '';
 
-  const msie = ua.indexOf('MSIE ');
-  if (msie > 0) {
-    // IE 10 or older
-    res.set('Permissions-Policy', 'interest-cohort=()');
-    return res.status(400).send('Your browser is not supported. Please upgrade to a modern browser.');
-  }
-
-  const trident = ua.indexOf('Trident/');
-  if (trident > 0) {
-    // IE 11
-    res.set('Permissions-Policy', 'interest-cohort=()');
+  if (ua.indexOf('MSIE ') > 0 || ua.indexOf('Trident/') > 0) {
     return res.status(400).send('Your browser is not supported. Please upgrade to a modern browser.');
   }
   next();
@@ -112,13 +120,24 @@ const browserDetect = (req, res, next) => {
 
 app.use(browserDetect);
 
-// Serve static files from the Angular build directory
+// Serve static files from the Angular build directory with proper cache policy
 const DIST_FOLDER = path.join(__dirname, 'dist', 'citizenos-fe-next', 'browser');
-app.use(express.static(DIST_FOLDER));
+const HASHED_ASSET_RE = /(?:^|\/)(?:main|styles|chunk|polyfills)-[A-Za-z0-9_-]{8,}\.(?:js|css)$|\.[a-f0-9]{8,}\.(?:js|css|woff2?|png|jpe?g|svg|webp)$/i;
+app.use(
+  express.static(DIST_FOLDER, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html') || filePath.endsWith(`${path.sep}config.json`)) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (HASHED_ASSET_RE.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  })
+);
 
 // Route all other requests to index.html for Angular routing
-app.get('/{*path}', browserDetect, (req, res) => {
-  res.set('Permissions-Policy', 'interest-cohort=()'); // Opt-out of Google FLoC
+app.get('/{*path}', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(DIST_FOLDER, 'index.html'));
 });
 

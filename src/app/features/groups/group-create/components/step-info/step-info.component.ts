@@ -9,7 +9,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { GroupCreateData } from '../../group-create.interface';
@@ -18,7 +18,7 @@ import { GroupCreateData } from '../../group-create.interface';
   selector: 'cos-step-info',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslateModule, InputComponent, ButtonComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, InputComponent, ButtonComponent],
   templateUrl: './step-info.component.html',
   styleUrl: './step-info.component.scss',
 })

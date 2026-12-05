@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseWithoutSavingDialogComponent } from './close-without-saving-dialog.component';
 import { DialogRef } from '../../../../../shared/dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 describe('CloseWithoutSavingDialogComponent', () => {
   let component: CloseWithoutSavingDialogComponent;
@@ -12,8 +12,8 @@ describe('CloseWithoutSavingDialogComponent', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [CloseWithoutSavingDialogComponent, TranslateModule.forRoot()],
-      providers: [{ provide: DialogRef, useValue: mockDialogRef }]
+      imports: [CloseWithoutSavingDialogComponent],
+      providers: [provideTranslateService(), { provide: DialogRef, useValue: mockDialogRef }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CloseWithoutSavingDialogComponent);

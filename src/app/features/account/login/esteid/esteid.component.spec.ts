@@ -6,9 +6,9 @@ vi.mock('@web-eid/web-eid-library/web-eid', () => ({
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
-import { of } from 'rxjs';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
+import { of, Subject } from 'rxjs';
 import { authenticate } from '@web-eid/web-eid-library/web-eid';
 import { EstEidComponent } from './esteid.component';
 import { UserStore } from '../../../../core/state/user.store';
@@ -36,11 +36,11 @@ describe('EstEidComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         EstEidComponent,
-        ReactiveFormsModule,
-        TranslateModule.forRoot(),
-        RouterModule.forRoot([])
+        ReactiveFormsModule
       ],
       providers: [
+        provideRouter([]),
+        provideTranslateService(),
         { provide: UserStore, useValue: mockUserStore }
       ]
     })
@@ -83,9 +83,28 @@ describe('EstEidComponent', () => {
     
     expect((mockUserStore as { loginMobiilIdInit: Mock }).loginMobiilIdInit).toHaveBeenCalledWith('12345678901', '+3725555555');
     expect(component.challengeID()).toBe(1234);
-    
-    await vi.advanceTimersByTimeAsync(3001);
+
+    await vi.advanceTimersByTimeAsync(501);
     expect((mockUserStore as { loginMobiilIdStatus: Mock }).loginMobiilIdStatus).toHaveBeenCalledWith('test-token');
+    vi.useRealTimers();
+  });
+
+  it('should not overlap pending Mobile-ID login status requests (exhaustMap)', async () => {
+    vi.useFakeTimers();
+    const pendingStatus$ = new Subject<{ status: { code: number } }>();
+    const initResponse = { challengeID: 1234, token: 'test-token' };
+    (mockUserStore as { loginMobiilIdInit: Mock }).loginMobiilIdInit.mockResolvedValue(initResponse);
+    (mockUserStore as { loginMobiilIdStatus: Mock }).loginMobiilIdStatus.mockReturnValue(pendingStatus$.asObservable());
+
+    component.mobileIdForm.controls.pid.setValue('12345678901');
+    component.mobileIdForm.controls.phoneNumber.setValue('+3725555555');
+    await component.onMobileSubmit();
+
+    await vi.advanceTimersByTimeAsync(500);
+    expect((mockUserStore as { loginMobiilIdStatus: Mock }).loginMobiilIdStatus).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect((mockUserStore as { loginMobiilIdStatus: Mock }).loginMobiilIdStatus).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 

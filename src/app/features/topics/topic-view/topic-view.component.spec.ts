@@ -1,5 +1,5 @@
 import { UserStore } from "../../../core/state/user.store";
-import {} from '@ngx-translate/core';
+
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 globalThis.ResizeObserver = class {
@@ -9,11 +9,10 @@ globalThis.ResizeObserver = class {
 };
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TopicViewComponent } from './topic-view.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { provideRouter, ActivatedRoute } from '@angular/router';
 import { of, BehaviorSubject, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { NO_ERRORS_SCHEMA, Component, Input, output } from '@angular/core';
 
 import { TopicService } from '../../../core/services/topic.service';
@@ -211,8 +210,7 @@ describe('TopicViewComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicViewComponent,
-        TranslateModule.forRoot(),
+        TopicViewComponent, 
         HttpClientTestingModule,
         MockIconComponent,
         MockTopicHeaderComponent,
@@ -226,8 +224,8 @@ describe('TopicViewComponent', () => {
         MockTopicMilestonesComponent
       ],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
-        provideAnimationsAsync(),
         { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicMemberUserService, useValue: mockTopicMemberUserService },
@@ -240,7 +238,6 @@ describe('TopicViewComponent', () => {
     }).overrideComponent(TopicViewComponent, {
       set: {
         imports: [
-          TranslateModule,
           MockIconComponent,
           MockTopicHeaderComponent,
           MockTopicContentComponent,
@@ -250,7 +247,8 @@ describe('TopicViewComponent', () => {
           MockTopicDiscussionComponent,
           MockTopicIdeationComponent,
           MockTopicVoteCastComponent,
-          MockTopicMilestonesComponent
+          MockTopicMilestonesComponent,
+          TranslatePipe
         ],
         schemas: [NO_ERRORS_SCHEMA]
       }
@@ -293,13 +291,13 @@ describe('TopicViewComponent', () => {
   });
 
   it('should call joinTopic service method', () => {
-    TestBed.inject(UserStore).isAuthenticated = Object.assign(() => true, { [Symbol("SIGNAL")]: {} }) as any;
+    vi.spyOn(TestBed.inject(UserStore), 'isAuthenticated').mockReturnValue(true);
     component.joinTopic(mockTopic as unknown as Topic);
     expect(mockTopicService.joinPublic).toHaveBeenCalledWith('123');
   });
 
   it('should open login dialog on joinTopic when unauthenticated and join upon success', () => {
-    TestBed.inject(UserStore).isAuthenticated = Object.assign(() => false, { [Symbol("SIGNAL")]: {} }) as any;
+    vi.spyOn(TestBed.inject(UserStore), 'isAuthenticated').mockReturnValue(false);
     component.joinTopic(mockTopic as unknown as Topic);
     expect(mockAuthDialogService.openLogin).toHaveBeenCalled();
     expect(mockTopicService.joinPublic).toHaveBeenCalledWith('123');

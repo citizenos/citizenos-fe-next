@@ -2,7 +2,7 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
 import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { take, combineLatest, switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -27,7 +27,7 @@ interface ArgumentReportModerateData {
 @Component({
   selector: 'app-argument-report-moderate',
   standalone: true,
-  imports: [UpperCasePipe, ReactiveFormsModule, TranslateModule, DialogCloseDirective, InputComponent, ButtonComponent, DropdownComponent, IconComponent],
+  imports: [UpperCasePipe, ReactiveFormsModule, TranslatePipe, TranslateDirective, DialogCloseDirective, InputComponent, ButtonComponent, DropdownComponent, IconComponent],
   templateUrl: './argument-report-moderate.component.html',
   styleUrls: ['./argument-report-moderate.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

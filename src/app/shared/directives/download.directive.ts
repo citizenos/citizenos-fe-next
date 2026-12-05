@@ -1,20 +1,27 @@
-import { Directive, ElementRef, inject, AfterViewInit } from '@angular/core';
+import { Directive, ElementRef, inject, AfterViewInit, OnDestroy } from '@angular/core';
+import { openExternalUrl } from '../../core/utils/url-validation';
 
 @Directive({
   selector: '[cosDownload]',
   standalone: true,
 })
-export class DownloadDirective implements AfterViewInit {
-  private el = inject(ElementRef);
+export class DownloadDirective implements AfterViewInit, OnDestroy {
+  private el = inject(ElementRef<HTMLElement>);
+  private readonly boundClickHandler = (e: MouseEvent) => this.linkClickHandler(e);
 
   ngAfterViewInit() {
-    this.el.nativeElement.addEventListener('click', this.linkClickHandler.bind(this));
+    this.el.nativeElement.addEventListener('click', this.boundClickHandler);
+  }
+
+  ngOnDestroy() {
+    this.el.nativeElement.removeEventListener('click', this.boundClickHandler);
   }
 
   linkClickHandler(e: MouseEvent) {
     const element = e.target as HTMLLinkElement;
     if (element.href) {
-      window.open(element.href, '_blank');
+      e.preventDefault();
+      openExternalUrl(element.href);
     }
   }
 }

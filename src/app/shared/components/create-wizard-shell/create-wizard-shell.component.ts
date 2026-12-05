@@ -1,5 +1,5 @@
 import { Component, input, output, computed, ChangeDetectionStrategy, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { StepNavigatorComponent, StepConfig } from '../step-navigator/step-navigator.component';
 import { DomainIconComponent, DomainType } from '../domain-icon/domain-icon.component';
 import { IconComponent } from '../icon/icon.component';
@@ -10,7 +10,7 @@ import { ConfigStore } from '../../../core/state/config.store';
 @Component({
   selector: 'cos-create-wizard-shell',
   standalone: true,
-  imports: [TranslateModule, StepNavigatorComponent, DomainIconComponent, IconComponent],
+  imports: [TranslatePipe, TranslateDirective, StepNavigatorComponent, DomainIconComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './create-wizard-shell.component.html',
   styleUrl: './create-wizard-shell.component.scss'

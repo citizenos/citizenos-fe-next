@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, AsyncPipe, Location } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { RouterModule, Router } from '@angular/router';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
+import { Router } from '@angular/router';
 import { take, Observable, map, of, shareReplay, catchError } from 'rxjs';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 
@@ -56,18 +56,17 @@ export interface IdeaCommentWithParent extends IdeaComment {
   imports: [
     DatePipe,
     AsyncPipe,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     InitialsComponent,
     ButtonComponent,
-    
     TooltipComponent,
     DialogCloseDirective,
     CdkTrapFocus,
     CosDropdownDirective,
     IdeaReplyComponent,
     IdeaReplyFormComponent,
-    EditIdeaComponent,
-    RouterModule,
+    EditIdeaComponent
   ],
   templateUrl: './idea-dialog.component.html',
   styleUrls: ['./idea-dialog.component.scss'],
@@ -394,7 +393,7 @@ export class IdeaDialogComponent implements OnInit {
 
   copyIdeaLink() {
     const url = window.location.origin + this.router.serializeUrl(
-      this.router.createUrlTree(['/', this.translate.currentLang, 'topics', this.topic().id, 'ideation', this.ideation().id, 'ideas', this.idea().id])
+      this.router.createUrlTree(['/', (this.translate.currentLang() || 'en'), 'topics', this.topic().id, 'ideation', this.ideation().id, 'ideas', this.idea().id])
     );
     navigator.clipboard?.writeText(url);
     this.notificationService.show('info', 'VIEWS.TOPICS_TOPICID.ARGUMENT_LNK_COPIED');
@@ -471,7 +470,7 @@ export class IdeaDialogComponent implements OnInit {
     this.loadIdeaData(newIdea);
     this.currentIndex.set(index);
     const url = this.router.serializeUrl(
-      this.router.createUrlTree(['/', this.translate.currentLang, 'topics', this.topic().id, 'ideation', this.ideation().id, 'ideas', newIdea.id])
+      this.router.createUrlTree(['/', (this.translate.currentLang() || 'en'), 'topics', this.topic().id, 'ideation', this.ideation().id, 'ideas', newIdea.id])
     );
     this.location.replaceState(url);
   }
@@ -481,7 +480,7 @@ export class IdeaDialogComponent implements OnInit {
 
   viewFolder(folder: IdeationFolder) {
     this.dialogRef.close();
-    this.router.navigate(['/', this.translate.currentLang, 'topics', this.topic().id], { queryParams: { folderId: folder.id } });
+    this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', this.topic().id], { queryParams: { folderId: folder.id } });
   }
 
   onReplyAdded() {

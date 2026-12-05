@@ -8,8 +8,8 @@ import { UserStore } from '../../../../../core/state/user.store';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { AuthDialogService } from '../../../../../core/services/auth-dialog.service';
 import { of, BehaviorSubject } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideRouter, ActivatedRoute } from '@angular/router';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { Ideation, IdeationFolder, IdeaVoter } from '../../../../../core/interfaces/ideation';
 import { Idea } from '../../../../../core/interfaces/idea';
@@ -63,8 +63,9 @@ describe('TopicIdeationComponent', () => {
     vi.clearAllMocks();
     queryParamsSubject.next({});
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), RouterModule.forRoot([])],
       providers: [
+        provideRouter([]),
+        provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: TopicService, useValue: mockTopicService },
         { provide: UserStore, useValue: mockUserStore },
@@ -72,8 +73,7 @@ describe('TopicIdeationComponent', () => {
         { provide: AuthDialogService, useValue: mockAuthDialogService },
         { provide: NotificationService, useValue: mockNotificationService },
         { provide: UploadService, useValue: mockUploadService },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute },
-      ],
+        { provide: ActivatedRoute, useValue: mockActivatedRoute }],
     });
     injector = TestBed.inject(EnvironmentInjector);
   });
@@ -164,7 +164,7 @@ describe('TopicIdeationComponent', () => {
     const comp = makeComp();
     comp.exportIdeas();
     expect(mockIdeationService.downloadIdeas).toHaveBeenCalledWith('t1', 'i1');
-    expect(openSpy).toHaveBeenCalledWith('https://example.com/download');
+    expect(openSpy).toHaveBeenCalledWith('https://example.com/download', '_blank', 'noopener,noreferrer');
   });
 
   it('addIdea opens login dialog when unauthenticated and opens form on login', () => {

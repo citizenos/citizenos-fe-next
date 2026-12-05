@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -60,8 +60,9 @@ describe('TopicDiscussionComponent', () => {
     mockDialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
 
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicDiscussionService, useValue: mockDiscussionService },
         { provide: TopicArgumentService, useValue: mockArgumentService },

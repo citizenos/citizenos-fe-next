@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { IdeaVoter } from '../../../../../core/interfaces/ideation';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -12,7 +12,7 @@ import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
   selector: 'app-idea-reactions',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     InitialsComponent,
     PaginationComponent
   ],

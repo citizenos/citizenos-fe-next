@@ -30,6 +30,7 @@
       <textarea cosMarkdown name="text" id="argument_text"
         [item]="editText()" (itemChange)="editText.set($event)"
         class="gray_borders"
+        [attr.aria-label]="'COMPONENTS.EDIT_ARGUMENT.PLACEHOLDER_EXPLAIN_YOUR_ARGUMENT' | translate"
         [placeholder]="'COMPONENTS.EDIT_ARGUMENT.PLACEHOLDER_EXPLAIN_YOUR_ARGUMENT'"
         [limit]="argumentMaxLength()"
         [cosMarkdownTranslateCharacterStatusKey]="'COMPONENTS.EDIT_ARGUMENT.ARGUMENT_TYPE_CHARACTER_LIMIT'" required></textarea>

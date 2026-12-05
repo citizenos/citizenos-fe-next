@@ -1,12 +1,14 @@
 import { Component, inject, input, signal, output, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
-import { interval, Subscription, takeWhile, switchMap } from 'rxjs';
+import { timer, Subscription, takeWhile, exhaustMap } from 'rxjs';
 import { UserStore } from '../../../../core/state/user.store';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
 
 @Component({
   selector: 'app-smart-id',
@@ -14,7 +16,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
+    TranslateDirective,
     RouterLink,
     ButtonComponent,
     InputComponent,
@@ -222,7 +225,7 @@ export class SmartIdComponent implements OnDestroy {
   });
 
   constructor() {
-    this.smartIdForm.get('countryCode')?.valueChanges.subscribe(value => {
+    this.smartIdForm.get('countryCode')?.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
       if (value && value !== value.toUpperCase()) {
         this.smartIdForm.get('countryCode')?.patchValue(value.toUpperCase(), { emitEvent: false });
       }
@@ -234,7 +237,7 @@ export class SmartIdComponent implements OnDestroy {
   }
 
   async onSubmit() {
-    if (this.smartIdForm.valid) {
+    if (this.smartIdForm.valid && !this.userStore.isLoading() && !this.challengeID()) {
       const { pid, countryCode } = this.smartIdForm.getRawValue();
       this.error.set(null);
       try {
@@ -253,9 +256,9 @@ export class SmartIdComponent implements OnDestroy {
 
   private startPolling(token: string) {
     this.stopPolling();
-    this.pollSubscription = interval(3000)
+    this.pollSubscription = timer(500, 1500)
       .pipe(
-        switchMap(() => this.userStore.loginSmartIdStatus(token)),
+        exhaustMap(() => this.userStore.loginSmartIdStatus(token)),
         takeWhile((rawRes) => {
           const res = rawRes as { status?: { code?: number } } | undefined;
           return !res || res.status?.code === 20001;
@@ -272,9 +275,9 @@ export class SmartIdComponent implements OnDestroy {
                 // ignore
              }
              this.challengeID.set(null);
-             const redirectSuccess = this.route.snapshot.queryParams['redirectSuccess'];
-             if (redirectSuccess) {
-               window.location.href = redirectSuccess;
+             const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
+             if (safeRedirect) {
+               window.location.href = safeRedirect;
              } else {
                this.router.navigate(['/']);
              }

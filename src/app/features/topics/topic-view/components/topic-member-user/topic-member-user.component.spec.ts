@@ -2,13 +2,12 @@ import { MockIconComponent } from '../../../../../shared/testing/mocks';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, RouterLink } from '@angular/router';
 
 import { TopicMemberUserComponent } from './topic-member-user.component';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -91,23 +90,26 @@ describe('TopicMemberUserComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicMemberUserComponent,
-        TranslateModule.forRoot(),
-        RouterModule,
-      ],
+        TopicMemberUserComponent],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: TopicService, useValue: topicServiceMock },
         { provide: TopicMemberUserService, useValue: topicMemberUserServiceMock },
         { provide: UserStore, useValue: userStoreMock },
-        { provide: DialogService, useValue: dialogServiceMock },
-      ],
+        { provide: DialogService, useValue: dialogServiceMock }],
     })
       .overrideComponent(TopicMemberUserComponent, {
-        set: { imports: [TranslateModule, RouterModule, UpperCasePipe, MockInitialsComponent, CosDropdownDirective,
-          MockIconComponent] },
+        set: { imports: [
+          RouterLink,
+          UpperCasePipe,
+          MockInitialsComponent,
+          CosDropdownDirective,
+          MockIconComponent,
+          TranslatePipe
+  ] },
       })
       .compileComponents();
 

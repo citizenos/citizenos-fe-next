@@ -1,5 +1,5 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogCloseDirective, DialogRef } from '../../../../../shared/dialog/dialog-ref';
@@ -20,7 +20,7 @@ export interface EditDiscussionDeadlineData {
   selector: 'cos-edit-discussion-deadline',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, DialogCloseDirective, DeadlinePickerComponent, IconComponent],
+  imports: [TranslatePipe, DialogCloseDirective, DeadlinePickerComponent, IconComponent],
   templateUrl: './edit-discussion-deadline.component.html',
   styleUrl: './edit-discussion-deadline.component.scss',
 })

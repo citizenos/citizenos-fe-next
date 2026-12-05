@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivityItemComponent } from './activity-item.component';
 import { ActivityService, ActivityGroup, ActivityItem } from '../../../core/services/activity.service';
 import { ActivityFeedState } from '../../../core/state/activity-feed.state';
@@ -38,13 +38,13 @@ describe('ActivityItemComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ActivityItemComponent, TranslateModule.forRoot()],
+      imports: [ActivityItemComponent],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideRouter([]),
         { provide: ActivityService, useValue: mockActivityService },
-        { provide: ActivityFeedState, useValue: mockFeedState },
-      ],
+        { provide: ActivityFeedState, useValue: mockFeedState }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ActivityItemComponent);
@@ -93,12 +93,24 @@ describe('ActivityItemComponent', () => {
     expect(content).toBeTruthy();
   });
 
-  it('should show version diffs when showActivityUpdateVersions returns true', () => {
+  it('should render version diffs when showActivityUpdateVersions returns true', () => {
     mockActivityService.showActivityUpdateVersions.mockReturnValue(true);
     // Re-set the input to trigger OnPush change detection
     componentRef.setInput('activityGroup', { ...SINGLE_GROUP });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.activity_content i')).toBeTruthy();
+  });
+
+  it('should escape HTML/XSS payloads inside activity interpolation values', () => {
+    const xssItem = {
+      ...MOCK_ACTIVITY,
+      values: { className: 'discussion', topicTitle: '<img src=x onerror=alert(1)>' },
+    } as unknown as ActivityItem;
+    const safe = component.translate_activity(xssItem) as {
+      changingThisBreaksApplicationSecurity?: string;
+    };
+    expect(safe.changingThisBreaksApplicationSecurity).not.toContain('onerror');
+    expect(safe.changingThisBreaksApplicationSecurity).not.toContain('<img');
   });
 
   it('should call redirect and close feed when activity link is clicked', () => {

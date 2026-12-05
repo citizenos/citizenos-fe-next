@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { MemberEditorsPanelComponent } from './member-editors-panel.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { Topic } from '../../../core/interfaces/topic';
 
@@ -22,7 +22,8 @@ describe('MemberEditorsPanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MemberEditorsPanelComponent, TranslateModule.forRoot()],
+      providers: [provideTranslateService()],
+      imports: [MemberEditorsPanelComponent],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 

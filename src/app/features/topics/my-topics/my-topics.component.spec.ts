@@ -5,7 +5,7 @@ import { MyTopicsComponent } from './my-topics.component';
 import { UserTopicService } from '../../../core/services/user-topic.service';
 import { of, BehaviorSubject } from 'rxjs';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { TOPIC_STATUSES } from '../../../core/constants/topic.constants';
 
@@ -24,8 +24,9 @@ describe('MyTopicsComponent', () => {
     vi.clearAllMocks();
     vi.useFakeTimers();
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: UserTopicService, useValue: mockService }
       ],

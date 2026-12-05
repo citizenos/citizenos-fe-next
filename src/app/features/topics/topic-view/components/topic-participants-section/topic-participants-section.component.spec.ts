@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -62,10 +62,9 @@ describe('TopicParticipantsSectionComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TopicParticipantsSectionComponent,
-        TranslateModule.forRoot()
-      ],
+        TopicParticipantsSectionComponent],
       providers: [
+        provideTranslateService(),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: TopicService, useValue: topicServiceMock },
@@ -73,7 +72,7 @@ describe('TopicParticipantsSectionComponent', () => {
       ]
     })
     .overrideComponent(TopicParticipantsSectionComponent, {
-      set: { imports: [TranslateModule, MockInitialsComponent] }
+      set: { imports: [MockInitialsComponent, TranslatePipe] }
     })
     .compileComponents();
 
@@ -109,7 +108,7 @@ describe('TopicParticipantsSectionComponent', () => {
   it('calls manageParticipants when manage link is clicked', () => {
     (topicServiceMock.canUpdate as ReturnType<typeof vi.fn>).mockReturnValue(true);
     fixture.detectChanges();
-    const spy = vi.spyOn(component, 'manageParticipants').mockImplementation(() => {});
+    const spy = vi.spyOn(component, 'manageParticipants').mockImplementation(() => undefined);
     fixture.nativeElement.querySelector('.manage_link').click();
     expect(spy).toHaveBeenCalled();
   });

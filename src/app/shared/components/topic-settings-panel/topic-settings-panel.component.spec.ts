@@ -4,7 +4,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TopicSettingsPanelComponent } from './topic-settings-panel.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Topic } from '../../../core/interfaces/topic';
 import { Group } from '../../../core/interfaces/group';
@@ -30,17 +30,22 @@ describe('TopicSettingsPanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTranslateService()],
       imports: [
-        TopicSettingsPanelComponent,
-        TranslateModule.forRoot(),
+        TopicSettingsPanelComponent, 
         HttpClientTestingModule
       ],
       schemas: [NO_ERRORS_SCHEMA]
     })
       .overrideComponent(TopicSettingsPanelComponent, {
         set: {
-          imports: [TranslateModule, UpperCasePipe, FormsModule,
-          MockIconComponent],
+          imports: [
+          UpperCasePipe,
+          FormsModule,
+          MockIconComponent,
+          TranslatePipe,
+          TranslateDirective
+  ],
           schemas: [NO_ERRORS_SCHEMA]
         }
       })

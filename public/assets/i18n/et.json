@@ -639,7 +639,8 @@
       "LOGIN_LNK_FORGOT_PASSWORD": "Unustasid salasõna?",
       "LOGIN_PLACEHOLDER_EMAIL": "E-post",
       "LOGIN_PLACEHOLDER_PASSWORD": "Salasõna",
-      "LOGIN_BTN_LOGIN": "Logi sisse"
+      "LOGIN_BTN_LOGIN": "Logi sisse",
+      "ERROR_PASSWORD_REQUIRED": "Salasõna on kohustuslik"
     },
     "LOGIN_SMART_ID_FORM": {
       "LOGIN_SMARTID_HEADING": "@:COMPONENTS.LOGIN_SMART_ID_FORM.LOGIN_SMARTID_BTN_AUTHENTICATE_SID",
@@ -831,7 +832,11 @@
       "NO_FOLDERS_HEADING": "Ideekaustad puuduvad",
       "ITEMS_FOUND_WITH_FILTERS": "Nende filtritega leitud ideed: {{count}}",
       "NO_ITEMS_FOUND": "Nende filtritega ei leitud tulemusi. Proovige filtreid kohandada ja otsige uuesti.",
-      "NO_FOLDERS_DESC": "Teemade administraatorid saavad luua kaustu samasse kategooriasse sobivate ideede rühmitamiseks."
+      "NO_FOLDERS_DESC": "Teemade administraatorid saavad luua kaustu samasse kategooriasse sobivate ideede rühmitamiseks.",
+      "LBL_LOADING": "Laadimine..."
+    },
+    "TOPIC_DISCUSSION": {
+      "LBL_LOADING": "Laadimine..."
     },
     "TOUR": {
       "LNK_SKIP": "Jäta vahele",

@@ -14,7 +14,7 @@ import { TourItemDirective } from '../../directives/tour-item.directive';
         <ng-content select="[title]"></ng-content>
       </div>
       <div class="header-actions">
-        <button id="show_search" class="btn_medium_close icon" (click)="onSearchToggle()" aria-label="Toggle Search"
+        <button type="button" id="show_search" class="btn_medium_close icon" (click)="onSearchToggle()" aria-label="Toggle Search"
           [cosTourItem]="{tourid: 'dashboard', index: 1, position: 'right'}">
           <cos-icon name="search"></cos-icon>
         </button>

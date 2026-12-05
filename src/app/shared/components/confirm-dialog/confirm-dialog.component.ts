@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { DialogCloseDirective } from '../../dialog';
 import { DIALOG_DATA } from '../../dialog/dialog-tokens';
@@ -25,7 +25,7 @@ export interface ConfirmDialogData {
 @Component({
   selector: 'cos-confirm-dialog',
   standalone: true,
-  imports: [NgClass, TranslateModule, DialogCloseDirective, A11yModule, IconComponent],
+  imports: [NgClass, TranslatePipe, TranslateDirective, DialogCloseDirective, A11yModule, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="overlay" dialogClose></div>
@@ -55,7 +55,7 @@ export interface ConfirmDialogData {
           </div>
 
           <div class="dialog_close">
-            <button class="btn_dialog_close" [dialogClose]="undefined" [attr.aria-label]="'BTN_CLOSE' | translate">
+            <button type="button" class="btn_dialog_close" [dialogClose]="undefined" [attr.aria-label]="'BTN_CLOSE' | translate">
               <cos-icon name="nav-close"></cos-icon>
             </button>
           </div>
@@ -100,7 +100,7 @@ export interface ConfirmDialogData {
         <div class="dialog_content no_footer">
           <div class="button_wrap">
             @if (data.confirmBtn) {
-              <button class="btn_big_submit" [dialogClose]="true">{{ data.confirmBtn | translate }}</button>
+              <button type="button" class="btn_big_submit" [dialogClose]="true">{{ data.confirmBtn | translate }}</button>
             }
             @if (data.closeBtn) {
               <a [dialogClose]="false">{{ data.closeBtn | translate }}</a>

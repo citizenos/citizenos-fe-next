@@ -351,16 +351,6 @@ label:has(input:focus-visible) .radio {
   }
 }
 
-/* Typography utilities */
-.small_heading {
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 22px;
-  * { font-size: inherit; line-height: inherit; }
-}
-
-
 /* CDK Dialog overlay */
 .cdk-overlay-container {
   z-index: 2000;
@@ -1324,4 +1314,60 @@ label:has(input:focus-visible) .radio {
   height: 40px;
   font-size: 14px;
   line-height: 16px;
+}
+
+.no_engagements {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-color: var(--color-surfaces);
+  border-radius: 16px;
+  padding: 16px;
+  gap: 24px;
+  height: 320px;
+  width: 100%;
+
+  @include mixins.mobile {
+    height: auto;
+  }
+
+  .close_box {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+  }
+  .illustration {
+    margin-top: 8px;
+    display: flex;
+  }
+  .text_wrap {
+    display: flex;
+    max-width: 650px;
+    gap: 8px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .button_wrap {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    position: relative;
+
+    @include mixins.mobile {
+      flex-direction: column;
+      width: 100%;
+      button {
+        width: 100%;
+      }
+    }
+
+    button {
+      min-width: 200px;
+      font-weight: 600;
+    }
+  }
 }

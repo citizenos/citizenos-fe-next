@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, ActivatedRoute } from '@angular/router';
 import { IdeationCreateComponent } from './ideation-create.component';
@@ -30,8 +30,9 @@ describe('IdeationCreateComponent (business logic)', () => {
     mockIdeationService.get.mockReturnValue(of(mockIdeation));
 
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
+      imports: [],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: 'topics/:id', component: class { } }]),
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicIdeationService, useValue: mockIdeationService },

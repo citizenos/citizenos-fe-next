@@ -1,7 +1,7 @@
 import { IconComponent } from '../icon/icon.component';
 import { Component, input, signal, inject, ChangeDetectionStrategy, OnInit, ViewChild, ElementRef, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../core/services/topic.service';
 import { TopicAttachment } from '../../../core/interfaces/topic';
 import { UploadService } from '../../../core/services/upload.service';
@@ -28,7 +28,7 @@ declare let gapi: any;
 @Component({
   selector: 'cos-topic-attachments',
   standalone: true,
-  imports: [FormsModule, TranslateModule, ButtonComponent, TooltipComponent, CosDropdownDirective, IconComponent],
+  imports: [FormsModule, TranslatePipe, ButtonComponent, TooltipComponent, CosDropdownDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './topic-attachments.component.html',
   styleUrl: './topic-attachments.component.scss'

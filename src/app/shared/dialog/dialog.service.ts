@@ -1,6 +1,7 @@
 import { Overlay, OverlayRef, ComponentType } from '@angular/cdk/overlay';
+import { ConfigurableFocusTrapFactory } from '@angular/cdk/a11y';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { inject, Service, Injector } from '@angular/core';
+import { inject, Service, Injector, DOCUMENT } from '@angular/core';
 import { take } from 'rxjs';
 import { DialogRef } from './dialog-ref';
 import { DIALOG_DATA } from './dialog-tokens';
@@ -14,12 +15,14 @@ export interface DialogConfig<D = unknown> {
 export class DialogService {
   private overlay = inject(Overlay);
   private injector = inject(Injector);
+  private focusTrapFactory = inject(ConfigurableFocusTrapFactory);
+  private document = inject(DOCUMENT);
 
   private openDialogs: DialogRef<unknown>[] = [];
-  private scrollPosition = 0;
 
   open<T, R = unknown>(component: ComponentType<T>, config?: DialogConfig): DialogRef<T, R> {
-    this.scrollPosition = window.scrollY;
+    const previousScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+    const previousActiveElement = this.document.activeElement as HTMLElement | null;
 
     const positionStrategy = this.overlay
       .position()
@@ -39,6 +42,8 @@ export class DialogService {
       scrollStrategy: this.overlay.scrollStrategies.block(),
     });
 
+    overlayRef.overlayElement.setAttribute('role', 'dialog');
+    overlayRef.overlayElement.setAttribute('aria-modal', 'true');
 
     const childInjector = Injector.create({
       parent: this.injector,
@@ -56,6 +61,9 @@ export class DialogService {
     overlayRef.attach(portal);
     this.openDialogs.push(dialogRef as DialogRef<unknown>);
 
+    const focusTrap = this.focusTrapFactory.create(overlayRef.overlayElement);
+    void focusTrap.focusInitialElementWhenReady();
+
     overlayRef.backdropClick().subscribe(() => dialogRef.close());
     overlayRef.keydownEvents().subscribe(event => {
       if (event.key === 'Escape') {
@@ -67,11 +75,17 @@ export class DialogService {
       .afterClosed()
       .pipe(take(1))
       .subscribe(() => {
-        const idx = this.openDialogs.findIndex(
-          (d) => d.component?.name === dialogRef.component?.name,
-        );
+        focusTrap.destroy();
+        const idx = this.openDialogs.indexOf(dialogRef as DialogRef<unknown>);
         if (idx >= 0) this.openDialogs.splice(idx, 1);
-        setTimeout(() => window.scrollTo(0, this.scrollPosition));
+        if (previousActiveElement && previousActiveElement.isConnected && typeof previousActiveElement.focus === 'function') {
+          previousActiveElement.focus();
+        }
+        setTimeout(() => {
+          if (typeof window !== 'undefined') {
+            window.scrollTo(0, previousScrollY);
+          }
+        });
       });
 
     return dialogRef;

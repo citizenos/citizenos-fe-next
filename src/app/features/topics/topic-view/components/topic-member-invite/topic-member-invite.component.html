@@ -1,7 +1,7 @@
 <div class="row_cell">
   <div class="profile_image_wrap">
     @if (invite().user.imageUrl) {
-      <img class="profile_image" [src]="invite().user.imageUrl" alt="">
+      <img class="profile_image" [src]="invite().user.imageUrl" alt="" loading="lazy">
     }
     @if (!invite().user.imageUrl) {
       <div class="profile_image_filler">
