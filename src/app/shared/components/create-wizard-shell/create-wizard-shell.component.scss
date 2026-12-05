@@ -114,8 +114,10 @@
   padding: 16px;
   position: fixed;
   bottom: 0;
-  left: calc(50% + 100px);
-  transform: translateX(-50%);
+  left: 200px;
+  right: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
   max-width: 872px;
   width: calc(100% - 200px - 32px);
   z-index: 1001;
@@ -138,6 +140,15 @@
     align-items: center;
     gap: 16px;
     margin-left: auto;
+    flex-shrink: 0;
+    min-width: 0;
+
+    .btn_medium_secondary,
+    .btn_medium_submit {
+      flex-shrink: 0;
+      white-space: nowrap;
+      width: auto;
+    }
   }
 }
 
@@ -171,8 +182,10 @@
     position: fixed;
     bottom: 0;
     left: 0;
+    right: 0;
+    margin: 0;
+    max-width: none;
     width: 100%;
-    transform: none;
     z-index: 10001;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0px -8px 20px 0px rgba(220, 231, 240, 0.10), 0px -12px 16px 0px rgba(50, 85, 112, 0.04);
