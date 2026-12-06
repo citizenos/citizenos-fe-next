@@ -508,5 +508,41 @@ describe('AddIdeaComponent', () => {
       expect(comp.isSubmitting()).toBe(false);
       expect(comp.errors()).toBeTruthy();
     });
+
+    it('getDemographicValues returns null when demographicsConfig is empty object', () => {
+      const comp = makeComp({ allowAnonymous: true, demographicsConfig: {} });
+      expect(comp.getDemographicValues()).toBeNull();
+    });
+  });
+
+  describe('Template rendering for anonymous info and demographics', () => {
+    it('renders tooltip inside #anonymous_info_wrap and demographics fields when allowAnonymous is true', () => {
+      if (typeof Range !== 'undefined') {
+        Range.prototype.getBoundingClientRect = () => ({ width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) });
+        Range.prototype.getClientRects = () => ({ length: 0, item: () => null } as unknown as DOMRectList);
+      }
+
+      const fixture = TestBed.createComponent(AddIdeaComponent);
+      fixture.componentRef.setInput('topic', mockTopic);
+      fixture.componentRef.setInput('ideation', {
+        ...mockIdeation,
+        allowAnonymous: true,
+        demographicsConfig: {
+          age: { required: true },
+          gender: { required: true },
+          residence: { required: true }
+        }
+      });
+      TestBed.flushEffects();
+      fixture.detectChanges();
+
+      const anonWrap = fixture.nativeElement.querySelector('#anonymous_info_wrap');
+      expect(anonWrap).toBeTruthy();
+      expect(anonWrap.querySelector('cos-tooltip')).toBeTruthy();
+
+      const demographicsSection = fixture.nativeElement.querySelector('.anonymous_info.demographics_section');
+      expect(demographicsSection).toBeTruthy();
+      expect(demographicsSection.querySelector('#demographics_age')).toBeTruthy();
+    });
   });
 });

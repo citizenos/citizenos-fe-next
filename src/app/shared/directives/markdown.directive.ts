@@ -7,6 +7,7 @@ import {
   OnDestroy,
   output,
   inject,
+  SimpleChanges,
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { marked } from 'marked';
@@ -47,6 +48,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
 
   private easymde: EasyMDE | null = null;
   private easyMDEClass: typeof EasyMDE | null = null;
+  private resizeObserver: ResizeObserver | null = null;
   private destroyed = false;
   private readonly CHAR_COUNTER_ELEMENT_CLASS_NAME = 'charCounter';
 
@@ -146,7 +148,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
       ],
       minHeight: '100px',
       element: this.el.nativeElement,
-      initialValue: this.initialValue() ?? this.item(),
+      initialValue: this.item() || this.initialValue() || '',
     };
 
     if (placeholder) {
@@ -176,16 +178,38 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
     this.easymde.codemirror.on('change', () => {
       this.itemChange.emit(this.easymde?.value() || '');
     });
+
+    const wrapper = this.easymde.codemirror.getWrapperElement();
+    if (wrapper && typeof ResizeObserver !== 'undefined') {
+      let wasHidden = wrapper.offsetHeight === 0 || wrapper.offsetWidth === 0;
+      this.resizeObserver = new ResizeObserver((entries) => {
+        const rect = entries[0]?.contentRect;
+        const isVisible = !!rect && rect.height > 0 && rect.width > 0;
+        if (isVisible && wasHidden) {
+          this.easymde?.codemirror?.refresh();
+        }
+        wasHidden = !isVisible;
+      });
+      this.resizeObserver.observe(wrapper);
+    }
   }
 
-  ngOnChanges(): void {
-    if (this.easymde && this.item() !== this.easymde.value()) {
-      this.easymde.value(this.item());
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!this.easymde) return;
+    if (changes['item']) {
+      const nextVal = this.item();
+      if (nextVal !== this.easymde.value()) {
+        this.easymde.value(nextVal);
+      }
+    } else if (changes['initialValue'] && !this.item() && !this.easymde.value() && this.initialValue()) {
+      this.easymde.value(this.initialValue()!);
     }
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     if (this.easymde) {
       this.easymde.toTextArea();
       this.easymde = null;

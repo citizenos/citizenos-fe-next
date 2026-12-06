@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, model, output } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
@@ -105,13 +105,13 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
           </div>
           <div class="mobile_show" translate="VIEWS.IDEATION_CREATE.SETTINGS_HEADING_ADVANCED_SETTINGS_DESC"></div>
 
-          <div class="radio_wrap anonymous_area ideation">
+          <div class="radio_wrap anonymous_area ideation" [class.disabled]="!canEditQuestion()">
             <div class="radio_text_wrap">
               <div class="radio_lable_wrap setting_toggle">
                 <span class="bold" translate="VIEWS.IDEATION_CREATE.LBL_ALLOW_ANONYMOUS" [translateParams]="{
                     value: (ideation().allowAnonymous ? 'TOGGLE_ON' : 'TOGGLE_OFF') | translate
                   }"></span>
-                <cos-toggle [model]="ideation().allowAnonymous" (click)="onToggleAnonymous()"></cos-toggle>
+                <cos-toggle [model]="ideation().allowAnonymous" [disabled]="!canEditQuestion()" (toggleClick)="onToggleAnonymous()"></cos-toggle>
               </div>
               <div class="radio_description">
                 <span translate="VIEWS.IDEATION_CREATE.LBL_ALLOW_ANONYMOUS_DESC"></span>
@@ -132,6 +132,9 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
                     <span>{{ 'VIEWS.IDEATION_CREATE.DEMOGRAPHICS_DATA_' + key | uppercase | translate }}</span>
                     <input
                       type="checkbox"
+                      [id]="key"
+                      [name]="key"
+                      [disabled]="!canEditQuestion()"
                       [checked]="isDemographicRequired(key)"
                       (change)="toggleDemographic(key, $event)"
                     />
@@ -146,9 +149,9 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
             <div class="radio_text_wrap">
               <div class="radio_lable_wrap setting_toggle">
                 <span class="bold" translate="VIEWS.IDEATION_CREATE.LBL_DISABLE_REPLIES" [translateParams]="{
-                    value: (ideation().disableReplies ? 'TOGGLE_ON' : 'TOGGLE_OFF') | translate
+                    value: (ideation().disableReplies ? 'TOGGLE_OFF' : 'TOGGLE_ON') | translate
                   }"></span>
-                <cos-toggle [model]="ideation().disableReplies" [disabled]="!!ideation().allowAnonymous" (click)="onToggleReplies()"></cos-toggle>
+                <cos-toggle [model]="ideation().disableReplies" [disabled]="!!ideation().allowAnonymous" (toggleClick)="onToggleReplies()"></cos-toggle>
               </div>
               <div class="radio_description">
                 <span translate="VIEWS.IDEATION_CREATE.LBL_DISABLE_REPLIES_DESC"></span>
@@ -162,25 +165,29 @@ import { DeadlinePickerComponent } from '../../../../../shared/components/deadli
                 <span class="bold" translate="VIEWS.IDEATION_CREATE.LBL_CREATE_ITEA_TEMPLATE" [translateParams]="{
                     value: (enableTemplate() ? 'TOGGLE_ON' : 'TOGGLE_OFF') | translate
                   }"></span>
-                <cos-toggle [model]="enableTemplate()" (click)="onToggleTemplate()"></cos-toggle>
+                <cos-toggle [model]="enableTemplate()" (toggleClick)="onToggleTemplate($event)"></cos-toggle>
               </div>
               <div class="radio_description">
                 <span translate="VIEWS.IDEATION_CREATE.LBL_CREATE_ITEA_TEMPLATE_DESC"></span>
               </div>
             </div>
 
-            <div class="template_area_wrap" [class.hidden]="!enableTemplate()">
-              <textarea
-                cosMarkdown
-                [limit]="0"
-                name="idea_template"
-                id="idea_template"
-                [attr.aria-label]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
-                [item]="ideation().template || ''"
-                (itemChange)="updateTemplate($event)"
-                [placeholder]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
-              ></textarea>
-            </div>
+            @if (enableTemplate()) {
+              <div class="template_area_wrap">
+                <textarea
+                  cosMarkdown
+                  [limit]="0"
+                  name="idea_template"
+                  id="idea_template"
+                  [attr.aria-label]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
+                  [item]="ideation().template || ''"
+                  [initialValue]="ideation().template || ''"
+                  class="gray_borders"
+                  (itemChange)="updateTemplate($event)"
+                  [placeholder]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
+                ></textarea>
+              </div>
+            }
           </div>
 
         </div>
@@ -201,7 +208,21 @@ export class StepIdeationSettingsComponent {
     return !status || status === this.topicService.STATUSES.draft;
   });
 
-  demographicKeys = ['age', 'gender', 'residence', 'education'];
+  demographicKeys = ['age', 'gender', 'residence'];
+  enableTemplate = signal(false);
+  private lastIdeationId: string | undefined;
+
+  constructor() {
+    effect(() => {
+      const current = this.ideation();
+      if (current.id !== this.lastIdeationId) {
+        this.lastIdeationId = current.id;
+        this.enableTemplate.set(!!current.template);
+      } else if (current.template && !this.enableTemplate()) {
+        this.enableTemplate.set(true);
+      }
+    });
+  }
 
   onQuestionChange(question: string) {
     if (!this.canEditQuestion()) return;
@@ -227,11 +248,14 @@ export class StepIdeationSettingsComponent {
   }
 
   onToggleAnonymous() {
+    if (!this.canEditQuestion()) return;
     const current = this.ideation();
+    const nextAllow = !current.allowAnonymous;
     this.ideation.update(i => ({
       ...i,
-      allowAnonymous: !current.allowAnonymous,
-      disableReplies: !current.allowAnonymous ? true : current.disableReplies
+      allowAnonymous: nextAllow,
+      disableReplies: nextAllow ? true : i.disableReplies,
+      demographicsConfig: nextAllow ? (i.demographicsConfig ?? null) : null
     }));
     this.onIdeationUpdate();
   }
@@ -245,17 +269,16 @@ export class StepIdeationSettingsComponent {
     this.onIdeationUpdate();
   }
 
-  enableTemplate(): boolean {
-    return !!this.ideation().template;
-  }
-
-  onToggleTemplate() {
-    const current = this.ideation();
-    this.ideation.update(i => ({
-      ...i,
-      template: current.template ? null : ''
-    }));
-    this.onIdeationUpdate();
+  onToggleTemplate(enabled?: boolean) {
+    const next = typeof enabled === 'boolean' ? enabled : !this.enableTemplate();
+    this.enableTemplate.set(next);
+    if (!next) {
+      this.ideation.update(i => ({
+        ...i,
+        template: ''
+      }));
+      this.onIdeationUpdate();
+    }
   }
 
   updateTemplate(content: string) {
@@ -272,18 +295,27 @@ export class StepIdeationSettingsComponent {
   }
 
   toggleDemographic(key: string, event: Event) {
+    if (!this.canEditQuestion()) return;
     const target = event.target as HTMLInputElement;
     const checked = target.checked;
-    let config = this.ideation().demographicsConfig || {};
-    
-    config = {
-      ...config,
-      [key]: { required: checked }
-    };
-    
+    const existing = this.ideation().demographicsConfig || {};
+    const nextConfig: NonNullable<Ideation['demographicsConfig']> = {};
+
+    for (const allowedKey of this.demographicKeys) {
+      if (existing[allowedKey]?.required) {
+        nextConfig[allowedKey] = { required: true };
+      }
+    }
+
+    if (checked) {
+      nextConfig[key] = { required: true };
+    } else {
+      delete nextConfig[key];
+    }
+
     this.ideation.update(i => ({
       ...i,
-      demographicsConfig: config
+      demographicsConfig: Object.keys(nextConfig).length > 0 ? nextConfig : null
     }));
     this.onIdeationUpdate();
   }

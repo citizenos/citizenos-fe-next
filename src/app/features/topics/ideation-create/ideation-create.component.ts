@@ -143,7 +143,10 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
         if (topic.ideationId && topic.ideationId !== 'undefined') {
           this.ideationService.get({ topicId: topic.id, ideationId: topic.ideationId }).subscribe({
             next: (ideation) => {
-              this.ideationModel.set(ideation);
+              this.ideationModel.set({
+                ...ideation,
+                question: (ideation.question || '').trim()
+              });
             },
             error: (err) => console.error('Failed to load ideation:', err)
           });
@@ -233,7 +236,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     switch (this.currentStep()) {
       case 'info': this.saveToSettings(); break;
       case 'settings': this.saveGroupsAndContinue(); break;
-      case 'ideation': this.currentStep.set('preview'); break;
+      case 'ideation': this.onStepChange('preview'); break;
       case 'preview': this.onPublish(); break;
     }
   }
@@ -321,22 +324,59 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     });
   }
 
+  private normalizeDemographicsConfig(
+    allowAnonymous?: boolean,
+    config?: Ideation['demographicsConfig'],
+    forUpdate = false
+  ): Ideation['demographicsConfig'] {
+    if (!allowAnonymous || !config) {
+      return forUpdate ? {} : null;
+    }
+
+    const allowedKeys = ['age', 'gender', 'residence'];
+    const normalized: NonNullable<Ideation['demographicsConfig']> = {};
+    for (const key of allowedKeys) {
+      if (config[key]?.required === true) {
+        normalized[key] = { required: true };
+      }
+    }
+
+    if (Object.keys(normalized).length === 0) {
+      return forUpdate ? {} : null;
+    }
+    return normalized;
+  }
+
+  private buildIdeationPayload(topicId: string, forUpdate: boolean) {
+    const current = this.ideationModel();
+    return {
+      ...current,
+      topicId,
+      question: (current.question || '').trim(),
+      template: current.template ?? '',
+      demographicsConfig: this.normalizeDemographicsConfig(current.allowAnonymous, current.demographicsConfig, forUpdate)
+    };
+  }
+
   saveAsDraft() {
     const t = this.topicModel();
     if (!t.id) return;
     this.isLoading.set(true);
-    this.topicService.patch(t).subscribe({
-      next: () => {
-        const payload = {
-          ...this.ideationModel(),
-          topicId: t.id || '',
-          question: (this.ideationModel().question || '').trim()
-        };
-        if (payload.id && payload.id !== 'undefined') {
-          this.ideationService.update(payload).pipe(take(1)).subscribe();
-        } else if (payload.question && payload.question.trim().length > 0) {
-          this.ideationService.save(payload).pipe(take(1)).subscribe();
+    this.topicService.patch(t).pipe(
+      take(1),
+      switchMap(() => {
+        const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
+        const payload = this.buildIdeationPayload(t.id || '', hasId);
+        if (hasId) {
+          return this.ideationService.update(payload).pipe(take(1));
         }
+        if (payload.question.length > 0) {
+          return this.ideationService.save(payload).pipe(take(1));
+        }
+        return of(null);
+      })
+    ).subscribe({
+      next: () => {
         this.isLoading.set(false);
         this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
@@ -353,32 +393,33 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     const t = this.topicModel();
     if (!t.id) return;
     this.isLoading.set(true);
-    this.topicService.patch({ ...t, status: 'ideation' }).subscribe({
-      next: (savedTopic) => {
-        const payload = {
-          ...this.ideationModel(),
-          topicId: t.id || '',
-          question: (this.ideationModel().question || '').trim()
-        };
-        const request$ = payload.id && payload.id !== 'undefined'
-          ? this.ideationService.update(payload)
-          : this.ideationService.save(payload);
+    const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
+    const payload = this.buildIdeationPayload(t.id, hasId);
+    const ideationRequest$ = hasId
+      ? this.ideationService.update(payload)
+      : this.ideationService.save(payload);
 
-        request$.pipe(take(1)).subscribe({
-          next: () => {
-            this.isLoading.set(false);
-            this.notification.showRaw('success', 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE');
-            this.hasChanges.set(false);
-            this.dialog.open(TopicInviteDialogComponent, {
-              data: { topic: savedTopic }
-            }).afterClosed().subscribe(() => {
-              this.router.navigate(['/topics', savedTopic.id]);
-            });
-          },
-          error: () => {
-            this.isLoading.set(false);
-            this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_PUBLISH_FAILED');
-          }
+    ideationRequest$.pipe(
+      take(1),
+      switchMap((savedIdeation) => {
+        if (savedIdeation) {
+          this.ideationModel.set({
+            ...this.ideationModel(),
+            ...savedIdeation,
+            question: (savedIdeation.question || '').trim()
+          });
+        }
+        return this.topicService.patch({ ...t, status: 'ideation' }).pipe(take(1));
+      })
+    ).subscribe({
+      next: (savedTopic) => {
+        this.isLoading.set(false);
+        this.notification.showRaw('success', 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE');
+        this.hasChanges.set(false);
+        this.dialog.open(TopicInviteDialogComponent, {
+          data: { topic: savedTopic }
+        }).afterClosed().subscribe(() => {
+          this.router.navigate(['/topics', savedTopic.id]);
         });
       },
       error: () => {

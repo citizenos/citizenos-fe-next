@@ -32,7 +32,8 @@
 
       <div class="form_header_actions">
         @if (ideation().allowAnonymous) {
-          <div id="anonymous_info_wrap" translate="COMPONENTS.ADD_IDEA.FOOTER_FORM_ANONYMOUS_INFO">
+          <div id="anonymous_info_wrap">
+            {{ 'COMPONENTS.ADD_IDEA.FOOTER_FORM_ANONYMOUS_INFO' | translate }}
             <cos-tooltip [title]="'COMPONENTS.ADD_IDEA.TOOLTIP_ANONYMOUS_TITLE' | translate" [description]="'COMPONENTS.ADD_IDEA.TOOLTIP_ANONYMOUS_DESCRIPTION' | translate"></cos-tooltip>
           </div>
         }
@@ -172,7 +173,7 @@
         <textarea cosMarkdown name="description" formControlName="description"
           [cosMarkdownTranslateCharacterStatusKey]="'COMPONENTS.ADD_IDEA.IDEA_TYPE_CHARACTER_LIMIT'" id="idea_description"
           [attr.aria-label]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate"
-          [item]="ideaForm.get('description')?.value || ''" class="gray_borders" (itemChange)="updateText($event)"
+          [item]="description()" class="gray_borders" (itemChange)="updateText($event)"
           [initialValue]="ideation().template || ''" [placeholder]="'COMPONENTS.ADD_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA' | translate" 
           [class.error_input]="ideaForm.get('description')?.invalid && ideaForm.get('description')?.touched" 
           [limit]="ideaMaxLength()" [class.expanded]="toggleExpand()"></textarea>

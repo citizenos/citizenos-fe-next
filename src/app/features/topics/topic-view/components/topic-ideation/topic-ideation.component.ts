@@ -261,7 +261,10 @@ export class TopicIdeationComponent {
     return this.selectedAge().map(Number).sort((a, b) => a - b).join(', ');
   });
 
-  isCountryEstonia = computed(() => this.topic().country === 'ee');
+  isCountryEstonia = computed(() => {
+    const country = this.topic().country?.toLowerCase();
+    return country === 'ee' || country === 'estonia';
+  });
   
   hasDemograficsField = computed(() => {
     const config = this.ideation().demographicsConfig;
