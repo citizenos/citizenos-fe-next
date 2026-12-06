@@ -27,6 +27,7 @@ const mockTopic = { id: 'topic-1', title: 'Existing Topic', visibility: 'public'
 const mockTopicService = {
   get: vi.fn(),
   patch: vi.fn(),
+  readDescription: vi.fn(),
   canEditDescription: vi.fn().mockReturnValue(true),
   canDelete: vi.fn().mockReturnValue(true),
   STATUSES: { draft: 'draft', inProgress: 'inProgress', ideation: 'ideation', voting: 'voting' }
@@ -51,6 +52,7 @@ describe('TopicEditComponent', () => {
     mockTopicService.canDelete.mockReturnValue(true);
     mockDialogService.open.mockReturnValue(mockDialogRef);
     mockTopicService.patch.mockReturnValue(of(mockTopic));
+    mockTopicService.readDescription.mockReturnValue(of({ description: '' }));
     mockUploadService.upload.mockReturnValue(of(null));
     mockMemberUserService.loadItems.mockReturnValue(of([]));
     mockInviteUserService.loadItems.mockReturnValue(of([]));
@@ -195,5 +197,46 @@ describe('TopicEditComponent', () => {
     });
     component.ngOnInit();
     expect(mockTopicService.get).toHaveBeenCalledWith('topic-parent-1');
+  });
+
+  it('saveIdeation normalizes demographicsConfig and template before updating', () => {
+    component.topic.set({ ...mockTopic, id: 'topic-1', ideationId: 'ideation-1' } as unknown as Topic);
+    component.ideation.set({
+      id: 'ideation-1',
+      allowAnonymous: true,
+      demographicsConfig: { age: { required: true }, gender: { required: false }, education: { required: true } },
+      template: null
+    });
+    mockIdeationService.update.mockReturnValue(of({}));
+
+    component.saveIdeation();
+
+    expect(mockIdeationService.update).toHaveBeenCalledWith(expect.objectContaining({
+      topicId: 'topic-1',
+      template: '',
+      demographicsConfig: { age: { required: true } }
+    }));
+  });
+
+  it('publishTopic sends normalized demographicsConfig when updating ideation', () => {
+    const ideationTopic = { ...mockTopic, id: 'topic-1', status: 'ideation', ideationId: 'ideation-1', discussionId: undefined };
+    mockTopicService.patch.mockReturnValue(of(ideationTopic));
+    mockIdeationService.update.mockReturnValue(of({}));
+
+    component.topic.set(ideationTopic as unknown as Topic);
+    component.ideation.set({
+      id: 'ideation-1',
+      allowAnonymous: false,
+      demographicsConfig: { age: { required: true } },
+      template: null
+    });
+
+    component.publishTopic();
+
+    expect(mockIdeationService.update).toHaveBeenCalledWith(expect.objectContaining({
+      topicId: 'topic-1',
+      template: '',
+      demographicsConfig: {}
+    }));
   });
 });

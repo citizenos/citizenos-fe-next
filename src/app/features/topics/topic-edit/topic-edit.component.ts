@@ -454,7 +454,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
           const voteData = { ...v, id: v.id || savedTopic.voteId, topicId: savedTopic.id, description: v.question };
           sideOps['vote'] = this.voteService.update(voteData).pipe(catchError(() => of(null)));
         } else if (savedTopic.ideationId && idea && Object.keys(idea).length > 0) {
-          sideOps['ideation'] = this.ideationService.update({ ...idea, topicId: savedTopic.id }).pipe(catchError(() => of(null)));
+          sideOps['ideation'] = this.ideationService.update(this.buildIdeationUpdatePayload(savedTopic.id)).pipe(catchError(() => of(null)));
         } else if (disc.question && (!savedTopic.status || [this.topicService.STATUSES.draft, this.topicService.STATUSES.inProgress].includes(savedTopic.status))) {
           const discSave$ = savedTopic.discussionId
             ? this.discussionService.update(savedTopic.id, savedTopic.discussionId, disc)
@@ -488,22 +488,49 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     });
   }
 
+  private normalizeDemographicsConfig(
+    allowAnonymous?: boolean,
+    config?: Ideation['demographicsConfig']
+  ): NonNullable<Ideation['demographicsConfig']> {
+    if (!allowAnonymous || !config) {
+      return {};
+    }
+
+    const allowedKeys = ['age', 'gender', 'residence'];
+    const normalized: NonNullable<Ideation['demographicsConfig']> = {};
+    for (const key of allowedKeys) {
+      if (config[key]?.required === true) {
+        normalized[key] = { required: true };
+      }
+    }
+    return normalized;
+  }
+
+  private buildIdeationUpdatePayload(topicId: string) {
+    const idea = this.ideation();
+    return {
+      ...idea,
+      topicId,
+      template: idea.template ?? '',
+      demographicsConfig: this.normalizeDemographicsConfig(idea.allowAnonymous, idea.demographicsConfig)
+    };
+  }
+
   saveIdeation() {
     const t = this.topic();
-    const _i = this.ideation();
     if (!t.id || !t.ideationId) {
-      this.currentStep.set('preview');
+      this.onStepChange('preview');
       return;
     }
     this.isLoading.set(true);
-    this.ideationService.update({ ...this.ideation(), topicId: t.id || '' }).pipe(take(1)).subscribe({
+    this.ideationService.update(this.buildIdeationUpdatePayload(t.id)).pipe(take(1)).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.currentStep.set('preview');
+        this.onStepChange('preview');
       },
       error: () => {
         this.isLoading.set(false);
-        this.currentStep.set('preview');
+        this.onStepChange('preview');
       }
     });
   }

@@ -8,11 +8,11 @@ import { Topic } from '../../../core/interfaces/topic';
 import { TopicIdeationService } from '../../../core/services/topic-ideation.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 const mockTopic = { id: 'topic-1', title: 'Test', visibility: 'private', status: 'draft', categories: [] };
 const mockIdeation = { id: 'ideation-1', question: '', allowAnonymous: false, disableReplies: false };
-const mockTopicService = { save: vi.fn(), patch: vi.fn(), loadTopic: vi.fn(), delete: vi.fn().mockReturnValue(of({})), LEVELS: { admin: 'admin', edit: 'edit', read: 'read' } };
+const mockTopicService = { save: vi.fn(), patch: vi.fn(), loadTopic: vi.fn(), readDescription: vi.fn(), delete: vi.fn().mockReturnValue(of({})), LEVELS: { admin: 'admin', edit: 'edit', read: 'read' } };
 const mockIdeationService = { save: vi.fn(), update: vi.fn(), get: vi.fn() };
 const mockUploadService = { upload: vi.fn() };
 const mockNotificationService = { success: vi.fn(), showRaw: vi.fn() };
@@ -25,6 +25,7 @@ describe('IdeationCreateComponent (business logic)', () => {
     mockTopicService.save.mockReturnValue(of(mockTopic));
     mockTopicService.patch.mockReturnValue(of(mockTopic));
     mockTopicService.loadTopic.mockReturnValue(of(mockTopic));
+    mockTopicService.readDescription.mockReturnValue(of({ description: '' }));
     mockIdeationService.save.mockReturnValue(of(mockIdeation));
     mockIdeationService.update.mockReturnValue(of(mockIdeation));
     mockIdeationService.get.mockReturnValue(of(mockIdeation));
@@ -70,11 +71,85 @@ describe('IdeationCreateComponent (business logic)', () => {
     expect(component.ideationModel().question).toBe('What do you think?');
   });
 
-  it('onPublish patches topic with ideation status', () => {
+  it('onPublish updates ideation FIRST while draft, then patches topic with ideation status', () => {
+    const callOrder: string[] = [];
+    mockIdeationService.update.mockImplementation(() => {
+      callOrder.push('ideation.update');
+      return of(mockIdeation);
+    });
+    mockTopicService.patch.mockImplementation(() => {
+      callOrder.push('topic.patch');
+      return of({ ...mockTopic, status: 'ideation' });
+    });
+
     component.topicModel.set({ ...mockTopic });
-    component.ideationModel.set({ id: 'ideation-1', question: 'A question' });
+    component.ideationModel.set({
+      id: 'ideation-1',
+      question: ' A question ',
+      allowAnonymous: true,
+      disableReplies: true,
+      template: 'Idea template',
+      demographicsConfig: {
+        age: { required: true },
+        gender: { required: false },
+        education: { required: true }
+      }
+    });
+
     component.onPublish();
+
+    expect(callOrder).toEqual(['ideation.update', 'topic.patch']);
+    expect(mockIdeationService.update).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'ideation-1',
+      topicId: 'topic-1',
+      question: 'A question',
+      allowAnonymous: true,
+      template: 'Idea template',
+      demographicsConfig: { age: { required: true } }
+    }));
     expect(mockTopicService.patch).toHaveBeenCalledWith(expect.objectContaining({ status: 'ideation' }));
+  });
+
+  it('saveAsDraft waits for ideation update and normalizes demographicsConfig and template', () => {
+    const ideationSubject = new Subject<typeof mockIdeation>();
+    mockIdeationService.update.mockReturnValue(ideationSubject.asObservable());
+
+    component.topicModel.set({ ...mockTopic });
+    component.ideationModel.set({
+      id: 'ideation-1',
+      question: 'Draft Q',
+      allowAnonymous: false,
+      demographicsConfig: { age: { required: true } },
+      template: null
+    });
+    component.hasChanges.set(true);
+
+    component.saveAsDraft();
+
+    expect(mockTopicService.patch).toHaveBeenCalled();
+    expect(mockIdeationService.update).toHaveBeenCalledWith(expect.objectContaining({
+      template: '',
+      demographicsConfig: {}
+    }));
+    expect(component.hasChanges()).toBe(true);
+
+    ideationSubject.next(mockIdeation);
+    ideationSubject.complete();
+
+    expect(component.hasChanges()).toBe(false);
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('loadExistingTopic trims ideation question', () => {
+    mockTopicService.loadTopic.mockReturnValue(of({ ...mockTopic, ideationId: 'ideation-1' }));
+    (mockTopicService as unknown as { get: ReturnType<typeof vi.fn> }).get = vi.fn().mockReturnValue(
+      of({ ...mockTopic, ideationId: 'ideation-1' })
+    );
+    mockIdeationService.get.mockReturnValue(of({ ...mockIdeation, question: '  Trimmed Question  ' }));
+
+    (component as unknown as { loadExistingTopic: (id: string) => void }).loadExistingTopic('topic-1');
+
+    expect(component.ideationModel().question).toBe('Trimmed Question');
   });
 
   it('removeChanges deletes topic only if isEagerlyCreated is true', () => {

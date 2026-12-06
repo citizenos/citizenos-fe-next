@@ -282,7 +282,7 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
 
   getDemographicValues(): Record<string, string> | null {
     const config = this.ideation()?.demographicsConfig;
-    if (!config) return null;
+    if (!config || Object.keys(config).length === 0) return null;
 
     const prefix = "other: ";
     const demographics: Record<string, string> = {};

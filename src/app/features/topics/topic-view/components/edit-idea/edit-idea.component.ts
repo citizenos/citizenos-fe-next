@@ -142,7 +142,10 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
     value: v,
   }));
 
-  isCountryEstonia = computed(() => this.topic().country === 'Estonia');
+  isCountryEstonia = computed(() => {
+    const country = this.topic().country?.toLowerCase();
+    return country === 'ee' || country === 'estonia';
+  });
 
   demographicValues = signal<Record<string, string>>({});
 
@@ -337,7 +340,7 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
 
   buildDemographics(): Record<string, string> | null {
     const config = this.ideation()?.demographicsConfig;
-    if (!config) return null;
+    if (!config || Object.keys(config).length === 0) return null;
 
     const prefix = 'other: ';
     const result: Record<string, string> = {};
