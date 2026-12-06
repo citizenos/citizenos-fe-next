@@ -141,7 +141,7 @@ export class TopicDiscussionComponent {
         count: node.replies?.count ?? 0,
         rows: (node.replies?.rows ?? []).map(cloneArg)
       },
-      children: []
+      children: undefined
     });
 
     const results: Argument[] = this.arguments().map(cloneArg);
@@ -157,7 +157,8 @@ export class TopicDiscussionComponent {
             countTree(parentNode, reply);
             const replyClone: Argument = {
               ...reply,
-              replies: { count: 0, rows: [] }
+              replies: { count: 0, rows: [] },
+              children: undefined
             };
             if (!parentNode.children) {
               parentNode.children = [];
@@ -186,6 +187,9 @@ export class TopicDiscussionComponent {
         row.replies.count = row.replies.rows?.length || 0;
         row.replies.rows?.forEach((reply) => {
           if (reply.children?.length) {
+            reply.children.sort((a, b) =>
+              new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
+            );
             row.replies!.count += reply.children.length;
           }
         });

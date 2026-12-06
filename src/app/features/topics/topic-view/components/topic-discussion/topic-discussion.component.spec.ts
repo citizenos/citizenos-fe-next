@@ -288,4 +288,72 @@ describe('TopicDiscussionComponent', () => {
     const argumentsWrap = fixture.nativeElement.querySelector('.arguments_wrap');
     expect(argumentsWrap).toBeTruthy();
   });
+
+  it('flattenedArguments preserves top-level replies, flattens nested replies chronologically, and renders replies on show-replies click', () => {
+    const level3Reply: Argument = {
+      id: 'reply-3',
+      type: 'reply',
+      text: 'Level 3 reply',
+      parent: { id: 'reply-2', version: 0 },
+      creator: { id: 'u4', name: 'Dave' },
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false }, count: 0 },
+      replies: { count: 0, rows: [] },
+      edits: { '0': { text: 'Level 3 reply', createdAt: '2024-01-03T10:00:00Z' } },
+      createdAt: '2024-01-03T10:00:00Z',
+    };
+    const level2Reply: Argument = {
+      id: 'reply-2',
+      type: 'reply',
+      text: 'Level 2 reply',
+      parent: { id: 'reply-1', version: 0 },
+      creator: { id: 'u3', name: 'Carol' },
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false }, count: 0 },
+      replies: { count: 1, rows: [level3Reply] },
+      edits: { '0': { text: 'Level 2 reply', createdAt: '2024-01-02T10:00:00Z' } },
+      createdAt: '2024-01-02T10:00:00Z',
+    };
+    const level1Reply: Argument = {
+      id: 'reply-1',
+      type: 'reply',
+      text: 'Level 1 reply',
+      parent: { id: 'arg-1', version: 0 },
+      creator: { id: 'u2', name: 'Bob' },
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false }, count: 0 },
+      replies: { count: 1, rows: [level2Reply] },
+      edits: { '0': { text: 'Level 1 reply', createdAt: '2024-01-01T12:00:00Z' } },
+      createdAt: '2024-01-01T12:00:00Z',
+    };
+    const topArg: Argument = {
+      id: 'arg-1',
+      type: 'pro',
+      subject: 'Pro subject',
+      text: 'Top level text',
+      creator: { id: 'u1', name: 'Alice' },
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false }, count: 0 },
+      replies: { count: 1, rows: [level1Reply] },
+      edits: { '0': { subject: 'Pro subject', text: 'Top level text', createdAt: '2024-01-01T10:00:00Z' } },
+      createdAt: '2024-01-01T10:00:00Z',
+    };
+
+    mockArgumentService.items.set([topArg]);
+    TestBed.flushEffects();
+    fixture.detectChanges();
+
+    const flattened = component.flattenedArguments();
+    expect(flattened.length).toBe(1);
+    expect(flattened[0].children).toBeUndefined();
+    expect(flattened[0].replies?.count).toBe(3);
+    expect(flattened[0].replies?.rows[0].children?.map(c => c.id)).toEqual(['reply-2', 'reply-3']);
+    expect(flattened[0].replies?.rows[0].children?.[0].children).toBeUndefined();
+
+    const showRepliesBtn = fixture.nativeElement.querySelector('.btn_ghost_reply_argument') as HTMLButtonElement;
+    expect(showRepliesBtn).toBeTruthy();
+    showRepliesBtn.click();
+    fixture.detectChanges();
+
+    const content = fixture.nativeElement.textContent;
+    expect(content).toContain('Level 1 reply');
+    expect(content).toContain('Level 2 reply');
+    expect(content).toContain('Level 3 reply');
+  });
 });
