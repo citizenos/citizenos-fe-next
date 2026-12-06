@@ -140,19 +140,21 @@
     }
 
     @if (showReplies()) {
-    <div class="replies_wrap" [class]="(root()?.type || argument().type) + ' ' + argument().type">
-      @let iterArray = argument().children || argument().replies?.rows || [];
-      @for (reply of iterArray; track reply.id; let last = $last) {
-      <div class="reply_container">
-        <div class="reply_referer"></div>
-        @if (!last) {
-        <div class="reply_more"></div>
+      @let iterArray = argument().children?.length ? argument().children! : (argument().replies?.rows || []);
+      @if (iterArray.length > 0) {
+      <div class="replies_wrap" [class]="(root()?.type || argument().type) + ' ' + argument().type">
+        @for (reply of iterArray; track reply.id; let last = $last) {
+        <div class="reply_container">
+          <div class="reply_referer"></div>
+          @if (!last) {
+          <div class="reply_more"></div>
+          }
+          <cos-argument [argument]="reply" [topicId]="topicId()" [discussionId]="discussionId()"
+            [root]="root() || argument()" [showReplies]="showReplies()" (deleted)="deleted.emit()"></cos-argument>
+        </div>
         }
-        <cos-argument [argument]="reply" [topicId]="topicId()" [discussionId]="discussionId()"
-          [root]="root() || argument()" [showReplies]="showReplies()" (deleted)="deleted.emit()"></cos-argument>
       </div>
       }
-    </div>
     }
   </div>
 </div>

@@ -105,4 +105,79 @@ describe('ArgumentComponent', () => {
     expect(mockAuthDialog.openLogin).toHaveBeenCalled();
     expect(component.showReplyForm()).toBe(true);
   });
+
+  it('displays replies from replies.rows when clicking show replies even if children is empty array', () => {
+    const reply: Argument = {
+      id: 'reply-1',
+      type: 'reply',
+      text: 'First reply body',
+      parent: { id: 'arg-1', version: 0 },
+      creator: { id: 'u2', name: 'Bob' },
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false }, count: 0 },
+      replies: { rows: [], count: 0 },
+      edits: { '0': { text: 'First reply body', createdAt: '2024-01-02' } },
+      createdAt: '2024-01-02',
+      deletedAt: null,
+    };
+
+    fixture.componentRef.setInput('argument', {
+      ...mockArgument,
+      children: [],
+      replies: { count: 1, rows: [reply] },
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.replies_wrap')).toBeNull();
+
+    const showRepliesBtn = fixture.nativeElement.querySelector('.btn_ghost_reply_argument') as HTMLButtonElement;
+    expect(showRepliesBtn).toBeTruthy();
+    showRepliesBtn.click();
+    fixture.detectChanges();
+
+    const repliesWrap = fixture.nativeElement.querySelector('.replies_wrap');
+    expect(repliesWrap).toBeTruthy();
+    expect(repliesWrap.textContent).toContain('First reply body');
+  });
+
+  it('renders nested children on level-1 reply when showReplies is true and omits empty .replies_wrap on leaf reply', () => {
+    const leafChild: Argument = {
+      id: 'reply-2',
+      type: 'reply',
+      text: 'Nested leaf reply',
+      parent: { id: 'reply-1', version: 0 },
+      creator: { id: 'u3', name: 'Carol' },
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false }, count: 0 },
+      replies: { rows: [], count: 0 },
+      edits: { '0': { text: 'Nested leaf reply', createdAt: '2024-01-03' } },
+      createdAt: '2024-01-03',
+      deletedAt: null,
+    };
+
+    const level1Reply: Argument = {
+      id: 'reply-1',
+      type: 'reply',
+      text: 'Level 1 reply',
+      parent: { id: 'arg-1', version: 0 },
+      creator: { id: 'u2', name: 'Bob' },
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false }, count: 0 },
+      replies: { rows: [], count: 0 },
+      children: [leafChild],
+      edits: { '0': { text: 'Level 1 reply', createdAt: '2024-01-02' } },
+      createdAt: '2024-01-02',
+      deletedAt: null,
+    };
+
+    fixture.componentRef.setInput('argument', {
+      ...mockArgument,
+      replies: { count: 2, rows: [level1Reply] },
+    });
+    fixture.componentRef.setInput('showReplies', true);
+    fixture.detectChanges();
+
+    const wraps = fixture.nativeElement.querySelectorAll('.replies_wrap');
+    // Outer wrap (arg-1 -> reply-1) + level-1 wrap (reply-1 -> reply-2); leaf reply-2 should NOT render an empty wrap
+    expect(wraps.length).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain('Level 1 reply');
+    expect(fixture.nativeElement.textContent).toContain('Nested leaf reply');
+  });
 });
