@@ -1,10 +1,11 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 
-import { Component, input, output, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, inject, signal, OnInit, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { take } from 'rxjs';
+import { take, timer } from 'rxjs';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -32,7 +33,7 @@ import { EditIdeaComponent } from '../edit-idea/edit-idea.component';
   templateUrl: './ideabox.component.html',
   styleUrls: ['./ideabox.component.scss'],
 })
-export class IdeaboxComponent {
+export class IdeaboxComponent implements OnInit {
   idea = input.required<Idea>();
   topic = input.required<Topic>();
   ideation = input.required<Ideation>();
@@ -46,22 +47,27 @@ export class IdeaboxComponent {
   private router = inject(Router);
   private translate = inject(TranslateService);
   private authDialog = inject(AuthDialogService);
+  private destroyRef = inject(DestroyRef);
   userStore = inject(UserStore);
 
   IdeaStatus = IdeaStatus;
   showReplies = signal(false);
   showReplyInput = signal(false);
   replies = signal<IdeaComment[]>([]);
+  isNew = signal(false);
+
+  ngOnInit(): void {
+    if (new Date().getTime() - new Date(this.idea().createdAt).getTime() < 5000) {
+      this.isNew.set(true);
+      timer(2000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.isNew.set(false);
+      });
+    }
+  }
 
   isDraft() {
     return this.idea().status === IdeaStatus.draft;
   }
-
-  isNew = computed(() => {
-    const createdAt = new Date(this.idea().createdAt);
-    const now = new Date();
-    return (now.getTime() - createdAt.getTime()) < 24 * 60 * 60 * 1000;
-  });
 
   isEdited() {
     const edits = this.idea().edits;

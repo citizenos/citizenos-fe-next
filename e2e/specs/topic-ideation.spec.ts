@@ -992,11 +992,11 @@ test.describe('Topic Ideation - Mobile Idea View, Collapsible Replies, Reply Act
       initialReplies: mobileMockReplies,
     });
 
-    // 2. Verify mobile ideabox card dimensions (288px width, 244px height)
+    // 2. Verify mobile ideabox card dimensions (288px width, 280px height)
     const ideaCard = page.locator('.ideas_wrap app-ideabox .idea').filter({ hasText: 'Community Solar Cooperative' });
     await expect(ideaCard).toBeVisible();
     await expect(ideaCard).toHaveCSS('width', '288px');
-    await expect(ideaCard).toHaveCSS('height', '244px');
+    await expect(ideaCard).toHaveCSS('height', '280px');
 
     // 3. Open Idea Dialog by clicking the ideabox card
     await ideaCard.click();

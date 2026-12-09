@@ -1,8 +1,10 @@
 import { provideRouter, Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { runInInjectionContext, EnvironmentInjector, signal } from '@angular/core';
 import { IdeaboxComponent } from './ideabox.component';
+import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
@@ -212,6 +214,90 @@ describe('IdeaboxComponent', () => {
           moderatedReasonType: 'spam'
         }
       }
+    });
+  });
+
+  describe('DOM & legacy layout parity', () => {
+    function renderComp(ideaOverride?: Partial<Idea>, isAuth = true) {
+      mockUserStore.isAuthenticated.mockReturnValue(isAuth);
+      const fixture = TestBed.createComponent(IdeaboxComponent);
+      fixture.componentRef.setInput('idea', ideaOverride ? { ...mockIdea, ...ideaOverride } : mockIdea);
+      fixture.componentRef.setInput('topic', mockTopic);
+      fixture.componentRef.setInput('ideation', mockIdeation);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    it('renders .like_wrap inside .idea_header_left and omits .like_pill_wrap in .idea_content', () => {
+      const fixture = renderComp();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.idea_header .idea_header_left .like_wrap')).toBeTruthy();
+      expect(el.querySelector('.idea_content .like_pill_wrap')).toBeNull();
+    });
+
+    it('switches bookmark icon between ideabox-icon-3-legacy and ideabox-icon-4-legacy', () => {
+      const fixture = renderComp({ favourite: false });
+      const getBookmarkIconName = () =>
+        (fixture.debugElement.query(By.css('.bookmark cos-icon')).componentInstance as IconComponent).name();
+      expect(getBookmarkIconName()).toBe('ideabox-icon-3-legacy');
+
+      fixture.componentRef.setInput('idea', { ...mockIdea, favourite: true });
+      fixture.detectChanges();
+      expect(getBookmarkIconName()).toBe('ideabox-icon-4-legacy');
+    });
+
+    it('switches like icon and .selected class based on votes.up.selected', () => {
+      const fixture = renderComp({
+        votes: { up: { count: 2, selected: false }, down: { count: 0, selected: false }, count: 2 } as Idea['votes']
+      });
+      const getLikeIconName = () =>
+        (fixture.debugElement.query(By.css('.btn_idea_like cos-icon')).componentInstance as IconComponent).name();
+      let likeWrap = fixture.nativeElement.querySelector('.like_wrap');
+      expect(likeWrap.classList.contains('selected')).toBe(false);
+      expect(getLikeIconName()).toBe('thumbs-up-legacy');
+
+      fixture.componentRef.setInput('idea', {
+        ...mockIdea,
+        votes: { up: { count: 3, selected: true }, down: { count: 0, selected: false }, count: 3 }
+      });
+      fixture.detectChanges();
+      likeWrap = fixture.nativeElement.querySelector('.like_wrap');
+      expect(likeWrap.classList.contains('selected')).toBe(true);
+      expect(getLikeIconName()).toBe('thumbs-up-filled-legacy');
+    });
+
+    it('sets isNew() false for older ideas and flashes true for 2000ms for brand-new ideas', () => {
+      vi.useFakeTimers();
+      try {
+        const now = new Date('2026-01-01T12:00:00Z');
+        vi.setSystemTime(now);
+
+        const oldFixture = renderComp({ createdAt: new Date(now.getTime() - 10_000).toISOString() });
+        expect(oldFixture.componentInstance.isNew()).toBe(false);
+        expect(oldFixture.nativeElement.querySelector('.idea').classList.contains('new')).toBe(false);
+
+        const newFixture = renderComp({ createdAt: new Date(now.getTime() - 1000).toISOString() });
+        expect(newFixture.componentInstance.isNew()).toBe(true);
+        expect(newFixture.nativeElement.querySelector('.idea').classList.contains('new')).toBe(true);
+
+        vi.advanceTimersByTime(2000);
+        newFixture.detectChanges();
+        expect(newFixture.componentInstance.isNew()).toBe(false);
+        expect(newFixture.nativeElement.querySelector('.idea').classList.contains('new')).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('renders draft_label and DRAFT_UPDATED_AT and hides like_wrap/avatar/bookmark in draft mode', () => {
+      const fixture = renderComp({ status: IdeaStatus.draft });
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.idea')?.classList.contains('draft')).toBe(true);
+      expect(el.querySelector('.draft_label')).toBeTruthy();
+      expect(el.querySelector('.like_wrap')).toBeNull();
+      expect(el.querySelector('.avatar')).toBeNull();
+      expect(el.querySelector('.bookmark')).toBeNull();
+      expect(el.querySelector('.idea_footer .date')?.textContent).toContain('COMPONENTS.IDEABOX.DRAFT_UPDATED_AT');
     });
   });
 });
