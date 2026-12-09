@@ -8,7 +8,7 @@ import { TopicService } from '../../../core/services/topic.service';
 import { TopicIdeationService } from '../../../core/services/topic-ideation.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { Topic } from '../../../core/interfaces/topic';
+import { Topic, TopicAttachment, TopicGroup } from '../../../core/interfaces/topic';
 import { Ideation } from '../../../core/interfaces/ideation';
 import { StepConfig } from '../../../shared/components/step-navigator/step-navigator.component';
 import { CreateWizardShellComponent } from '../../../shared/components/create-wizard-shell/create-wizard-shell.component';
@@ -16,14 +16,18 @@ import { StepTopicInfoComponent } from '../topic-create/components/step-topic-in
 import { StepTopicSettingsComponent } from '../topic-create/components/step-topic-settings/step-topic-settings.component';
 import { StepIdeationSettingsComponent } from './components/step-ideation-settings/step-ideation-settings.component';
 import { StepTopicPreviewComponent } from '../topic-create/components/step-topic-preview/step-topic-preview.component';
-import { take, of, forkJoin, catchError, switchMap } from 'rxjs';
+import { take, of, forkJoin, catchError, switchMap, map, Observable } from 'rxjs';
 import { TopicMemberUser, TopicMemberUserService } from '../../../core/services/topic-member-user.service';
 import { TopicInvite, TopicInviteUserService } from '../../../core/services/topic-invite-user.service';
+import { TopicAttachmentService } from '../../../core/services/topic-attachment.service';
+import { TopicMemberGroupService, TopicMemberGroup as TopicServiceMemberGroup } from '../../../core/services/topic-member-group.service';
 import { GroupMemberTopicService } from '../../../core/services/group-member-topic.service';
 import { TopicMemberGroup } from '../../../shared/components/topic-settings-panel/topic-settings-panel.component';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { TopicInviteDialogComponent } from '../topic-view/components/topic-invite-dialog/topic-invite-dialog.component';
 import { MemberEditorsPanelComponent } from '../../../shared/components/member-editors-panel/member-editors-panel.component';
+import { TopicInfoSidebarComponent } from '../topic-view/components/topic-info-sidebar/topic-info-sidebar.component';
+import { AnyPipe } from '../../../shared/pipes/any.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { PendingChangesComponent } from '../../../core/guards/pending-changes.guard';
 
@@ -39,7 +43,9 @@ export type IdeationCreateStep = 'info' | 'settings' | 'ideation' | 'preview';
     StepTopicSettingsComponent,
     StepIdeationSettingsComponent,
     StepTopicPreviewComponent,
-    MemberEditorsPanelComponent
+    MemberEditorsPanelComponent,
+    TopicInfoSidebarComponent,
+    AnyPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ideation-create.component.html',
@@ -59,6 +65,8 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   private notification = inject(NotificationService);
   private memberUserService = inject(TopicMemberUserService);
   private inviteUserService = inject(TopicInviteUserService);
+  private topicAttachmentService = inject(TopicAttachmentService);
+  private topicMemberGroupService = inject(TopicMemberGroupService);
   private groupMemberTopicService = inject(GroupMemberTopicService);
   private dialog = inject(DialogService);
   private location = inject(Location);
@@ -71,9 +79,11 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   ];
 
   currentStep = signal<IdeationCreateStep>('info');
+  imageFile = signal<File | null>(null);
   isLoading = signal(false);
   hasChanges = signal(false);
   isEagerlyCreated = signal(false);
+  isNew = computed(() => !this.topicModel().status || this.topicModel().status === 'draft');
 
   topicModel = signal<Partial<Topic>>({
     title: '',
@@ -120,6 +130,39 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     }
   });
   invites = computed(() => this.invitesResource.value() ?? []);
+
+  private attachmentsResource = rxResource<TopicAttachment[], string | undefined>({
+    params: () => this.topicModel().id,
+    stream: ({ params: id }: { params: string | undefined }) => {
+      if (id) {
+        return this.topicAttachmentService.getItems({ topicId: id, page: 1, limit: 100, offset: 0 }).pipe(
+          map(res => res.rows),
+          catchError(() => of([]))
+        );
+      }
+      return of([]);
+    }
+  });
+  attachments = computed(() => this.attachmentsResource.value() ?? []);
+
+  private topicGroupsResource = rxResource<TopicServiceMemberGroup[], string | undefined>({
+    params: () => this.topicModel().id,
+    stream: ({ params: id }: { params: string | undefined }) => {
+      if (id) return this.topicMemberGroupService.loadItems(id).pipe(catchError(() => of([] as TopicServiceMemberGroup[])));
+      return of([] as TopicServiceMemberGroup[]);
+    }
+  });
+  previewGroups = computed<TopicGroup[]>(() => {
+    const removedIds = new Set(this.groupsToRemove().map(g => g.id));
+    const merged = new Map<string, TopicGroup>();
+    for (const g of this.topicGroupsResource.value() ?? []) {
+      if (g.id && !removedIds.has(g.id)) merged.set(g.id, { ...g } as TopicGroup);
+    }
+    for (const g of this.addedGroups()) {
+      if (g.id && !removedIds.has(g.id)) merged.set(g.id, g);
+    }
+    return Array.from(merged.values());
+  });
 
   ngOnInit() {
     const topicId = this.route.snapshot.params['topicId'];
@@ -201,9 +244,11 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   onStepChange(step: string) {
     if (this.canNavigateTo(step)) {
       this.currentStep.set(step as IdeationCreateStep);
-    }
-    if (step === 'preview') {
-      this.loadDescription();
+      if (step === 'preview') {
+        this.loadDescription();
+        this.attachmentsResource.reload();
+        this.topicGroupsResource.reload();
+      }
     }
   }
 
@@ -221,7 +266,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   canNavigateTo(step: string): boolean {
     if (step === 'info') return true;
     if (!this.topicModel().title) return false;
-    if (step === 'preview' && !this.ideationModel().question) return false;
+    if (step === 'preview' && !this.ideationModel().question?.trim()) return false;
     return true;
   }
 
@@ -273,6 +318,11 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     }
   }
 
+  onImageFileUpdate(file: File | null) {
+    this.imageFile.set(file);
+    this.hasChanges.set(true);
+  }
+
   onIdeationUpdate(updates: Partial<Ideation>) {
     this.ideationModel.update((i: Partial<Ideation>) => ({ ...i, ...updates }));
     this.hasChanges.set(true);
@@ -303,6 +353,28 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     }
   }
 
+  private uploadPendingImage(topicId: string): Observable<unknown> {
+    const file = this.imageFile();
+    if (!file) return of(null);
+
+    const path = `/api/users/self/topics/${topicId}/upload`;
+    return this.uploadService.upload<{ imageUrl?: string; link?: string; id?: string }>(path, file).pipe(
+      map((uploaded) => {
+        if (uploaded) {
+          const imageUrl = uploaded.imageUrl || uploaded.link;
+          if (imageUrl) {
+            this.topicModel.update(current => ({ ...current, imageUrl }));
+          } else if (uploaded.id) {
+            this.topicModel.set(uploaded as Partial<Topic>);
+          }
+        }
+        this.imageFile.set(null);
+        return uploaded;
+      }),
+      catchError(() => of(null))
+    );
+  }
+
   saveToSettings() {
     const t = this.topicModel();
     if (!t.id) {
@@ -311,9 +383,13 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     }
 
     this.isLoading.set(true);
-    this.topicService.patch(t).subscribe({
-      next: (updated) => {
+    this.topicService.patch(t).pipe(
+      switchMap((updated) => {
         this.topicModel.set(updated);
+        return this.uploadPendingImage(updated.id || t.id || '');
+      })
+    ).subscribe({
+      next: () => {
         this.isLoading.set(false);
         this.onStepChange('settings');
       },
@@ -364,6 +440,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     this.isLoading.set(true);
     this.topicService.patch(t).pipe(
       take(1),
+      switchMap((updated) => this.uploadPendingImage(updated?.id || t.id || '')),
       switchMap(() => {
         const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
         const payload = this.buildIdeationPayload(t.id || '', hasId);
@@ -409,8 +486,9 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
             question: (savedIdeation.question || '').trim()
           });
         }
-        return this.topicService.patch({ ...t, status: 'ideation' }).pipe(take(1));
-      })
+        return this.uploadPendingImage(t.id || '');
+      }),
+      switchMap(() => this.topicService.patch({ ...this.topicModel(), status: 'ideation' }).pipe(take(1)))
     ).subscribe({
       next: (savedTopic) => {
         this.isLoading.set(false);

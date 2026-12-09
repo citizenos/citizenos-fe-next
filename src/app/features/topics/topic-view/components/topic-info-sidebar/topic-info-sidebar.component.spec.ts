@@ -292,4 +292,21 @@ describe('TopicInfoSidebarComponent', () => {
     const buttons = fixture.nativeElement.querySelectorAll('button.option');
     expect(buttons.length).toBe(0);
   });
+
+  it('should hide manage dropdown in previewMode while keeping info items visible', () => {
+    fixture.componentRef.setInput('previewMode', true);
+    component.attachments.set([{ id: 'att-1', name: 'doc.pdf' }]);
+    component.groups.set([{ id: 'g1', name: 'Test Group' }]);
+    component.topic.set({ ...BASE_TOPIC, categories: ['environment'] });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.info_section')?.classList.contains('preview_mode')).toBe(true);
+    expect(el.querySelector('.dropdown.button_dropdown')).toBeNull();
+    expect(el.textContent).toContain('Admin');
+    expect(el.textContent).toContain('TXT_TOPIC_VISIBILITY_PUBLIC');
+    expect(el.textContent).toContain('doc.pdf');
+    expect(el.textContent).toContain('Test Group');
+    expect(el.textContent).toContain('TXT_TOPIC_CATEGORY_ENVIRONMENT');
+  });
 });
