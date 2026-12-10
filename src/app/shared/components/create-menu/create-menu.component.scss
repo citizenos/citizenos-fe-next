@@ -39,6 +39,8 @@
   .left_wrap {
     display: flex;
     gap: 12px;
+    flex: 1;
+    min-width: 0;
   }
 
   .icon_wrap {
@@ -56,6 +58,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+    min-width: 0;
 
     .item_title {
       font-family: "Noto Sans";
@@ -90,22 +93,22 @@
 }
 
 .mobile_create_menu .create_menu_container {
-  width: 100%;
+  width: 360px;
   max-width: 100%;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
   box-shadow: none;
   box-sizing: border-box;
   padding: 16px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 560px) {
   .mobile_create_menu .create_menu_container {
     width: 100%;
     max-width: 100%;
     border-radius: 16px 16px 0 0;
     box-shadow: none;
     box-sizing: border-box;
-    padding: 16px 16px 20px;
+    padding: 16px;
 
     .create_menu_heading {
       padding: 8px 12px;

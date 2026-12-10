@@ -159,7 +159,62 @@ describe('NavComponent', () => {
       userStoreMock.isAuthenticated.set(true);
     });
 
-    it('renders .mobile_create_menu when showCreateMenu is true and showNav is false', async () => {
+    it('opens bottom create menu with overlay outside #mobile_nav_wrap when #mobile_create is clicked and toggles closed on second click', async () => {
+      component.showNav.set(false);
+      component.showCreateMenu.set(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const mobileCreateBtn = el.querySelector<HTMLButtonElement>('#mobile_create');
+      expect(mobileCreateBtn).not.toBeNull();
+
+      mobileCreateBtn?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.showCreateMenu()).toBe(true);
+      const mobileNavWrap = el.querySelector('#mobile_nav_wrap');
+      expect(mobileNavWrap?.classList.contains('create_menu_open')).toBe(true);
+      expect(el.querySelector('#mobile_nav_wrap .mobile_create_overlay')).toBeNull();
+      expect(el.querySelector('#mobile_nav_wrap .mobile_create_menu')).toBeNull();
+      expect(el.querySelector('.mobile_create_overlay')).not.toBeNull();
+      expect(el.querySelector('.mobile_create_menu')).not.toBeNull();
+
+      mobileCreateBtn?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.showCreateMenu()).toBe(false);
+      expect(mobileNavWrap?.classList.contains('create_menu_open')).toBe(false);
+      expect(el.querySelector('.mobile_create_menu')).toBeNull();
+    });
+
+    it('closes nav drawer & profile dropdown and opens bottom-footer create menu when #create_button is clicked while showNav is true', async () => {
+      component.showNav.set(true);
+      component.showProfileDropdown.set(true);
+      component.showCreateMenu.set(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const createBtn = el.querySelector<HTMLButtonElement>('#create_button');
+      expect(createBtn).not.toBeNull();
+
+      createBtn?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.showNav()).toBe(false);
+      expect(component.showProfileDropdown()).toBe(false);
+      expect(component.showCreateMenu()).toBe(true);
+      expect(el.querySelector('#mobile_nav_wrap')?.classList.contains('create_menu_open')).toBe(true);
+      expect(el.querySelector('.mobile_create_overlay')).not.toBeNull();
+      expect(el.querySelector('.mobile_create_menu')).not.toBeNull();
+    });
+
+    it('closes create menu when .mobile_create_overlay is clicked', async () => {
       component.showNav.set(false);
       component.showCreateMenu.set(true);
       fixture.detectChanges();
@@ -167,24 +222,57 @@ describe('NavComponent', () => {
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelector('.mobile_create_menu')).not.toBeNull();
+      const overlay = el.querySelector<HTMLElement>('.mobile_create_overlay');
+      expect(overlay).not.toBeNull();
+
+      overlay?.click();
+      fixture.detectChanges();
+      expect(component.showCreateMenu()).toBe(false);
     });
 
-    it('hides .mobile_create_menu when showNav is true and closes nav when drawer create menu emits closeMenu', async () => {
-      component.showNav.set(true);
+    it('keeps create menu open when clicking inside .mobile_create_menu and closes on outside document click', async () => {
+      component.showNav.set(false);
       component.showCreateMenu.set(true);
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelector('.mobile_create_menu')).toBeNull();
-      const drawerMenuItem = el.querySelector<HTMLAnchorElement>('.nav_create_menu .create_menu_item');
-      expect(drawerMenuItem).not.toBeNull();
+      const heading = el.querySelector<HTMLElement>('.mobile_create_menu .create_menu_heading');
+      expect(heading).not.toBeNull();
 
-      drawerMenuItem?.click();
+      heading?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      fixture.detectChanges();
+      expect(component.showCreateMenu()).toBe(true);
+
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      fixture.detectChanges();
+      expect(component.showCreateMenu()).toBe(false);
+    });
+
+    it('closes menu when clicking a .create_menu_item inside .mobile_create_menu', async () => {
+      component.showNav.set(false);
+      component.showCreateMenu.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const item = el.querySelector<HTMLAnchorElement>('.mobile_create_menu .create_menu_item');
+      expect(item).not.toBeNull();
+
+      item?.click();
       fixture.detectChanges();
       expect(component.showNav()).toBe(false);
+      expect(component.showCreateMenu()).toBe(false);
+    });
+
+    it('closes showCreateMenu when toggleNav() is called while create menu is open', () => {
+      component.showNav.set(false);
+      component.showCreateMenu.set(true);
+
+      component.toggleNav();
+      expect(component.showNav()).toBe(true);
       expect(component.showCreateMenu()).toBe(false);
     });
   });
