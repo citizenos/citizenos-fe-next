@@ -125,7 +125,13 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
       cursor: pointer;
       background: var(--color-surfaces);
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       box-sizing: border-box;
+
+      @media (max-width: 560px) {
+        padding: 12px;
+      }
 
       &.discussion.selected {
         border-color: var(--color-primary, #1168a8);
@@ -170,6 +176,8 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
         flex-direction: column;
         gap: 8px;
         width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
 
         .radio_lable_wrap {
           display: flex;
@@ -237,7 +245,19 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
         display: flex;
         justify-content: space-between;
         flex: 1;
+        min-width: 0;
+        gap: 4px 12px;
+        flex-wrap: wrap;
         align-items: center;
+
+        @media (max-width: 560px) {
+          flex-direction: column;
+          align-items: flex-start;
+
+          .bold {
+            font-size: 16px;
+          }
+        }
 
         .deadline {
           font-size: 14px;
@@ -247,24 +267,39 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
     }
 
     cos-calender {
+      width: 100%;
       max-width: 320px;
+      min-width: 0;
       display: block;
+      box-sizing: border-box;
     }
 
     .deadline_wrap {
       display: flex;
       flex-direction: column;
       width: 100%;
+      min-width: 0;
       gap: 16px;
       margin-top: 16px;
       padding-left: 36px;
       box-sizing: border-box;
+
+      @media (max-width: 560px) {
+        padding-left: 0;
+      }
 
       .date_row {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 24px;
+        min-width: 0;
+
+        @media (max-width: 560px) {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
 
         .date_row_title {
           min-width: 25%;
@@ -279,6 +314,13 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
           align-items: center;
           justify-content: flex-end;
           width: 100%;
+          min-width: 0;
+          flex-wrap: wrap;
+
+          @media (max-width: 560px) {
+            justify-content: flex-start;
+            width: 100%;
+          }
 
           .time_wrap {
             display: flex;
@@ -287,7 +329,8 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
           }
 
           .time_input {
-            width: 60px;
+            width: 56px;
+            box-sizing: border-box;
             padding: 8px;
             border: 1px solid var(--color-border);
             border-radius: 4px;
@@ -307,7 +350,8 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
             border: 1px solid var(--color-border);
             border-radius: 4px;
             padding: 8px 12px;
-            min-width: 80px;
+            min-width: 76px;
+            box-sizing: border-box;
             background: var(--color-surfaces);
 
             .selection {
@@ -366,6 +410,10 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
         font-size: 14px;
         line-height: 20px;
         margin-left: 36px;
+
+        @media (max-width: 560px) {
+          margin-left: 0;
+        }
       }
 
       .reminder-select {
@@ -488,10 +536,12 @@ export class DeadlinePickerComponent {
     if (this.disabled()) return;
     this.enabled.update(v => !v);
     if (this.enabled()) {
-      const now = new Date();
-      this.endsAtH.set(now.getHours());
-      this.endsAtMin.set(Math.ceil(now.getMinutes() / 5) * 5);
-      this.dateValue.set(now);
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(0, 0, 0, 0);
+      this.endsAtH.set(0);
+      this.endsAtMin.set(0);
+      this.dateValue.set(tomorrow);
       this.timeFormat.set(24);
       this.emitDeadline();
     } else {
