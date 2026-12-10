@@ -249,12 +249,13 @@ export class TopicViewComponent implements OnInit {
               }
 
               const fragment = this.route.snapshot.fragment;
+              const showIdeaReplies = _queryParams['reply'] === 'true' || !!_queryParams['replyId'];
               if (params['ideaId']) {
                 this.selectTab('ideation');
-                this.openIdeaDialog(topicId, params['ideationId'] || topic.ideationId, params['ideaId'], _queryParams['reply'] === 'true');
+                this.openIdeaDialog(topicId, params['ideationId'] || topic.ideationId, params['ideaId'], showIdeaReplies);
               } else if (_queryParams['ideaId']) {
                 this.selectTab('ideation');
-                this.openIdeaDialog(topicId, params['ideationId'] || topic.ideationId, _queryParams['ideaId'], _queryParams['reply'] === 'true');
+                this.openIdeaDialog(topicId, params['ideationId'] || topic.ideationId, _queryParams['ideaId'], showIdeaReplies);
               } else if (_queryParams['folderId']) {
                 this.selectTab('ideation');
               } else if (_queryParams['argumentId']) {
@@ -358,6 +359,7 @@ export class TopicViewComponent implements OnInit {
 
         this.ideaDialogRef.afterClosed().pipe(take(1)).subscribe(() => {
           this.ideaDialogRef = undefined;
+          this.ideationResource?.reload();
           if (this.router.url.includes(`/ideas/`) || (isPlatformBrowser(this.platformId) && window.location.pathname.includes('/ideas/'))) {
             this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', topicId], { fragment: 'ideation' });
           }

@@ -6,10 +6,9 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Location } from '@angular/common';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { IdeaDialogComponent, IdeaCommentWithParent } from './idea-dialog.component';
-import { TranslateService } from '@ngx-translate/core';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -17,9 +16,11 @@ import { TopicService } from '../../../../../core/services/topic.service';
 import { UserStore } from '../../../../../core/state/user.store';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { IdeaAttachmentService } from '../../../../../core/services/idea-attachment.service';
+import { NotificationService } from '../../../../../core/services/notification.service';
+import { AuthDialogService } from '../../../../../core/services/auth-dialog.service';
 import { Idea, IdeaStatus } from '../../../../../core/interfaces/idea';
 import { Topic } from '../../../../../core/interfaces/topic';
-import { Ideation } from '../../../../../core/interfaces/ideation';
+import { Ideation, IdeaComment } from '../../../../../core/interfaces/ideation';
 
 const mockIdea: Idea = {
   id: 'idea-1',
@@ -42,7 +43,20 @@ const mockIdea: Idea = {
 };
 
 const mockTopic = { id: 'topic-1', status: 'ideation', country: 'EE' } as unknown as Topic;
-const mockIdeation = { id: 'ideation-1', disableReplies: false } as Ideation;
+const mockIdeation = { id: 'ideation-1', disableReplies: false, allowAnonymous: false } as Ideation;
+
+const mockReplyRow: IdeaCommentWithParent = {
+  id: 'reply-root-1',
+  ideaId: 'idea-1',
+  ideationId: 'ideation-1',
+  authorId: 'user-1',
+  text: 'Root reply text',
+  createdAt: '2026-01-01',
+  updatedAt: '2026-01-01',
+  creator: { id: 'user-1', name: 'Alice' },
+  parent: { id: 'reply-root-1' },
+  replies: { count: 0, rows: [] }
+};
 
 const ideationServiceMock = {
   getIdeaFolders: vi.fn().mockReturnValue(of({ rows: [] })),
@@ -61,7 +75,7 @@ const attachmentServiceMock = {
 
 const topicServiceMock = {
   canEdit: vi.fn().mockReturnValue(false),
-  STATUSES: { draft: 'draft', ideation: 'ideation', followUp: 'followUp', voting: 'voting', closed: 'closed' },
+  STATUSES: { draft: 'draft', ideation: 'ideation', followUp: 'followUp', voting: 'voting', closed: 'closed', inProgress: 'inProgress' },
 };
 
 const dialogRefMock = { close: vi.fn(), afterClosed: () => of(null) };
@@ -69,23 +83,30 @@ const dialogServiceMock = { open: vi.fn().mockReturnValue({ afterClosed: () => o
 
 const unauthUserStore = { isAuthenticated: () => false, user: () => null };
 const authUserStore = { isAuthenticated: () => true, user: () => ({ id: 'user-1', name: 'Alice' }) };
-import { NotificationService } from '../../../../../core/services/notification.service';
-import { AuthDialogService } from '../../../../../core/services/auth-dialog.service';
 
-const notificationServiceMock = { show: vi.fn() };
+const notificationServiceMock = { show: vi.fn(), success: vi.fn(), error: vi.fn() };
 const authDialogMock = {
   openLogin: vi.fn().mockReturnValue({ afterClosed: () => of(null) }),
 };
 
 function createFixture(
-  overrides: { idea?: Partial<Idea>; userStore?: object; showReplies?: boolean } = {}
+  overrides: {
+    idea?: Partial<Idea>;
+    topic?: Partial<Topic>;
+    ideation?: Partial<Ideation>;
+    userStore?: object;
+    showReplies?: boolean;
+  } = {}
 ): ComponentFixture<IdeaDialogComponent> {
   const idea = overrides.idea ? { ...mockIdea, ...overrides.idea } : mockIdea;
+  const topic = overrides.topic ? ({ ...mockTopic, ...overrides.topic } as unknown as Topic) : mockTopic;
+  const ideation = overrides.ideation ? { ...mockIdeation, ...overrides.ideation } : mockIdeation;
+
   TestBed.configureTestingModule({
     imports: [IdeaDialogComponent],
     providers: [
       provideTranslateService(),
-      { provide: DIALOG_DATA, useValue: { idea, topic: mockTopic, ideation: mockIdeation, showReplies: overrides.showReplies } },
+      { provide: DIALOG_DATA, useValue: { idea, topic, ideation, showReplies: overrides.showReplies } },
       { provide: DialogRef, useValue: dialogRefMock },
       { provide: TopicIdeationService, useValue: ideationServiceMock },
       { provide: TopicService, useValue: topicServiceMock },
@@ -94,7 +115,8 @@ function createFixture(
       { provide: NotificationService, useValue: notificationServiceMock },
       { provide: AuthDialogService, useValue: authDialogMock },
       { provide: UserStore, useValue: overrides.userStore ?? unauthUserStore },
-      provideRouter([{ path: '**', component: EmptyComponent }])],
+      provideRouter([{ path: '**', component: EmptyComponent }])
+    ],
     schemas: [NO_ERRORS_SCHEMA],
   }).compileComponents();
 
@@ -149,11 +171,12 @@ describe('IdeaDialogComponent', () => {
     );
   });
 
-  it('loads replies on init and sets replyCount', () => {
-    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 2, rows: [] }));
+  it('loads replies on init and sets replyCount and replies signal', () => {
+    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 1, rows: [mockReplyRow] }));
     const fixture = createFixture();
     fixture.detectChanges();
-    expect(fixture.componentInstance.replyCount()).toBe(2);
+    expect(fixture.componentInstance.replyCount()).toBe(1);
+    expect(fixture.componentInstance.replies().length).toBe(1);
   });
 
   it('loads ideas list and sets currentIndex', () => {
@@ -186,20 +209,58 @@ describe('IdeaDialogComponent', () => {
     expect(name).toBeTruthy();
   });
 
-  it('showReply is false initially', () => {
+  it('showReply and showReplies are false initially', () => {
     const fixture = createFixture();
     expect(fixture.componentInstance.showReply()).toBe(false);
-  });
-
-  it('showReplies is false initially', () => {
-    const fixture = createFixture();
     expect(fixture.componentInstance.showReplies()).toBe(false);
   });
 
-  it('sets showReply and showReplies when showReplies data flag is true', () => {
-    const fixture = createFixture({ showReplies: true });
-    expect(fixture.componentInstance.showReply()).toBe(true);
-    expect(fixture.componentInstance.showReplies()).toBe(true);
+  it('when showReplies data flag is true: expands showReplies, and sets showReply only when canReply() is true', () => {
+    const unauthFixture = createFixture({ showReplies: true, userStore: unauthUserStore });
+    expect(unauthFixture.componentInstance.showReplies()).toBe(true);
+    expect(unauthFixture.componentInstance.showReply()).toBe(false);
+
+    TestBed.resetTestingModule();
+    const authFixture = createFixture({ showReplies: true, userStore: authUserStore });
+    expect(authFixture.componentInstance.showReplies()).toBe(true);
+    expect(authFixture.componentInstance.showReply()).toBe(true);
+  });
+
+  it('canReply() returns true for authenticated users regardless of topic status', () => {
+    for (const status of ['ideation', 'inProgress', 'voting', 'followUp']) {
+      TestBed.resetTestingModule();
+      const fixture = createFixture({ topic: { status } as Partial<Topic>, userStore: authUserStore });
+      expect(fixture.componentInstance.canReply()).toBe(true);
+    }
+  });
+
+  it('canReply() returns false when disableReplies, allowAnonymous, deletedAt, or unauthenticated', () => {
+    const disabledFixture = createFixture({ ideation: { disableReplies: true }, userStore: authUserStore });
+    expect(disabledFixture.componentInstance.canReply()).toBe(false);
+
+    TestBed.resetTestingModule();
+    const anonFixture = createFixture({ ideation: { allowAnonymous: true }, userStore: authUserStore });
+    expect(anonFixture.componentInstance.canReply()).toBe(false);
+
+    TestBed.resetTestingModule();
+    const deletedFixture = createFixture({ idea: { deletedAt: '2024-02-01' }, userStore: authUserStore });
+    expect(deletedFixture.componentInstance.canReply()).toBe(false);
+
+    TestBed.resetTestingModule();
+    const unauthFixture = createFixture({ userStore: unauthUserStore });
+    expect(unauthFixture.componentInstance.canReply()).toBe(false);
+  });
+
+  it('renders disabled Reply tooltip when ideation.disableReplies or ideation.allowAnonymous is true', () => {
+    const fixture = createFixture({ ideation: { disableReplies: true }, userStore: authUserStore });
+    const tooltip = fixture.nativeElement.querySelector('.idea_footer .buttons_wrap cos-tooltip');
+    expect(tooltip).toBeTruthy();
+    const disabledReplyBtn = fixture.nativeElement.querySelector('.idea_footer .buttons_wrap .btn_reply.disabled');
+    expect(disabledReplyBtn).toBeTruthy();
+
+    TestBed.resetTestingModule();
+    const anonFixture = createFixture({ ideation: { allowAnonymous: true }, userStore: authUserStore });
+    expect(anonFixture.nativeElement.querySelector('.idea_footer .buttons_wrap cos-tooltip')).toBeTruthy();
   });
 
   it('hasPrev returns false when currentIndex is 0 and only one idea', () => {
@@ -321,11 +382,15 @@ describe('IdeaDialogComponent', () => {
     expect(fixture.componentInstance.isImageViewed('img-1')).toBe(false);
   });
 
-  it('onReplyAdded reloads idea data', () => {
-    const fixture = createFixture();
+  it('onReplyAdded reloads replies, updates replyCount and expands showReplies', () => {
+    const fixture = createFixture({ userStore: authUserStore });
     vi.clearAllMocks();
+    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 2, rows: [mockReplyRow] }));
     fixture.componentInstance.onReplyAdded();
     expect(ideationServiceMock.getIdeaComments).toHaveBeenCalled();
+    expect(fixture.componentInstance.showReplies()).toBe(true);
+    expect(fixture.componentInstance.replyCount()).toBe(2);
+    expect(fixture.componentInstance.replies().length).toBe(1);
   });
 
   it('copyIdeaLink writes url to clipboard and shows notification', () => {
@@ -340,14 +405,17 @@ describe('IdeaDialogComponent', () => {
     expect(notificationServiceMock.show).toHaveBeenCalledWith('info', 'VIEWS.TOPICS_TOPICID.ARGUMENT_LNK_COPIED');
   });
 
-  it('replyIdea(true) sets showReply to true and showReplies to true when user is authenticated', () => {
+  it('replyIdea(true) sets showReply to true when user is authenticated and hides footer Reply button', () => {
     const fixture = createFixture({ userStore: authUserStore });
     expect(fixture.componentInstance.showReply()).toBe(false);
-    expect(fixture.componentInstance.showReplies()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.idea_footer .buttons_wrap .btn_reply')).toBeTruthy();
 
     fixture.componentInstance.replyIdea(true);
+    fixture.detectChanges();
+
     expect(fixture.componentInstance.showReply()).toBe(true);
-    expect(fixture.componentInstance.showReplies()).toBe(true);
+    expect(fixture.nativeElement.querySelector('.idea_footer .buttons_wrap .btn_reply')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.replies_header .form_wrap app-idea-reply-form')).toBeTruthy();
   });
 
   it('replyIdea(false) sets showReply to false', () => {
@@ -359,56 +427,73 @@ describe('IdeaDialogComponent', () => {
     expect(fixture.componentInstance.showReply()).toBe(false);
   });
 
-  it('replyIdea() opens login dialog when user is unauthenticated and activates replies on success', () => {
+  it('replyIdea() opens login dialog when user is unauthenticated and opens form on success', () => {
     authDialogMock.openLogin.mockReturnValueOnce({ afterClosed: () => of(true) });
     const fixture = createFixture({ userStore: unauthUserStore });
     fixture.componentInstance.replyIdea(true);
     expect(authDialogMock.openLogin).toHaveBeenCalled();
     expect(fixture.componentInstance.showReply()).toBe(true);
-    expect(fixture.componentInstance.showReplies()).toBe(true);
   });
 
-  it('showReplies signal toggles correctly and updates mobile_hidden class on replies section', () => {
-    const fixture = createFixture();
-    fixture.detectChanges();
-
-    const repliesEl = fixture.nativeElement.querySelector('.idea_content_replies');
-    expect(repliesEl).toBeTruthy();
-    expect(fixture.componentInstance.showReplies()).toBe(false);
-    expect(repliesEl.classList.contains('mobile_hidden')).toBe(true);
-
-    fixture.componentInstance.showReplies.set(true);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.showReplies()).toBe(true);
-    expect(repliesEl.classList.contains('mobile_hidden')).toBe(false);
-
-    fixture.componentInstance.showReplies.set(false);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.showReplies()).toBe(false);
-    expect(repliesEl.classList.contains('mobile_hidden')).toBe(true);
-  });
-
-  it('renders dual mobile footer buttons when replyCount > 0 and disableReplies is false', () => {
-    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 3, rows: [] }));
+  it('renders .buttons_wrap visibly without mobile_show and toggles .idea_content_replies on Show/Hide replies', () => {
+    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 2, rows: [mockReplyRow] }));
     const fixture = createFixture({ userStore: authUserStore });
     fixture.detectChanges();
 
-    const toggleBtnDe = fixture.debugElement.query(By.css('.btn_replies_toggle'));
-    const replyBtnDe = fixture.debugElement.query(By.css('.btn_reply'));
-    expect(toggleBtnDe).toBeTruthy();
-    expect(replyBtnDe).toBeTruthy();
-    expect(toggleBtnDe.nativeElement.textContent).toContain('COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES');
+    const buttonsWrap = fixture.nativeElement.querySelector('.idea_footer .buttons_wrap') as HTMLElement;
+    expect(buttonsWrap).toBeTruthy();
+    expect(buttonsWrap.classList.contains('mobile_show')).toBe(false);
 
-    // Toggle replies via button clicked output
-    toggleBtnDe.triggerEventHandler('clicked', null);
+    const toggleBtn = fixture.nativeElement.querySelector('button.btn_replies_toggle') as HTMLButtonElement;
+    expect(toggleBtn).toBeTruthy();
+    expect(toggleBtn.textContent).toContain('COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES');
+    expect(fixture.nativeElement.querySelector('.idea_content_replies')).toBeNull();
+
+    toggleBtn.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.showReplies()).toBe(true);
-    expect(toggleBtnDe.nativeElement.textContent).toContain('COMPONENTS.ARGUMENT.LNK_HIDE_REPLIES');
+    expect(fixture.nativeElement.querySelector('.idea_content_replies')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('button.btn_replies_toggle')?.textContent).toContain('COMPONENTS.ARGUMENT.LNK_HIDE_REPLIES');
 
-    // Clicking reply button calls replyIdea
-    const replySpy = vi.spyOn(fixture.componentInstance, 'replyIdea');
-    replyBtnDe.triggerEventHandler('clicked', null);
-    expect(replySpy).toHaveBeenCalledWith(true);
+    (fixture.nativeElement.querySelector('button.btn_replies_toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.showReplies()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.idea_content_replies')).toBeNull();
+  });
+
+  it('reloads comments when <app-idea-reply-form> emits showRepliesChange or <app-idea-reply> emits repliesChanged', () => {
+    const replyTwo: IdeaComment = { ...mockReplyRow, id: 'reply-root-2', text: 'Second reply' };
+    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 1, rows: [mockReplyRow] }));
+    const fixture = createFixture({ userStore: authUserStore });
+
+    fixture.componentInstance.replyIdea(true);
+    fixture.detectChanges();
+
+    vi.clearAllMocks();
+    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 2, rows: [mockReplyRow, replyTwo] }));
+    const formDe = fixture.debugElement.query(By.css('#reply_form'));
+    formDe.triggerEventHandler('showRepliesChange', true);
+    fixture.detectChanges();
+
+    expect(ideationServiceMock.getIdeaComments).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.replyCount()).toBe(2);
+    expect(fixture.componentInstance.replies().length).toBe(2);
+
+    const containers = fixture.nativeElement.querySelectorAll('.replies_content_wrap .reply_container');
+    expect(containers.length).toBe(2);
+    expect(containers[0].querySelector('.reply_referer')).toBeTruthy();
+    expect(containers[0].querySelector('.reply_more')).toBeTruthy();
+    expect(containers[1].querySelector('.reply_referer')).toBeTruthy();
+    expect(containers[1].querySelector('.reply_more')).toBeNull();
+
+    vi.clearAllMocks();
+    ideationServiceMock.getIdeaComments.mockReturnValue(of({ count: 3, rows: [mockReplyRow, replyTwo] }));
+    const replyDe = fixture.debugElement.query(By.css('app-idea-reply'));
+    replyDe.triggerEventHandler('repliesChanged', undefined);
+    fixture.detectChanges();
+
+    expect(ideationServiceMock.getIdeaComments).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.replyCount()).toBe(3);
   });
 
   it('does not render show replies toggle button when replyCount is 0', () => {
@@ -422,15 +507,13 @@ describe('IdeaDialogComponent', () => {
     expect(replyBtn).toBeTruthy();
   });
 
-  it('renders author info with name and date stacked in header and hides duplicate footer date on mobile', () => {
+  it('renders author info with name and date stacked in header without duplicate footer date', () => {
     const fixture = createFixture();
     const authorInfo = fixture.nativeElement.querySelector('.author_info');
     expect(authorInfo).toBeTruthy();
     expect(authorInfo.querySelector('.name')).toBeTruthy();
     expect(authorInfo.querySelector('.date')).toBeTruthy();
-
-    const footerDate = fixture.nativeElement.querySelector('.footer_date');
-    expect(footerDate.classList.contains('mobile_hidden')).toBe(true);
+    expect(fixture.nativeElement.querySelector('.footer_date')).toBeNull();
   });
 
   it('nested reply flattening: flattens recursive descendants into root children with replies reset', () => {
@@ -491,7 +574,6 @@ describe('IdeaDialogComponent', () => {
     expect(root.children?.length).toBe(2);
     expect(root.children?.map(c => c.id)).toEqual(['reply-1', 'reply-2']);
 
-    // Descendants have replies reset to count: 0, rows: []
     expect(root.children?.[0].replies).toEqual({ count: 0, rows: [] });
     expect(root.children?.[1].replies).toEqual({ count: 0, rows: [] });
   });
@@ -557,7 +639,6 @@ describe('IdeaDialogComponent', () => {
   });
 
   it('replyCount from object: sets replyCount correctly from total ?? reply ?? 0 object responses', () => {
-    // 1. With total property present
     ideationServiceMock.getIdeaComments.mockReturnValue(of({
       count: { total: 7, reply: 3, pro: 2, con: 2 } as unknown as number,
       rows: []
@@ -566,7 +647,6 @@ describe('IdeaDialogComponent', () => {
     fixture.componentInstance.loadReplies();
     expect(fixture.componentInstance.replyCount()).toBe(7);
 
-    // 2. With only reply property present
     ideationServiceMock.getIdeaComments.mockReturnValue(of({
       count: { reply: 4 } as unknown as number,
       rows: []
@@ -574,7 +654,6 @@ describe('IdeaDialogComponent', () => {
     fixture.componentInstance.loadReplies();
     expect(fixture.componentInstance.replyCount()).toBe(4);
 
-    // 3. With empty object
     ideationServiceMock.getIdeaComments.mockReturnValue(of({
       count: {} as unknown as number,
       rows: []
@@ -582,7 +661,6 @@ describe('IdeaDialogComponent', () => {
     fixture.componentInstance.loadReplies();
     expect(fixture.componentInstance.replyCount()).toBe(0);
 
-    // 4. With raw number
     ideationServiceMock.getIdeaComments.mockReturnValue(of({
       count: 9,
       rows: []
