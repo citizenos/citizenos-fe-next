@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
 import { form, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateDirective } from '@ngx-translate/core';
+import { TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../core/services/topic.service';
 import { TopicIdeationService } from '../../../core/services/topic-ideation.service';
 import { UploadService } from '../../../core/services/upload.service';
@@ -70,6 +70,11 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   private groupMemberTopicService = inject(GroupMemberTopicService);
   private dialog = inject(DialogService);
   private location = inject(Location);
+  private translate = inject(TranslateService);
+
+  private get currentLang(): string {
+    return this.translate.currentLang() || 'en';
+  }
 
   readonly steps: StepConfig[] = [
     { key: 'info', label: 'VIEWS.IDEATION_CREATE.CREATE_TAB_1', icon: 'edit' },
@@ -286,21 +291,50 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     }
   }
 
+  private buildTopicPatchPayload(overrides: Partial<Topic> = {}): Partial<Topic> {
+    const merged: Partial<Topic> = { ...this.topicModel(), ...overrides };
+    if (typeof merged.intro === 'string' && !merged.intro.trim()) {
+      merged.intro = null;
+    }
+    return merged;
+  }
+
+  private savePendingGroups(topicId: string): Observable<unknown> {
+    const addOps = this.addedGroups().map(g => this.groupMemberTopicService.addTopic(g.id, topicId, g.level || 'read'));
+    const removeOps = this.groupsToRemove().map(g => this.groupMemberTopicService.removeTopicFromGroup(g.id, topicId));
+    if (addOps.length === 0 && removeOps.length === 0) {
+      return of(null);
+    }
+    return forkJoin([...addOps, ...removeOps]).pipe(
+      catchError(() => of(null))
+    );
+  }
+
   private saveGroupsAndContinue() {
     const topicId = this.topicModel().id;
     if (!topicId) return;
 
     this.isLoading.set(true);
-    const addOps = this.addedGroups().map(g => this.groupMemberTopicService.addTopic(g.id, topicId, g.level || 'read'));
-    const removeOps = this.groupsToRemove().map(g => this.groupMemberTopicService.removeTopicFromGroup(g.id, topicId));
-
-    forkJoin([...addOps, ...removeOps, this.topicService.patch(this.topicModel() as unknown as Topic)]).pipe(
+    forkJoin([
+      this.savePendingGroups(topicId),
+      this.topicService.patch(this.buildTopicPatchPayload() as Topic)
+    ]).pipe(
       catchError(() => of(null))
     ).subscribe(() => {
       this.isLoading.set(false);
+      this.addedGroups.set([]);
       this.groupsToRemove.set([]);
       this.onStepChange('ideation');
     });
+  }
+
+  onFooterClose() {
+    const topicId = this.topicModel().id;
+    if (topicId) {
+      void this.router.navigate(['/', this.currentLang, 'topics', topicId]);
+    } else {
+      void this.router.navigate(['/', this.currentLang, 'my', 'topics']);
+    }
   }
 
   handleFooterBack() {
@@ -383,7 +417,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     }
 
     this.isLoading.set(true);
-    this.topicService.patch(t).pipe(
+    this.topicService.patch(this.buildTopicPatchPayload()).pipe(
       switchMap((updated) => {
         this.topicModel.set(updated);
         return this.uploadPendingImage(updated.id || t.id || '');
@@ -438,7 +472,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     const t = this.topicModel();
     if (!t.id) return;
     this.isLoading.set(true);
-    this.topicService.patch(t).pipe(
+    this.topicService.patch(this.buildTopicPatchPayload()).pipe(
       take(1),
       switchMap((updated) => this.uploadPendingImage(updated?.id || t.id || '')),
       switchMap(() => {
@@ -455,9 +489,12 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     ).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
+        this.notification.success(
+          'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_MESSAGE',
+          'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_TITLE'
+        );
         this.hasChanges.set(false);
-        this.router.navigate(['/topics', t.id]);
+        void this.router.navigate(['/', this.currentLang, 'topics', t.id]);
       },
       error: () => {
         this.isLoading.set(false);
@@ -469,6 +506,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   onPublish() {
     const t = this.topicModel();
     if (!t.id) return;
+    const isDraft = !t.status || t.status === 'draft';
     this.isLoading.set(true);
     const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
     const payload = this.buildIdeationPayload(t.id, hasId);
@@ -488,21 +526,38 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
         }
         return this.uploadPendingImage(t.id || '');
       }),
-      switchMap(() => this.topicService.patch({ ...this.topicModel(), status: 'ideation' }).pipe(take(1)))
+      switchMap(() => this.savePendingGroups(t.id || '')),
+      switchMap(() => this.topicService.patch(this.buildTopicPatchPayload({ status: 'ideation' })).pipe(take(1)))
     ).subscribe({
       next: (savedTopic) => {
+        const topicId = savedTopic?.id || t.id;
+        this.topicModel.set({ ...this.topicModel(), ...savedTopic, status: 'ideation' });
         this.isLoading.set(false);
-        this.notification.showRaw('success', 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
-        this.dialog.open(TopicInviteDialogComponent, {
-          data: { topic: savedTopic }
-        }).afterClosed().subscribe(() => {
-          this.router.navigate(['/topics', savedTopic.id]);
+        this.addedGroups.set([]);
+        this.groupsToRemove.set([]);
+        this.topicService.reloadTopic();
+        this.notification.success(
+          isDraft ? 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE' : 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE',
+          isDraft ? 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_TITLE' : 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_TITLE'
+        );
+        const publishedTopic = this.topicModel() as Topic;
+        void this.router.navigate(['/', this.currentLang, 'topics', topicId]).then(() => {
+          if (isDraft) {
+            this.dialog.open(TopicInviteDialogComponent, {
+              data: { topic: publishedTopic }
+            });
+          }
         });
       },
-      error: () => {
+      error: (err: { error?: { status?: { message?: string } } }) => {
         this.isLoading.set(false);
-        this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_PUBLISH_FAILED');
+        const apiMsg = err?.error?.status?.message;
+        if (typeof apiMsg === 'string' && apiMsg.trim()) {
+          this.notification.showRaw('error', apiMsg);
+        } else {
+          this.notification.error('MSG_ERROR_50000');
+        }
       }
     });
   }
@@ -530,7 +585,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
           next: () => {
             this.isLoading.set(false);
             this.hasChanges.set(false);
-            this.router.navigate(['/my/topics']);
+            void this.router.navigate(['/', this.currentLang, 'my', 'topics']);
           },
           error: () => {
             this.isLoading.set(false);

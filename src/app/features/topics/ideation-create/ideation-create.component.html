@@ -10,6 +10,8 @@
   (saveDraft)="saveAsDraft()"
   (footerContinue)="handleFooterContinue()"
   (footerBack)="handleFooterBack()"
+  (footerClose)="onFooterClose()"
+  (footerPublish)="onPublish()"
   (deleteTopic)="doDeleteTopic()"
 >
   @if (isLoading()) {

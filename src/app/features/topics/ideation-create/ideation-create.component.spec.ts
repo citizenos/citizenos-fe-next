@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, ActivatedRoute } from '@angular/router';
+import { provideRouter, ActivatedRoute, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { IdeationCreateComponent } from './ideation-create.component';
@@ -16,7 +16,7 @@ import { TopicMemberUserService } from '../../../core/services/topic-member-user
 import { TopicInviteUserService } from '../../../core/services/topic-invite-user.service';
 import { GroupMemberTopicService } from '../../../core/services/group-member-topic.service';
 import { DialogService } from '../../../shared/dialog';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 const mockTopic = { id: 'topic-1', title: 'Test', visibility: 'private', status: 'draft', categories: [] };
 const mockIdeation = { id: 'ideation-1', question: '', allowAnonymous: false, disableReplies: false };
@@ -24,6 +24,7 @@ const mockTopicService = {
   save: vi.fn(),
   patch: vi.fn(),
   loadTopic: vi.fn(),
+  reloadTopic: vi.fn(),
   readDescription: vi.fn(),
   delete: vi.fn().mockReturnValue(of({})),
   getDownloadUrl: vi.fn().mockReturnValue(''),
@@ -67,7 +68,11 @@ describe('IdeationCreateComponent (business logic)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslateService(),
-        provideRouter([{ path: 'topics/:id', component: class { } }]),
+        provideRouter([
+          { path: ':lang/topics/:id', component: class { } },
+          { path: ':lang/my/topics', component: class { } },
+          { path: '**', component: class { } }
+        ]),
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: UploadService, useValue: mockUploadService },
@@ -110,8 +115,10 @@ describe('IdeationCreateComponent (business logic)', () => {
     expect(component.ideationModel().question).toBe('What do you think?');
   });
 
-  it('onPublish updates ideation FIRST while draft, then patches topic with ideation status', () => {
+  it('onPublish updates ideation FIRST while draft, normalizes empty intro to null, reloads topic, and navigates immediately before opening invite dialog', async () => {
     const callOrder: string[] = [];
+    const afterClosed$ = new Subject<boolean>();
+    mockDialogService.open.mockReturnValue({ afterClosed: () => afterClosed$.asObservable() });
     mockIdeationService.update.mockImplementation(() => {
       callOrder.push('ideation.update');
       return of(mockIdeation);
@@ -120,8 +127,11 @@ describe('IdeationCreateComponent (business logic)', () => {
       callOrder.push('topic.patch');
       return of({ ...mockTopic, status: 'ideation' });
     });
+    const router = TestBed.inject(Router);
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
-    component.topicModel.set({ ...mockTopic });
+    component.topicModel.set({ ...mockTopic, intro: '   ' });
+    component.hasChanges.set(true);
     component.ideationModel.set({
       id: 'ideation-1',
       question: ' A question ',
@@ -146,7 +156,31 @@ describe('IdeationCreateComponent (business logic)', () => {
       template: 'Idea template',
       demographicsConfig: { age: { required: true } }
     }));
-    expect(mockTopicService.patch).toHaveBeenCalledWith(expect.objectContaining({ status: 'ideation' }));
+    expect(mockTopicService.patch).toHaveBeenCalledWith(expect.objectContaining({ status: 'ideation', intro: null }));
+    expect(mockTopicService.reloadTopic).toHaveBeenCalled();
+    expect(component.hasChanges()).toBe(false);
+    expect(mockNotificationService.success).toHaveBeenCalledWith(
+      'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE',
+      'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_TITLE'
+    );
+    expect(navSpy).toHaveBeenCalledWith(['/', 'en', 'topics', 'topic-1']);
+    await Promise.resolve();
+    expect(mockDialogService.open).toHaveBeenCalled();
+  });
+
+  it('onPublish handles API errors by stopping loader, showing error notification, and not navigating', () => {
+    const router = TestBed.inject(Router);
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    mockTopicService.patch.mockReturnValue(throwError(() => ({ error: { status: { message: 'Validation failed' } } })));
+
+    component.topicModel.set({ ...mockTopic });
+    component.ideationModel.set({ id: 'ideation-1', question: 'Valid question' });
+
+    component.onPublish();
+
+    expect(component.isLoading()).toBe(false);
+    expect(mockNotificationService.showRaw).toHaveBeenCalledWith('error', 'Validation failed');
+    expect(navSpy).not.toHaveBeenCalled();
   });
 
   it('saveAsDraft waits for ideation update and normalizes demographicsConfig and template', () => {
@@ -266,7 +300,11 @@ describe('IdeationCreateComponent (template preview sidebar & help)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslateService(),
-        provideRouter([{ path: '**', component: class { } }]),
+        provideRouter([
+          { path: ':lang/topics/:id', component: class { } },
+          { path: ':lang/my/topics', component: class { } },
+          { path: '**', component: class { } }
+        ]),
         { provide: TopicService, useValue: mockTopicService },
         { provide: TopicIdeationService, useValue: mockIdeationService },
         { provide: UploadService, useValue: mockUploadService },
@@ -301,5 +339,30 @@ describe('IdeationCreateComponent (template preview sidebar & help)', () => {
     expect(el.querySelector('cos-member-editors-panel')).toBeNull();
     expect(el.textContent).toContain('VIEWS.IDEATION_CREATE.HELP_ITEM_START_GATHERING_IDEAS');
     expect(el.textContent).not.toContain('VIEWS.TOPIC_CREATE.HELP_ITEM_ENGAGE_IN_DISCUSSION');
+  });
+
+  it('invokes onPublish when shell emits footerPublish in edit mode on preview step', () => {
+    const fixture = TestBed.createComponent(IdeationCreateComponent);
+    const comp = fixture.componentInstance;
+    const publishSpy = vi.spyOn(comp, 'onPublish').mockImplementation(() => undefined);
+
+    comp.topicModel.set({
+      id: 'topic-1',
+      title: 'Test title',
+      visibility: 'private',
+      status: 'ideation',
+      categories: []
+    } as unknown as Topic);
+    comp.ideationModel.set({ id: 'ideation-1', question: 'How to improve?' });
+    comp.currentStep.set('preview');
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const footerButtons = el.querySelectorAll<HTMLButtonElement>('.footer-right .btn_medium_submit');
+    const publishBtn = footerButtons[footerButtons.length - 1];
+    expect(publishBtn).toBeTruthy();
+    publishBtn.click();
+
+    expect(publishSpy).toHaveBeenCalled();
   });
 });

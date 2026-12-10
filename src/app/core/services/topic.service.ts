@@ -118,6 +118,9 @@ export class TopicService {
         (sendData as Record<string, unknown>)[field] = data[field];
       }
     });
+    if (typeof sendData.intro === 'string' && !sendData.intro.trim()) {
+      sendData.intro = null;
+    }
 
     const topicId = data.id || data.topicId;
     const path = this.getAbsoluteUrlApi(`/topics/${topicId}`);
@@ -144,6 +147,9 @@ export class TopicService {
         (sendData as Record<string, unknown>)[field] = data[field];
       }
     });
+    if (typeof sendData.intro === 'string' && !sendData.intro.trim()) {
+      sendData.intro = null;
+    }
 
     const topicId = data.id || data.topicId;
     const path = this.getAbsoluteUrlApi(`/topics/${topicId}`);
