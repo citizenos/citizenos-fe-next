@@ -1,15 +1,22 @@
-<div class="tooltip_wrapper" (mouseenter)="show()" (mouseleave)="hide()">
+<div #tooltipWrapper class="tooltip_wrapper" (mouseenter)="show()" (mouseleave)="hide()">
   <ng-content select="[trigger]"></ng-content>
-  
+
   @if (!noIcon()) {
     <div class="tooltip_icon">
       <cos-icon name="help" [size]="16"></cos-icon>
     </div>
   }
 
-  <div class="tooltip_container" [class]="pos()" [class.visible]="visible()">
-    @if (pos() === 'bottom') {
-      <div class="arrow_up"></div>
+  <div
+    #tooltipContainer
+    role="tooltip"
+    class="tooltip_container"
+    [class]="effectivePos()"
+    [class.visible]="visible()"
+    [style.top.px]="topPx()"
+    [style.left.px]="leftPx()">
+    @if (effectivePos() === 'bottom') {
+      <div class="arrow_up" [style.left.px]="arrowLeftPx()"></div>
     }
     <div class="tooltip_box">
       <div class="tooltip_content">
@@ -22,8 +29,8 @@
         <ng-content></ng-content>
       </div>
     </div>
-    @if (pos() === 'top') {
-      <div class="arrow_down"></div>
+    @if (effectivePos() === 'top') {
+      <div class="arrow_down" [style.left.px]="arrowLeftPx()"></div>
     }
   </div>
 </div>

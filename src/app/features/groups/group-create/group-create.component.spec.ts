@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { ElementRef, runInInjectionContext, EnvironmentInjector } from '@angular/core';
 import { GroupCreateComponent } from './group-create.component';
 import { UserGroupService } from '../../../core/services/user-group.service';
 import { GroupInviteUserService } from '../../../core/services/group-invite-user.service';
@@ -65,8 +65,10 @@ const mockRouter = { navigate: vi.fn().mockReturnValue(Promise.resolve(true)) };
 
 describe('GroupCreateComponent', () => {
   let injector: EnvironmentInjector;
+  let originalInnerWidth: number;
 
   beforeEach(() => {
+    originalInnerWidth = window.innerWidth;
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [],
@@ -80,6 +82,14 @@ describe('GroupCreateComponent', () => {
         { provide: NotificationService, useValue: mockNotification }],
     });
     injector = TestBed.inject(EnvironmentInjector);
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: originalInnerWidth,
+    });
   });
 
   function makeComp(): GroupCreateComponent {
@@ -179,5 +189,58 @@ describe('GroupCreateComponent', () => {
     const comp = makeComp();
     comp.cancel();
     expect(mockRouter.navigate).toHaveBeenCalledWith(expect.arrayContaining(['my', 'groups']));
+  });
+
+  it('syncFooterBounds aligns footer with #form_area on desktop and clears at <= 1024px', () => {
+    const comp = makeComp();
+    const formEl = document.createElement('div');
+    let rect = { left: 260, width: 840 };
+
+    vi.spyOn(formEl, 'getBoundingClientRect').mockImplementation(() => ({
+      left: rect.left,
+      width: rect.width,
+      top: 0,
+      right: rect.left + rect.width,
+      bottom: 500,
+      height: 500,
+      x: rect.left,
+      y: 0,
+      toJSON: () => ({}),
+    }));
+
+    Object.defineProperty(comp, 'formAreaRef', {
+      value: () => new ElementRef(formEl),
+    });
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1440,
+    });
+
+    comp.syncFooterBounds();
+    expect(comp.footerLeftPx()).toBe(260);
+    expect(comp.footerWidthPx()).toBe(840);
+
+    rect = { left: 232, width: 720 };
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1280,
+    });
+
+    comp.onResize();
+    expect(comp.footerLeftPx()).toBe(232);
+    expect(comp.footerWidthPx()).toBe(720);
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1024,
+    });
+
+    comp.onResize();
+    expect(comp.footerLeftPx()).toBeNull();
+    expect(comp.footerWidthPx()).toBeNull();
   });
 });
