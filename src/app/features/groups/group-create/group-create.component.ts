@@ -1,11 +1,16 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  ElementRef,
+  PLATFORM_ID,
   signal,
   inject,
   computed,
+  effect,
   HostListener,
+  viewChild,
 } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { switchMap, of, forkJoin, last, map, take, Observable, finalize } from 'rxjs';
@@ -23,6 +28,8 @@ import { ButtonComponent } from '../../../shared/components/button/button.compon
 import { GroupCreateData } from './group-create.interface';
 
 export type GroupCreateStep = 'info' | 'settings' | 'add_topics' | 'invite';
+
+const TABLET_BREAKPOINT = 1024;
 
 @Component({
   selector: 'cos-group-create',
@@ -42,17 +49,69 @@ export type GroupCreateStep = 'info' | 'settings' | 'add_topics' | 'invite';
   styleUrl: './group-create.component.scss',
 })
 export class GroupCreateComponent {
+  private platformId = inject(PLATFORM_ID);
+  private document = inject(DOCUMENT);
   private userGroupService = inject(UserGroupService);
   private groupInviteUserService = inject(GroupInviteUserService);
   private groupMemberTopicService = inject(GroupMemberTopicService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
   private translate = inject(TranslateService);
+
+  createContentWrapRef = viewChild<ElementRef<HTMLElement>>('createContentWrap');
+  formAreaRef = viewChild<ElementRef<HTMLElement>>('formArea');
+
+  footerLeftPx = signal<number | null>(null);
+  footerWidthPx = signal<number | null>(null);
   wWidth = signal(window.innerWidth);
+
+  constructor() {
+    effect((onCleanup) => {
+      const wrapEl = this.createContentWrapRef()?.nativeElement;
+      const formEl = this.formAreaRef()?.nativeElement;
+      if (!isPlatformBrowser(this.platformId) || !wrapEl || !formEl) return;
+
+      let observer: ResizeObserver | undefined;
+      if (typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(() => this.syncFooterBounds());
+        observer.observe(wrapEl);
+        observer.observe(formEl);
+      }
+
+      this.syncFooterBounds();
+
+      onCleanup(() => {
+        observer?.disconnect();
+      });
+    });
+  }
 
   @HostListener('window:resize')
   onResize() {
     this.wWidth.set(window.innerWidth);
+    this.syncFooterBounds();
+  }
+
+  syncFooterBounds(): void {
+    const win = this.document.defaultView;
+    const formEl = this.formAreaRef()?.nativeElement;
+    if (!isPlatformBrowser(this.platformId) || !win || !formEl) return;
+
+    if (win.innerWidth <= TABLET_BREAKPOINT) {
+      this.footerLeftPx.set(null);
+      this.footerWidthPx.set(null);
+      return;
+    }
+
+    const rect = formEl.getBoundingClientRect();
+    if (rect.width <= 0) {
+      this.footerLeftPx.set(null);
+      this.footerWidthPx.set(null);
+      return;
+    }
+
+    this.footerLeftPx.set(rect.left);
+    this.footerWidthPx.set(rect.width);
   }
 
   currentStep = signal<GroupCreateStep>('info');

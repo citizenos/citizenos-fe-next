@@ -1,4 +1,4 @@
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateWizardShellComponent } from './create-wizard-shell.component';
 import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
@@ -32,7 +32,26 @@ describe('CreateWizardShellComponent', () => {
     canDelete: vi.fn().mockReturnValue(true)
   };
 
+  const originalResizeObserver = globalThis.ResizeObserver;
+  let originalInnerWidth: number;
+  let resizeObserverCallback: ResizeObserverCallback | undefined;
+  let observedElements: Element[] = [];
+
   beforeEach(async () => {
+    originalInnerWidth = window.innerWidth;
+    resizeObserverCallback = undefined;
+    observedElements = [];
+    globalThis.ResizeObserver = class {
+      constructor(cb: ResizeObserverCallback) {
+        resizeObserverCallback = cb;
+      }
+      observe(el: Element) {
+        observedElements.push(el);
+      }
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    } as unknown as typeof ResizeObserver;
+
     await TestBed.configureTestingModule({
       imports: [CreateWizardShellComponent],
       providers: [
@@ -159,5 +178,147 @@ describe('CreateWizardShellComponent', () => {
     const publishBtn = buttons[buttons.length - 1];
     publishBtn?.click();
     expect(publishSpy).toHaveBeenCalled();
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: originalInnerWidth,
+    });
+    globalThis.ResizeObserver = originalResizeObserver;
+  });
+
+  it('should render #create_footer inside .wizard-content', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const contentEl = el.querySelector('.wizard-content');
+    const footerEl = contentEl?.querySelector('#create_footer');
+    expect(footerEl).toBeTruthy();
+  });
+
+  it('should align #create_footer left and width with .wizard-content on desktop', () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1440,
+    });
+
+    const el: HTMLElement = fixture.nativeElement;
+    const contentEl = el.querySelector<HTMLElement>('.wizard-content')!;
+    const footerEl = el.querySelector<HTMLElement>('#create_footer')!;
+
+    vi.spyOn(contentEl, 'getBoundingClientRect').mockReturnValue({
+      left: 240,
+      width: 816,
+      top: 0,
+      right: 1056,
+      bottom: 600,
+      height: 600,
+      x: 240,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    component.syncFooterBounds();
+    fixture.detectChanges();
+
+    expect(component.footerLeftPx()).toBe(240);
+    expect(component.footerWidthPx()).toBe(816);
+    expect(footerEl.style.left).toBe('240px');
+    expect(footerEl.style.width).toBe('816px');
+  });
+
+  it('should update #create_footer bounds when observed container resizes', () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1600,
+    });
+
+    const el: HTMLElement = fixture.nativeElement;
+    const bodyEl = el.querySelector<HTMLElement>('.wizard-body')!;
+    const contentEl = el.querySelector<HTMLElement>('.wizard-content')!;
+    const footerEl = el.querySelector<HTMLElement>('#create_footer')!;
+
+    expect(observedElements).toContain(bodyEl);
+    expect(observedElements).toContain(contentEl);
+
+    vi.spyOn(contentEl, 'getBoundingClientRect').mockReturnValue({
+      left: 310,
+      width: 872,
+      top: 0,
+      right: 1182,
+      bottom: 600,
+      height: 600,
+      x: 310,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    resizeObserverCallback?.([], {} as ResizeObserver);
+    fixture.detectChanges();
+
+    expect(footerEl.style.left).toBe('310px');
+    expect(footerEl.style.width).toBe('872px');
+
+    vi.spyOn(contentEl, 'getBoundingClientRect').mockReturnValue({
+      left: 240,
+      width: 740,
+      top: 0,
+      right: 980,
+      bottom: 600,
+      height: 600,
+      x: 240,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    window.dispatchEvent(new Event('resize'));
+    fixture.detectChanges();
+
+    expect(footerEl.style.left).toBe('240px');
+    expect(footerEl.style.width).toBe('740px');
+  });
+
+  it('should clear inline left and width styles at tablet/mobile width <= 1024px', () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1440,
+    });
+
+    const el: HTMLElement = fixture.nativeElement;
+    const contentEl = el.querySelector<HTMLElement>('.wizard-content')!;
+    const footerEl = el.querySelector<HTMLElement>('#create_footer')!;
+
+    vi.spyOn(contentEl, 'getBoundingClientRect').mockReturnValue({
+      left: 240,
+      width: 816,
+      top: 0,
+      right: 1056,
+      bottom: 600,
+      height: 600,
+      x: 240,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    component.syncFooterBounds();
+    fixture.detectChanges();
+    expect(footerEl.style.width).toBe('816px');
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1024,
+    });
+
+    window.dispatchEvent(new Event('resize'));
+    fixture.detectChanges();
+
+    expect(component.footerLeftPx()).toBeNull();
+    expect(component.footerWidthPx()).toBeNull();
+    expect(footerEl.style.left).toBe('');
+    expect(footerEl.style.width).toBe('');
   });
 });
