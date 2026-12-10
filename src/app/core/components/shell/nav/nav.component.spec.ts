@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { Component, signal } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { of } from 'rxjs';
 import { NavComponent } from './nav.component';
 import { UserStore } from '../../../state/user.store';
 import { DialogService } from '../../../../shared/dialog';
-import { Router } from '@angular/router';
+import { ActivityService } from '../../../services/activity.service';
 
 @Component({ template: '', standalone: true })
 class EmptyComponent {}
@@ -14,12 +15,16 @@ class EmptyComponent {}
 describe('NavComponent', () => {
   let fixture: ComponentFixture<NavComponent>;
   let component: NavComponent;
-  let userStoreMock: unknown;
+  let userStoreMock: {
+    isAuthenticated: ReturnType<typeof signal<boolean>>;
+    user: ReturnType<typeof vi.fn>;
+    logout: ReturnType<typeof vi.fn>;
+  };
   let dialogServiceMock: unknown;
 
   beforeEach(async () => {
     userStoreMock = {
-      isAuthenticated: vi.fn().mockReturnValue(false),
+      isAuthenticated: signal(false),
       user: vi.fn().mockReturnValue(null),
       logout: vi.fn().mockResolvedValue(undefined)
     };
@@ -33,7 +38,8 @@ describe('NavComponent', () => {
         provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: UserStore, useValue: userStoreMock },
-        { provide: DialogService, useValue: dialogServiceMock }
+        { provide: DialogService, useValue: dialogServiceMock },
+        { provide: ActivityService, useValue: { unreadCount$: vi.fn().mockReturnValue(of(0)) } }
       ]
     }).compileComponents();
 
@@ -146,5 +152,40 @@ describe('NavComponent', () => {
     );
     expect(langBtn).toBeTruthy();
     expect(langBtn?.getAttribute('aria-label')).toContain(component.currentLanguageLabel);
+  });
+
+  describe('mobile create menu & sidebar drawer behavior (authenticated)', () => {
+    beforeEach(() => {
+      userStoreMock.isAuthenticated.set(true);
+    });
+
+    it('renders .mobile_create_menu when showCreateMenu is true and showNav is false', async () => {
+      component.showNav.set(false);
+      component.showCreateMenu.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.mobile_create_menu')).not.toBeNull();
+    });
+
+    it('hides .mobile_create_menu when showNav is true and closes nav when drawer create menu emits closeMenu', async () => {
+      component.showNav.set(true);
+      component.showCreateMenu.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.mobile_create_menu')).toBeNull();
+      const drawerMenuItem = el.querySelector<HTMLAnchorElement>('.nav_create_menu .create_menu_item');
+      expect(drawerMenuItem).not.toBeNull();
+
+      drawerMenuItem?.click();
+      fixture.detectChanges();
+      expect(component.showNav()).toBe(false);
+      expect(component.showCreateMenu()).toBe(false);
+    });
   });
 });

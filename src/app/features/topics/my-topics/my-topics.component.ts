@@ -158,6 +158,24 @@ import { languages } from '../../../core/constants/all-languages';
     .create_menu_wrapper.dropdown_active .dropdown_menu {
       display: block;
     }
+
+    @media (max-width: 560px) {
+      .create_menu_wrapper .dropdown_menu {
+        position: fixed;
+        top: auto;
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 12px);
+        left: 16px;
+        right: 16px;
+        transform: none;
+        z-index: 10000;
+        margin-top: 0;
+      }
+
+      .create_menu_wrapper.dropdown_active .dropdown_menu {
+        display: flex;
+        justify-content: center;
+      }
+    }
   `]
 })
 export class MyTopicsComponent {

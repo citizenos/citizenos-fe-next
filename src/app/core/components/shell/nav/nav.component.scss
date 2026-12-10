@@ -84,6 +84,10 @@ $mobile-breakpoint: 560px;
     pointer-events: none;
     width: 100%;
 
+    &:not(.nav_is_open) {
+      overflow: hidden;
+    }
+
     &.nav_is_open {
       pointer-events: auto;
       z-index: 1001;
@@ -282,6 +286,23 @@ $mobile-breakpoint: 560px;
   top: 76px;
   left: 216px;
   z-index: 10000;
+
+  @media (max-width: $tablet-breakpoint) {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 100%;
+    margin-top: 8px;
+    z-index: auto;
+
+    .create_menu_container {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      box-shadow: none;
+      border: 1px solid var(--color-border);
+    }
+  }
 }
 
 // Profile section
@@ -684,12 +705,16 @@ body:has(#create_footer) #mobile_login {
   left: 0;
   right: 0;
   width: 100%;
+  max-height: calc(100dvh - #{$mobile-bar-height} - env(safe-area-inset-bottom, 0px) - 16px);
   z-index: 10000;
   box-shadow: 0 -8px 24px rgba(44, 59, 71, 0.2);
   border-radius: 16px 16px 0 0;
   background: var(--color-surfaces);
   animation: slideUp 0.25s ease-out;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
 
   @media (min-width: ($tablet-breakpoint + 1)) {
     display: none;

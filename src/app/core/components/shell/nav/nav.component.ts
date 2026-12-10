@@ -114,7 +114,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
           <cos-activities-button></cos-activities-button>
         </div>
         @defer (when showCreateMenu()) {
-          @if (showCreateMenu()) {
+          @if (showCreateMenu() && !showNav()) {
             <div class="mobile_create_overlay" (click)="closeCreateMenu()" (keydown.enter)="closeCreateMenu()" tabindex="-1" role="presentation"></div>
             <div class="mobile_create_menu">
               <cos-create-menu (closeMenu)="closeCreateMenu()" />
@@ -160,7 +160,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
               @defer (when showCreateMenu()) {
                 @if (showCreateMenu()) {
                   <div class="nav_create_menu">
-                    <cos-create-menu (closeMenu)="closeCreateMenu()" />
+                    <cos-create-menu (closeMenu)="closeNav()" />
                   </div>
                 }
               }

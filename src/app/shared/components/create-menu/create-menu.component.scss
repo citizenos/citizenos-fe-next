@@ -4,6 +4,8 @@
   box-shadow: 0 12px 32px rgba(44, 59, 71, 0.2);
   padding: 12px;
   width: 320px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -89,6 +91,7 @@
 
 .mobile_create_menu .create_menu_container {
   width: 100%;
+  max-width: 100%;
   border-radius: 16px 16px 0 0;
   box-shadow: none;
   box-sizing: border-box;
@@ -98,6 +101,7 @@
 @media (max-width: 768px) {
   .mobile_create_menu .create_menu_container {
     width: 100%;
+    max-width: 100%;
     border-radius: 16px 16px 0 0;
     box-shadow: none;
     box-sizing: border-box;
