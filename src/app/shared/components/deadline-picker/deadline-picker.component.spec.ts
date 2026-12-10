@@ -43,10 +43,14 @@ describe('DeadlinePickerComponent', () => {
 
   it('should emit deadline when enabled', () => {
     const emitSpy = vi.spyOn(component.deadlineChange, 'emit');
+    const beforeToggle = Date.now();
     component.toggleDeadline();
     expect(emitSpy).toHaveBeenCalled();
-    const emitted = emitSpy.mock.calls[emitSpy.mock.calls.length - 1][0];
+    const emitted = emitSpy.mock.calls[emitSpy.mock.calls.length - 1][0] as Date;
     expect(emitted).toBeInstanceOf(Date);
+    expect(emitted.getTime()).toBeGreaterThan(beforeToggle);
+    expect(component.endsAtMin()).toBeGreaterThanOrEqual(0);
+    expect(component.endsAtMin()).toBeLessThanOrEqual(59);
   });
 
   it('should format time correctly', () => {

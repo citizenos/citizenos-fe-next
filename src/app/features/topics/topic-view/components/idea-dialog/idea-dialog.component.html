@@ -188,7 +188,7 @@
 
           <div class="idea_content">
             <div id="idea-statement" class="statement" [innerHTML]="idea().statement || ('COMPONENTS.IDEABOX.UNTITLED_IDEA' | translate)"></div>
-            <div class="description" [innerHTML]="idea().description"></div>
+            <div class="description" [innerHTML]="idea().description | markdown"></div>
 
             @if (images$ | async; as images) {
               @if (images.length) {
@@ -283,65 +283,74 @@
               </a>
             </div>
 
-            <div class="footer_date mobile_hidden">{{ idea().createdAt | date: 'y-MM-dd HH:mm' }}</div>
-
-            <div class="buttons_wrap mobile_show">
-              @if (replyCount() > 0) {
-                <cos-button variant="ghost" size="sm" class="btn_replies_toggle btn_ghost_reply_idea" (clicked)="showReplies.set(!showReplies())">
-                  @if (!showReplies()) {
-                    <span>{{ 'COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES' | translate:{ count: replyCount() } }}</span>
-                  } @else {
-                    <span translate="COMPONENTS.ARGUMENT.LNK_HIDE_REPLIES"></span>
-                  }
-                </cos-button>
+            <div class="buttons_wrap">
+              @if (isRepliesDisabled()) {
+                <cos-tooltip [noIcon]="true" pos="top" [description]="'COMPONENTS.IDEA_DIALOG.TOOLTIP_REPLIES_DISABLED' | translate">
+                  <button trigger type="button" class="btn_small_submit bold btn_reply disabled" [attr.aria-disabled]="true" (click)="$event.preventDefault()">
+                    <span translate="COMPONENTS.IDEA_DIALOG.BTN_REPLY"></span>
+                  </button>
+                </cos-tooltip>
               }
-              @if (!ideation().disableReplies) {
-                <cos-button variant="primary" size="sm" class="btn_reply btn_small_submit" [isDisabled]="!!idea().deletedAt" (clicked)="replyIdea(true)">
+              @if (!showReplies() && replyCount() > 0) {
+                <button type="button" class="btn_ghost_reply_idea btn_replies_toggle" [id]="idea().id + '_replies'" (click)="showReplies.set(true)">
+                  {{ (wWidth() > 560 ? 'COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES' : 'COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES_MOBILE') | translate:{ count: replyCount() } }}
+                </button>
+              }
+              @if (showReplies() && replyCount() > 0) {
+                <button type="button" class="btn_ghost_reply_idea btn_replies_toggle" (click)="showReplies.set(false)">
+                  <span translate="COMPONENTS.ARGUMENT.LNK_HIDE_REPLIES"></span>
+                </button>
+              }
+              @if (!showReply() && !isRepliesDisabled()) {
+                <button type="button" class="btn_small_submit bold btn_reply" [class.disabled]="!!idea().deletedAt" [disabled]="!!idea().deletedAt" (click)="replyIdea(true)">
                   <span translate="COMPONENTS.IDEA_DIALOG.BTN_REPLY"></span>
-                </cos-button>
+                </button>
               }
             </div>
           </div>
         </div>
 
         <!-- Replies section directly below idea in single vertical stream -->
-        <div class="idea_content_replies" [class.mobile_hidden]="!showReplies()" [hidden]="showEdit()">
-          <div class="replies_header_row">
-            <span class="replies_title">{{ 'COMPONENTS.ARGUMENT.HEADING_REPLIES' | translate:{ count: replyCount() } }}</span>
-            @if (!showReply() && !ideation().disableReplies) {
-              <cos-button variant="primary" size="sm" [isDisabled]="!!idea().deletedAt" (clicked)="replyIdea(true)">
-                <span translate="COMPONENTS.IDEA_DIALOG.BTN_REPLY"></span>
-              </cos-button>
-            }
-          </div>
-
-          @if (showReply() && canReply()) {
-            <div class="replies_form_wrap">
-              <app-idea-reply-form
-                [topicId]="topic().id"
-                [ideationId]="ideation().id"
-                [ideaId]="idea().id"
-                (showReplyChange)="showReply.set($event)"
-                (showRepliesChange)="onReplyAdded()" />
-            </div>
-          }
-
-          <div class="replies_content_wrap">
-            <div class="replies_wrap">
-              @for (reply of replies$ | async; track reply.id) {
-                <div class="reply_container">
-                  <app-idea-reply
-                    [argument]="reply"
+        @if ((showReply() && canReply()) || (showReplies() && replies().length > 0)) {
+          <div class="idea_content_replies" [hidden]="showEdit()">
+            @if (showReply() && canReply()) {
+              <div class="replies_header">
+                <div class="form_wrap">
+                  <app-idea-reply-form
+                    id="reply_form"
                     [topicId]="topic().id"
                     [ideationId]="ideation().id"
                     [ideaId]="idea().id"
-                    [canReply]="canReply()">
-                  </app-idea-reply>
+                    (showReplyChange)="showReply.set($event)"
+                    (showRepliesChange)="onReplyAdded()" />
                 </div>
-              }
-            </div>
+              </div>
+            }
+
+            @if (showReplies() && replies().length > 0) {
+              <div class="replies_content_wrap">
+                <div class="replies_wrap">
+                  @for (reply of replies(); track reply.id; let last = $last) {
+                    <div class="reply_container">
+                      <div class="reply_referer"></div>
+                      @if (!last) {
+                        <div class="reply_more"></div>
+                      }
+                      <app-idea-reply
+                        [argument]="reply"
+                        [topicId]="topic().id"
+                        [ideationId]="ideation().id"
+                        [ideaId]="idea().id"
+                        [canReply]="canReply()"
+                        (repliesChanged)="onReplyAdded()">
+                      </app-idea-reply>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
           </div>
-        </div>
+        }
       }
     </div>
   </div>

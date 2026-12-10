@@ -441,8 +441,29 @@ $gap-standard: figma.$spacing-m;
   }
 }
 
+.button_wrap {
+  position: relative;
+}
+
 #create_menu_wrap {
   position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: calc(100vw - 32px);
+
+  @include mixins.mobile {
+    position: fixed;
+    top: auto;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 12px);
+    left: 16px;
+    right: 16px;
+    transform: none;
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+  }
 }
 
 #create_menu {

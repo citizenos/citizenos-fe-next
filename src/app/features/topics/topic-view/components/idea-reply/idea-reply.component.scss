@@ -47,7 +47,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  cursor: pointer;
 
   &:has(.dropdown_active) {
     z-index: 1000;
@@ -142,6 +141,20 @@
     .recipient_mention {
       font-weight: 700;
       color: #2C3B47;
+    }
+
+    .argument_text {
+      ::ng-deep > p:first-child {
+        display: inline;
+        margin: 0;
+      }
+
+      ::ng-deep p {
+        margin: 0 0 8px 0;
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
     }
   }
 }

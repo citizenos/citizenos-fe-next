@@ -1,7 +1,7 @@
-import { Component, inject, signal, computed, input, model, ChangeDetectionStrategy, OnInit, AfterViewInit, ViewChild, ElementRef, forwardRef, PLATFORM_ID } from '@angular/core';
+import { Component, inject, signal, computed, input, model, output, ChangeDetectionStrategy, forwardRef, PLATFORM_ID } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
-import { Router, ActivatedRoute } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { take } from 'rxjs';
 
@@ -16,7 +16,7 @@ import { InitialsComponent } from '../../../../../shared/components/initials/ini
 import { IdeaReplyFormComponent } from '../idea-reply-form/idea-reply-form.component';
 import { IdeaReplyReportComponent } from '../idea-reply-report/idea-reply-report.component';
 import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropdown.directive';
-import { sanitizeHtml } from '../../../../../core/utils/sanitize-html';
+import { MarkdownPipe } from '../../../../../shared/pipes/markdown.pipe';
 
 interface IdeaCommentWithParent extends IdeaComment {
   parent?: {
@@ -41,7 +41,7 @@ interface IdeaCommentWithParent extends IdeaComment {
 <div class="argument">
   <div class="argument_wrap idea_reply reply" [id]="argument().id">
     <div class="argument_content_wrap">
-      <div class="argument_header" (click)="toggleReplies()" (keydown.enter)="toggleReplies()" role="button" tabindex="0">
+      <div class="argument_header">
         <div class="header_left">
           @if (argument().creator; as creator) {
             <div class="author_wrap">
@@ -122,11 +122,11 @@ interface IdeaCommentWithParent extends IdeaComment {
 
       <div class="argument_content">
         @if (isVisible()) {
-          <div class="argument_body" #argumentBody>
+          <div class="argument_body">
             @if (getParentAuthor(); as parentAuthor) {
               <strong class="recipient_mention">{{ parentAuthor }} </strong>
             }
-            <span [innerHTML]="getSafeHtml(argument().text)"></span>
+            <span class="argument_text" [innerHTML]="getSafeHtml(argument().text)"></span>
           </div>
         }
 
@@ -137,7 +137,8 @@ interface IdeaCommentWithParent extends IdeaComment {
             [ideationId]="ideationId()"
             [ideaId]="ideaId()"
             [editMode]="true"
-            (showReplyChange)="showEdit.set($event)">
+            (showReplyChange)="showEdit.set($event)"
+            (showRepliesChange)="onEditSaved()">
           </app-idea-reply-form>
         }
       </div>
@@ -181,14 +182,13 @@ interface IdeaCommentWithParent extends IdeaComment {
         </div>
 
         <div class="footer_right">
-          @let repliesCount = argument().replies?.count || (argument().children?.length || argument().replies?.rows?.length || 0);
-          @if (repliesCount > 0) {
+          @if (childRepliesCount() > 0) {
             <button type="button" class="btn_ghost_reply_argument" (click)="showReplies.set(!showReplies())">
-              {{ (showReplies() ? 'COMPONENTS.ARGUMENT.LNK_HIDE_REPLIES' : 'COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES') | translate:{ count: repliesCount } }}
+              {{ (showReplies() ? 'COMPONENTS.ARGUMENT.LNK_HIDE_REPLIES' : 'COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES') | translate:{ count: childRepliesCount() } }}
             </button>
           }
-          
-          @if (canReply()) {
+
+          @if (canReply() && !argument().deletedAt) {
             <button type="button" class="btn_reply_argument" (click)="showReplyInput.set(!showReplyInput())">
               {{ 'COMPONENTS.ARGUMENT.BTN_REPLY' | translate }}
             </button>
@@ -204,14 +204,13 @@ interface IdeaCommentWithParent extends IdeaComment {
         [ideationId]="ideationId()"
         [ideaId]="ideaId()"
         (showReplyChange)="showReplyInput.set($event)"
-        (showRepliesChange)="showReplies.set($event)">
+        (showRepliesChange)="onNestedReplyAdded($event)">
       </app-idea-reply-form>
     }
 
     @if (showReplies()) {
       <div class="replies_wrap">
-        @let iterReplies = (argument().children && argument().children!.length > 0) ? argument().children! : (argument().replies?.rows || []);
-        @for (reply of iterReplies; track reply.id; let last = $last) {
+        @for (reply of childReplies(); track reply.id; let last = $last) {
           <div class="reply_container">
             <div class="reply_referer"></div>
             @if (!last) {
@@ -223,7 +222,8 @@ interface IdeaCommentWithParent extends IdeaComment {
               [topicId]="topicId()"
               [ideationId]="ideationId()"
               [ideaId]="ideaId()"
-              [canReply]="canReply()">
+              [canReply]="canReply()"
+              (repliesChanged)="repliesChanged.emit()">
             </app-idea-reply>
           </div>
         }
@@ -295,59 +295,51 @@ interface IdeaCommentWithParent extends IdeaComment {
   styleUrls: ['./idea-reply.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class IdeaReplyComponent implements OnInit, AfterViewInit {
+export class IdeaReplyComponent {
   argument = model.required<IdeaComment>();
   root = input<IdeaComment | null>(null);
   topicId = model.required<string>();
   ideationId = model.required<string>();
   ideaId = model.required<string>();
   canReply = input<boolean>(false);
+  repliesChanged = output<void>();
+
   showReplyInput = signal(false);
   showReplies = signal(false);
 
   reply = computed(() => this.argument());
-
-  @ViewChild('argumentBody') argumentBody!: ElementRef;
+  isReply = computed(() => this.argument().type === 'reply');
+  childReplies = computed(() => {
+    const arg = this.argument();
+    const list = (arg.children && arg.children.length > 0) ? arg.children : (arg.replies?.rows || []);
+    return [...list].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  });
+  childRepliesCount = computed(() => this.childReplies().length || this.argument().replies?.count || 0);
 
   private ideationService = inject(TopicIdeationService);
   public userStore = inject(UserStore);
   private notification = inject(NotificationService);
-  private translate = inject(TranslateService);
   private authDialog = inject(AuthDialogService);
   private dialog = inject(DialogService);
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private platformId = inject(PLATFORM_ID);
+  private markdownPipe = new MarkdownPipe();
 
   showEdit = signal(false);
   showEdits = signal(false);
   showDeletedArgument = signal(false);
   mobileActions = signal(false);
-  isReply = signal(false);
   wWidth = signal(isPlatformBrowser(this.platformId) ? window.innerWidth : 1280);
 
-  ngOnInit() {
-    const arg = this.argument();
-    if (arg.replies) {
-      arg.replies.count = arg.replies.rows?.length || 0;
-      arg.replies.rows?.forEach((reply: IdeaComment) => {
-        if (reply.children?.length) {
-          arg.replies!.count += reply.children.length;
-        }
-      });
-    }
-
-    this.isReply.set(arg.type === 'reply');
-    if (arg.children) {
-      arg.children.sort((a: IdeaComment, b: IdeaComment) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-    }
+  onEditSaved() {
+    this.showEdit.set(false);
+    this.repliesChanged.emit();
   }
 
-  ngAfterViewInit() {
-    if (this.isReply()) {
-      // Logic for reply body is rendered in template
-    }
+  onNestedReplyAdded(show: boolean) {
+    this.showReplies.set(show);
+    this.repliesChanged.emit();
   }
 
   onResize() {
@@ -416,7 +408,7 @@ export class IdeaReplyComponent implements OnInit, AfterViewInit {
   }
 
   getSafeHtml(text: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(text));
+    return this.sanitizer.bypassSecurityTrustHtml(this.markdownPipe.transform(text));
   }
 
   toggleEdit() {
@@ -443,6 +435,7 @@ export class IdeaReplyComponent implements OnInit, AfterViewInit {
           commentId: this.argument().id
         }).pipe(take(1)).subscribe(() => {
           this.notification.success('COMPONENTS.IDEA_REPLY.MSG_DELETE_SUCCESS');
+          this.repliesChanged.emit();
         });
       }
     });
@@ -497,7 +490,7 @@ export class IdeaReplyComponent implements OnInit, AfterViewInit {
       commentId: this.argument().id,
       value
     }).pipe(take(1)).subscribe((votes: IdeaComment['votes']) => {
-      this.argument().votes = votes;
+      this.argument.update(arg => ({ ...arg, votes }));
     });
   }
 

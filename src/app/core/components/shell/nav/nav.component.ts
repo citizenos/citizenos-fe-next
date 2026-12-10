@@ -1,7 +1,7 @@
 import {
   Component, signal, computed, inject, ChangeDetectionStrategy, ViewEncapsulation, HostListener, OnInit, DestroyRef
 } from '@angular/core';
-import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CreateMenuComponent } from '../../../../shared/components/create-menu/create-menu.component';
 import { UserStore } from '../../../state/user.store';
@@ -68,7 +68,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
 
     <!-- Mobile/Tablet Bottom Nav -->
     @if (userStore.isAuthenticated()) {
-      <div id="mobile_nav_wrap">
+      <div id="mobile_nav_wrap" [class.create_menu_open]="showCreateMenu() && !showNav()">
         <div id="tablet_nav">
           <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'dashboard']" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_DASHBOARD' | translate">
             <cos-icon name="home"></cos-icon>
@@ -92,7 +92,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
           <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'public', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_PUBLIC_GROUPS' | translate">
             <cos-icon name="public-groups"></cos-icon>
           </a>
-          <cos-activities-button></cos-activities-button>
+          <cos-activities-button (click)="closeCreateMenu()"></cos-activities-button>
         </div>
         <div id="mobile_nav">
           <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'dashboard']" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_DASHBOARD' | translate">
@@ -111,17 +111,17 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
           <a class="btn_medium_nav icon" [routerLink]="['/', (translate.currentLang() || 'en'), 'my', 'groups']"  routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNav()" [attr.aria-label]="'DEFAULT.NAV.LNK_MY_GROUPS' | translate">
             <cos-icon name="groups"></cos-icon>
           </a>
-          <cos-activities-button></cos-activities-button>
+          <cos-activities-button (click)="closeCreateMenu()"></cos-activities-button>
         </div>
-        @defer (when showCreateMenu()) {
-          @if (showCreateMenu()) {
-            <div class="mobile_create_overlay" (click)="closeCreateMenu()" (keydown.enter)="closeCreateMenu()" tabindex="-1" role="presentation"></div>
-            <div class="mobile_create_menu">
-              <cos-create-menu (closeMenu)="closeCreateMenu()" />
-            </div>
-          }
-        }
       </div>
+      @defer (when showCreateMenu()) {
+        @if (showCreateMenu() && !showNav()) {
+          <div class="mobile_create_overlay" (click)="closeCreateMenu()" (keydown.enter)="closeCreateMenu()" tabindex="-1" role="presentation"></div>
+          <div class="mobile_create_menu">
+            <cos-create-menu (closeMenu)="closeNav()" />
+          </div>
+        }
+      }
     } @else {
       <div id="mobile_login">
         <button type="button" class="btn_big_submit" (click)="doShowLogin()">{{ 'DEFAULT.NAV.BTN_LOGIN' | translate }}</button>
@@ -160,7 +160,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
               @defer (when showCreateMenu()) {
                 @if (showCreateMenu()) {
                   <div class="nav_create_menu">
-                    <cos-create-menu (closeMenu)="closeCreateMenu()" />
+                    <cos-create-menu (closeMenu)="closeNav()" />
                   </div>
                 }
               }
@@ -392,12 +392,15 @@ export class NavComponent implements OnInit {
   helpExtraInfo = signal(false);
 
   ngOnInit() {
-    const routerSub = this.router.events.subscribe(() => {
+    const routerSub = this.router.events.subscribe((event) => {
       const url = this.router.url;
       if (url.includes('/topics/') && !url.includes('/create/') && !url.includes('/edit/')) {
         this.helpExtraInfo.set(true);
       } else {
         this.helpExtraInfo.set(false);
+      }
+      if (event instanceof NavigationEnd) {
+        this.showCreateMenu.set(false);
       }
     });
 
@@ -410,8 +413,8 @@ export class NavComponent implements OnInit {
 
   toggleNav() {
     this.showNav.update(v => !v);
+    this.showCreateMenu.set(false);
     if (!this.showNav()) {
-      this.showCreateMenu.set(false);
       this.showProfileDropdown.set(false);
     }
   }
@@ -445,6 +448,12 @@ export class NavComponent implements OnInit {
   }
 
   toggleCreateMenu() {
+    if (this.showNav()) {
+      this.showNav.set(false);
+      this.showProfileDropdown.set(false);
+      this.showCreateMenu.set(true);
+      return;
+    }
     this.showCreateMenu.update(v => !v);
   }
 
@@ -481,7 +490,11 @@ export class NavComponent implements OnInit {
     
     // Close create menu if click is outside of its container
     if (this.showCreateMenu()) {
-      if (!target.closest('.nav_create_wrap') && !target.closest('#mobile_nav_wrap')) {
+      if (
+        !target.closest('.nav_create_wrap') &&
+        !target.closest('#mobile_nav_wrap') &&
+        !target.closest('.mobile_create_menu')
+      ) {
         this.closeCreateMenu();
       }
     }

@@ -1,4 +1,4 @@
-import { Component, output, inject, ChangeDetectionStrategy, computed, model, signal } from '@angular/core';
+import { Component, input, output, inject, ChangeDetectionStrategy, computed, model, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -20,6 +20,7 @@ export class TopicInfoSidebarComponent {
   topic = model.required<Topic>();
   attachments = model<TopicAttachment[]>([]);
   groups = model<TopicGroup[]>([]);
+  previewMode = input<boolean>(false);
   appTopicNotificationSettings = model<() => void>();
 
   toggleFavourite = output<Topic>();

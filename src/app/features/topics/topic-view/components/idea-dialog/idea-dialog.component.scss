@@ -391,21 +391,17 @@ app-edit-idea {
   display: flex;
   width: 100%;
   min-width: unset;
-  background-color: #F9FBFC;
+  background-color: #FFFFFF;
   border-top: 1px solid #E5ECF2;
   border-left: none;
   flex-direction: column;
-  gap: figma.$spacing-m;
-  padding: 24px;
+  gap: 24px;
+  padding: 0 24px 24px;
   box-sizing: border-box;
 
   @include mixins.mobile {
-    padding: 16px;
+    padding: 0 16px 16px;
     border-radius: 0 0 16px 16px;
-
-    &.mobile_hidden {
-      display: none !important;
-    }
   }
 }
 .idea_header {
@@ -566,61 +562,61 @@ app-edit-idea {
 
 .buttons_wrap {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
   position: relative;
 
-  &.mobile_show {
-    display: none;
+  .btn_ghost_reply_idea {
+    display: flex;
+    height: 32px;
+    padding: 8px 24px;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 16px;
+    border: 2px solid var(--color-text, #2C3B47);
+    color: var(--color-text, #2C3B47);
+    background-color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: #F1F7FC;
+    }
+
     @include mixins.mobile {
-      display: flex;
-      width: 100%;
-      flex-direction: row;
-      align-items: center;
-      gap: 12px;
+      padding: 8px;
     }
   }
 
-  .btn_ghost_reply_idea,
-  cos-button.btn_replies_toggle {
-    ::ng-deep button,
-    button {
-      border: 1px solid #2C3B47 !important;
-      background-color: #FFFFFF !important;
-      color: #2C3B47 !important;
-      border-radius: 40px !important;
-      font-weight: 600 !important;
-      font-size: 14px !important;
-      height: 32px !important;
-      min-height: 32px !important;
-      padding: 0 16px !important;
-      box-shadow: none !important;
-      transition: all 0.2s ease !important;
+  .btn_small_submit {
+    display: flex;
+    height: 32px;
+    padding: 8px 24px;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 16px;
+    border: none;
+    background-color: var(--color-primary, #1068EB);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
 
-      &:hover:not(:disabled) {
-        background-color: #F1F7FC !important;
-      }
+    &:hover:not(:disabled) {
+      background-color: var(--color-primary-hover, #0D56C5);
     }
-  }
 
-  .btn_small_submit,
-  cos-button.btn_reply {
-    ::ng-deep button,
-    button {
-      background-color: #2C3B47 !important;
-      color: #FFFFFF !important;
-      border: none !important;
-      border-radius: 40px !important;
-      font-weight: 600 !important;
-      font-size: 14px !important;
-      height: 32px !important;
-      min-height: 32px !important;
-      padding: 0 16px !important;
-      box-shadow: none !important;
-      transition: all 0.2s ease !important;
-
-      &:hover:not(:disabled) {
-        background-color: #1F2A33 !important;
-      }
+    &:disabled,
+    &.disabled {
+      opacity: 0.4;
+      pointer-events: none;
     }
   }
 }
@@ -640,34 +636,22 @@ app-edit-idea {
       align-self: flex-start;
     }
 
-    .footer_date {
-      display: none !important;
-    }
-
     .buttons_wrap {
       width: 100%;
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
 
-      cos-button,
       button,
+      cos-tooltip,
       .btn_replies_toggle,
       .btn_reply {
         flex: 1 1 0;
         width: 100%;
         min-width: 0;
-      }
-
-      cos-button {
-        display: flex;
-        ::ng-deep button,
-        button {
-          width: 100%;
-          justify-content: center;
-          white-space: nowrap;
-        }
+        justify-content: center;
+        white-space: nowrap;
       }
     }
   }
@@ -733,11 +717,6 @@ app-edit-idea {
       }
     }
   }
-
-  .footer_date {
-    font-size: figma.$font-size-xs;
-    color: figma.$color-text-secondary;
-  }
 }
 
 .mobile_show {
@@ -747,28 +726,11 @@ app-edit-idea {
   }
 }
 
-.replies_header_row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: figma.$spacing-sm;
-
-  .replies_title {
-    font-weight: 600;
-    font-size: figma.$font-size-sm;
-    color: figma.$color-text-main;
-  }
-}
-
-.replies_form_wrap {
-  margin-bottom: figma.$spacing-sm;
-}
-
 .replies_header {
   display: flex;
   flex-direction: column;
   gap: figma.$spacing-m;
-  padding-top: figma.$spacing-l;
+  padding-top: 16px;
 
   .line_separator {
     background-color: var(--color-dialog-contrast);
@@ -799,8 +761,10 @@ app-edit-idea {
     display: none;
   }
   .replies_wrap {
-    idea-reply {
+    app-idea-reply {
       width: 100%;
+      flex: 1;
+      min-width: 0;
     }
 
     display: flex;
@@ -827,6 +791,10 @@ app-edit-idea {
   display: flex;
   flex-direction: column;
 
+  @include mixins.mobile {
+    padding-left: 10px;
+  }
+
   .reply_container {
     display: flex;
     position: relative;
@@ -838,9 +806,15 @@ app-edit-idea {
     .reply_referer {
       height: figma.$spacing-xxl;
       width: figma.$spacing-xl;
+      min-width: figma.$spacing-xl;
       border-radius: 0 0 0 figma.$border-radius-m;
       border-left: 1px solid figma.$color-border;
       border-bottom: 1px solid figma.$color-border;
+
+      @include mixins.mobile {
+        width: 18px;
+        min-width: 18px;
+      }
     }
     .reply_more {
       position: absolute;

@@ -1,5 +1,5 @@
 import { NoFeatureYetComponent } from '../no-feature-yet/no-feature-yet.component';
-import { Component, ChangeDetectionStrategy, input, model, inject, signal, viewChild, ElementRef, afterNextRender } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, model, inject, signal, computed, viewChild, ElementRef, afterNextRender } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Topic } from '../../../core/interfaces/topic';
@@ -41,7 +41,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
               fill="white" />
           </svg>
         </div>
-        <span [innerHTML]="'VIEWS.TOPIC_CREATE.PREVIEW_INFO' | translate"></span>
+        <span [innerHTML]="previewInfoKey() | translate"></span>
       </div>
 
       @if (topic(); as t) {
@@ -147,28 +147,52 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
     }
 
     @if (ideation(); as i) {
-      @if (i.question) {
+      @if (i.question?.trim()) {
         <div class="ideation_wrap">
           <div class="ideation_header">
             <div class="header_section">
               <div class="question">
-                {{ (i.question || '').trim() || ('VIEWS.TOPICS_TOPICID.TAB_IDEATION' | translate) }}
+                {{ (i.question || '').trim() }}
+              </div>
+              <div class="setting_button dropdown button_dropdown">
+                <div class="mobile_hidden">
+                  <cos-button variant="plain" icon="more-vertical-legacy">
+                    <span>{{ 'COMPONENTS.TOPIC_IDEATION.BTN_IDEATION_ACTIONS' | translate }}</span>
+                  </cos-button>
+                </div>
+                <div class="mobile_show">
+                  <cos-button id="mobile_actions" variant="plain" icon="more-vertical-legacy" [iconMode]="true">
+                  </cos-button>
+                </div>
               </div>
             </div>
             @if (i.deadline) {
               <div class="data_section">
                 <div class="title">{{ 'COMPONENTS.TOPIC_IDEATION.LBL_DEADLINE' | translate }}</div>
                 <div class="deadline">
-                  <span class="bold">{{ i.deadline | date: 'dd.MM.yyyy' }}</span>
-                  -
-                  <span class="bold">{{ i.deadline | date: 'HH:mm' }}</span>
+                  <span class="bold">{{ i.deadline | date: 'y-MM-dd HH:mm' }}</span>
                 </div>
               </div>
             }
           </div>
           <div class="ideation_content">
             <cos-no-feature-yet>
-              <h2 class="description_heading">{{ 'COMPONENTS.TOPIC_IDEATION.NO_IDEAS_HEADING' | translate }}</h2>
+              <div class="description_heading">{{ 'VIEWS.IDEATION_CREATE.NO_IDEAS_HEADING' | translate }}</div>
+              <div class="button">
+                <cos-button variant="primary" icon="plus-legacy" [isDisabled]="true">
+                  <span>{{ 'VIEWS.IDEATION_CREATE.NO_IDEAS_BTN_ADD' | translate }}</span>
+                </cos-button>
+              </div>
+              <div class="no_feature_description">
+                <div class="description_text">
+                  <div class="description_heading">{{ 'VIEWS.IDEATION_CREATE.NO_IDEAS_DESC_HEADING' | translate }}</div>
+                  <div>
+                    <span>{{ 'VIEWS.IDEATION_CREATE.NO_IDEAS_DESC_BEFORE' | translate }}</span>
+                    <br /><br />
+                    <span>{{ 'VIEWS.IDEATION_CREATE.NO_IDEAS_DESC_AFTER' | translate }}</span>
+                  </div>
+                </div>
+              </div>
             </cos-no-feature-yet>
           </div>
         </div>
@@ -390,23 +414,59 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
         gap: 16px;
         background-color: #c9dff1;
       }
+
+      .arguments_content {
+        background-color: var(--color-blue-100);
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+    }
+
+    .ideation_wrap {
+      background-color: var(--color-dialog-ideation);
+
       .ideation_header {
         display: flex;
         flex-direction: column;
-        padding: 24px 32px;
+        padding: 24px;
         gap: 16px;
+        border-radius: 16px 16px 0 0;
         background-color: var(--color-dialog-ideation-contrast);
+        align-items: initial;
+
+        @media (max-width: 560px) {
+          padding: 16px;
+        }
 
         .header_section {
           display: flex;
           justify-content: space-between;
-          gap: 8px;
+          align-items: flex-start;
+          gap: 16px;
 
           .question {
-            font-size: 20px;
+            font-size: 24px;
+            font-style: normal;
             font-weight: 600;
-            line-height: 28px;
+            line-height: 32px;
             color: var(--color-text-main);
+          }
+
+          .setting_button {
+            background: none;
+            flex-shrink: 0;
+
+            ::ng-deep button {
+              background-color: var(--color-surfaces);
+              padding: 8px 16px;
+              font-weight: 600;
+            }
+
+            ::ng-deep button.btn-icon {
+              padding: 0;
+            }
           }
         }
 
@@ -419,8 +479,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
             font-size: 12px;
             font-weight: 400;
             line-height: 16px;
-            color: var(--color-text-muted);
-            text-transform: uppercase;
+            color: var(--color-text-main);
           }
 
           .deadline {
@@ -432,14 +491,62 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
         }
       }
 
-      .arguments_content, .ideation_content {
-        background-color: var(--color-blue-100);
-        padding: 32px;
+      .ideation_content {
+        background-color: var(--color-dialog-ideation);
+        padding: 24px 32px 32px 32px;
         display: flex;
         flex-direction: column;
         gap: 16px;
 
-        
+        ::ng-deep .no_feature_yet {
+          padding: 0;
+          gap: 16px;
+        }
+
+        .description_heading {
+          width: 100%;
+          text-align: center;
+          font-size: 24px;
+          font-weight: 600;
+          line-height: 32px;
+          color: var(--color-text-main);
+
+          @media (max-width: 560px) {
+            font-size: 18px;
+            line-height: 24px;
+          }
+        }
+
+        .no_feature_description {
+          max-width: none;
+          width: 100%;
+          color: var(--color-text-main);
+          text-align: start;
+
+          .description_text {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 20px;
+
+            @media (max-width: 560px) {
+              text-align: center;
+            }
+          }
+
+          .description_heading {
+            text-align: start;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 24px;
+
+            @media (max-width: 560px) {
+              text-align: center;
+            }
+          }
+        }
       }
     }
 
@@ -561,6 +668,12 @@ export class TopicPreviewComponent {
   ideation = input<Partial<Ideation> | null>(null);
   vote = input<Partial<Vote> | null>(null);
   discussion = input<DiscussionData | null>(null);
+
+  previewInfoKey = computed(() => {
+    if (this.ideation()?.question?.trim()) return 'VIEWS.IDEATION_CREATE.PREVIEW_INFO';
+    if (this.vote()?.question || this.vote()?.description) return 'VIEWS.VOTE_CREATE.PREVIEW_INFO';
+    return 'VIEWS.TOPIC_CREATE.PREVIEW_INFO';
+  });
 
   topicTextWrap = viewChild<ElementRef>('topicTextWrap');
   readMore = signal(false);

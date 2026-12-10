@@ -159,6 +159,13 @@ import { languages } from '../../../core/constants/all-languages';
       top: 80px;
       z-index: 1000;
       filter: drop-shadow(0px 4px 20px rgba(0, 0, 0, 0.15));
+
+      @media (max-width: 560px) {
+        left: 16px;
+        right: 16px;
+        display: flex;
+        justify-content: center;
+      }
     }
 
     #create_menu_wrap.hidden {

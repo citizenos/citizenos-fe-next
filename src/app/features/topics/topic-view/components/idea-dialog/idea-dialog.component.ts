@@ -1,8 +1,8 @@
-import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { DatePipe, AsyncPipe, Location } from '@angular/common';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy, PLATFORM_ID, HostListener } from '@angular/core';
+import { DatePipe, AsyncPipe, Location, isPlatformBrowser } from '@angular/common';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
-import { take, Observable, map, of, shareReplay, catchError } from 'rxjs';
+import { take, Observable, map, of, catchError } from 'rxjs';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -15,8 +15,8 @@ import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef, DialogCloseDirective } from '../../../../../shared/dialog/dialog-ref';
 import { InitialsComponent } from '../../../../../shared/components/initials/initials.component';
 import { TooltipComponent } from '../../../../../shared/components/tooltip/tooltip.component';
-import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropdown.directive';
+import { MarkdownPipe } from '../../../../../shared/pipes/markdown.pipe';
 import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { Idea, IdeaStatus } from '../../../../../core/interfaces/idea';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -59,11 +59,11 @@ export interface IdeaCommentWithParent extends IdeaComment {
     TranslatePipe,
     TranslateDirective,
     InitialsComponent,
-    ButtonComponent,
     TooltipComponent,
     DialogCloseDirective,
     CdkTrapFocus,
     CosDropdownDirective,
+    MarkdownPipe,
     IdeaReplyComponent,
     IdeaReplyFormComponent,
     EditIdeaComponent
@@ -83,6 +83,7 @@ export class IdeaDialogComponent implements OnInit {
   private location = inject(Location);
   private notificationService = inject(NotificationService);
   private authDialog = inject(AuthDialogService);
+  private platformId = inject(PLATFORM_ID);
   userStore = inject(UserStore);
 
   idea = signal<Idea>(this.data.idea);
@@ -91,13 +92,22 @@ export class IdeaDialogComponent implements OnInit {
   isLoading = signal(false);
   hasError = signal(false);
   showReply = signal(false);
-  showReplies = signal(this.data.showReplies ?? true);
+  showReplies = signal(false);
   showEdit = signal(false);
+  hasChanges = false;
+  wWidth = signal(isPlatformBrowser(this.platformId) ? window.innerWidth : 1280);
 
   folders$: Observable<IdeationFolder[]> = of([]);
   images$: Observable<Attachment[]> = of([]);
-  replies$: Observable<IdeaComment[]> = of([]);
+  replies = signal<IdeaComment[]>([]);
   replyCount = signal(0);
+
+  @HostListener('window:resize')
+  onResize() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.wWidth.set(window.innerWidth);
+    }
+  }
 
   private viewedImageIds = signal(new Set<string>());
   ideas = signal<Idea[]>([]);
@@ -117,14 +127,18 @@ export class IdeaDialogComponent implements OnInit {
 
   ngOnInit() {
     if (this.data.showReplies) {
-      this.showReply.set(true);
       this.showReplies.set(true);
+      if (this.canReply()) {
+        this.showReply.set(true);
+      }
     }
   }
 
   private loadIdeaData(idea: Idea) {
     this.idea.set(idea);
+    this.showReply.set(false);
     this.showReplies.set(false);
+    this.replies.set([]);
     this.viewedImageIds.set(new Set());
 
     this.folders$ = this.ideationService.getIdeaFolders({
@@ -154,21 +168,17 @@ export class IdeaDialogComponent implements OnInit {
 
   loadReplies() {
     const idea = this.idea();
-    this.replies$ = this.ideationService.getIdeaComments({
+    this.ideationService.getIdeaComments({
       topicId: this.topic().id,
       ideationId: this.ideation().id,
       ideaId: idea.id
     }).pipe(
-      map(res => {
-        this.replyCount.set(this.parseReplyCount(res.count as unknown as CommentCountResponse));
-        return this.buildReplyTree(res.rows);
-      }),
-      catchError(() => of([])),
-      shareReplay(1)
-    );
-
-    // Eagerly fetch to get the replyCount for the toggle button
-    this.replies$.pipe(take(1)).subscribe();
+      take(1),
+      catchError(() => of({ count: 0, rows: [] as IdeaComment[] }))
+    ).subscribe(res => {
+      this.replyCount.set(this.parseReplyCount(res.count as unknown as CommentCountResponse));
+      this.replies.set(this.buildReplyTree(res.rows || []));
+    });
   }
 
   private parseReplyCount(count: CommentCountResponse | null | undefined): number {
@@ -285,27 +295,26 @@ export class IdeaDialogComponent implements OnInit {
     );
   }
 
-  canReply() {
-    return this.topic().status === this.topicService.STATUSES.ideation && !this.ideation().disableReplies && this.userStore.isAuthenticated();
+  isRepliesDisabled(): boolean {
+    return !!(this.ideation().disableReplies || this.ideation().allowAnonymous);
+  }
+
+  canReply(): boolean {
+    return !this.isRepliesDisabled() && !this.idea().deletedAt && this.userStore.isAuthenticated();
   }
 
   replyIdea(show = true) {
+    if (this.isRepliesDisabled() || this.idea().deletedAt) return;
     if (!this.userStore.isAuthenticated()) {
       const dialogRef = this.authDialog.openLogin(this.router.url);
       dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
         if (success || this.userStore.isAuthenticated()) {
           this.showReply.set(show);
-          if (show) {
-            this.showReplies.set(true);
-          }
         }
       });
       return;
     }
     this.showReply.set(show);
-    if (show) {
-      this.showReplies.set(true);
-    }
   }
 
   canVote() {
@@ -334,6 +343,7 @@ export class IdeaDialogComponent implements OnInit {
       ideaId: this.idea().id,
       value
     }).pipe(take(1)).subscribe(() => {
+      this.hasChanges = true;
       this.ideationService.getIdea({
         topicId: this.topic().id,
         ideationId: this.ideation().id,
@@ -372,10 +382,12 @@ export class IdeaDialogComponent implements OnInit {
     const params = { topicId: this.topic().id, ideationId: this.ideation().id, ideaId: idea.id };
     if (idea.favourite) {
       this.ideationService.removeIdeaFromFavourites(params).pipe(take(1)).subscribe(() => {
+        this.hasChanges = true;
         this.idea.update(i => ({ ...i, favourite: false }));
       });
     } else {
       this.ideationService.addIdeaToFavourites(params).pipe(take(1)).subscribe(() => {
+        this.hasChanges = true;
         this.idea.update(i => ({ ...i, favourite: true }));
       });
     }
@@ -414,6 +426,7 @@ export class IdeaDialogComponent implements OnInit {
   }
 
   onIdeaUpdated(idea: Idea) {
+    this.hasChanges = true;
     this.showEdit.set(false);
     this.loadIdeaData(idea);
   }
@@ -484,6 +497,7 @@ export class IdeaDialogComponent implements OnInit {
   }
 
   onReplyAdded() {
+    this.hasChanges = true;
     this.reloadReplies();
     this.showReplies.set(true);
   }

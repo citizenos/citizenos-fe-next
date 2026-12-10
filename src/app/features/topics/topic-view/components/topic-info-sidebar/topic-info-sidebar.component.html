@@ -1,8 +1,9 @@
-<div class="info_section">
+<div class="info_section" [class.preview_mode]="previewMode()">
   <div class="info_items_wrap">
     <div class="info_header">
       <div class="info_title bold">{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_TITLE_INFO' | translate }}</div>
 
+      @if (!previewMode()) {
       <div class="dropdown button_dropdown tablet_hidden" cosDropdown>
         <button type="button" class="manage_link btn_link" trigger>{{ 'VIEWS.TOPICS_TOPICID.LNK_MANAGE' | translate
           }}</button>
@@ -115,20 +116,21 @@
           }
         </div>
       </div>
+      }
     </div>
 
     <div class="info_items open">
       <div class="info_item">
-        @if (topic().visibility === 'private') {
+        @if ((topic().visibility || 'private') === 'private') {
         <cos-icon name="lock-legacy" size="16"></cos-icon>
         } @else {
         <cos-icon name="public-topic" size="16"></cos-icon>
         }
-        <span>{{ ('TXT_TOPIC_VISIBILITY_' + topic().visibility.toUpperCase()) | translate }}</span>
+        <span>{{ ('TXT_TOPIC_VISIBILITY_' + (topic().visibility || 'private').toUpperCase()) | translate }}</span>
       </div>
       <div class="info_item">
         <cos-icon name="creator-legacy" size="16"></cos-icon>
-        <span>{{ topic().creator.name }}</span>
+        <span>{{ topic().creator?.name || userStore.user()?.name || '' }}</span>
       </div>
       <div class="info_item">
         <cos-icon name="calendar-legacy" size="16"></cos-icon>
@@ -202,7 +204,7 @@
       </span>
     </div>
     <div class="info_items" [class.closed]="!showCategories()">
-      @for (category of topic().categories; track category) {
+      @for (category of topic().categories || []; track category) {
       <div class="info_item">
         {{ ('TXT_TOPIC_CATEGORY_' + category.toUpperCase()) | translate : { default: category } }}
       </div>

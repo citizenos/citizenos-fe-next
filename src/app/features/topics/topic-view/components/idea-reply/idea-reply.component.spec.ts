@@ -8,8 +8,8 @@ import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { of } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { By, DomSanitizer } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { IdeaComment } from '../../../../../core/interfaces/ideation';
 
 interface MockArgument extends Partial<IdeaComment> {
@@ -32,10 +32,10 @@ describe('IdeaReplyComponent', () => {
     mockIdeationService = {
       COMMENT_TYPES_MAXLENGTH: { reply: 2048 } as { [key: string]: number; reply: number },
       deleteIdeaComment: vi.fn().mockReturnValue(of({})),
-      voteIdeaComment: vi.fn().mockReturnValue(of({ up: { count: 1 }, down: { count: 0 } })),
+      voteIdeaComment: vi.fn().mockReturnValue(of({ up: { count: 1, selected: true }, down: { count: 0, selected: false } })),
       reportIdeaComment: vi.fn()
     };
-    mockNotification = { success: vi.fn(), error: vi.fn() };
+    mockNotification = { success: vi.fn(), error: vi.fn(), showRaw: vi.fn() };
     mockUserStore = { isAuthenticated: vi.fn().mockReturnValue(true), user: vi.fn().mockReturnValue({ id: 'user1' }) };
     mockDialog = { open: vi.fn().mockReturnValue({ afterClosed: () => of(true) }) };
     mockSanitizer = {
@@ -45,8 +45,7 @@ describe('IdeaReplyComponent', () => {
     mockRouter = { url: '/test' };
 
     await TestBed.configureTestingModule({
-      imports: [
-        IdeaReplyComponent],
+      imports: [IdeaReplyComponent],
       providers: [
         provideTranslateService(),
         { provide: TopicIdeationService, useValue: mockIdeationService },
@@ -54,8 +53,7 @@ describe('IdeaReplyComponent', () => {
         { provide: UserStore, useValue: mockUserStore },
         { provide: DialogService, useValue: mockDialog },
         { provide: DomSanitizer, useValue: mockSanitizer },
-        { provide: Router, useValue: mockRouter },
-        { provide: ActivatedRoute, useValue: { queryParams: of({}) } }
+        { provide: Router, useValue: mockRouter }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -70,7 +68,7 @@ describe('IdeaReplyComponent', () => {
       id: 'arg1',
       creator: { id: 'user1', name: 'Test Author' },
       text: 'Test text',
-      votes: { up: { count: 0 } }
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false } }
     }) as IdeaComment);
     component.topicId.set('topic1');
     component.ideationId.set('ideation1');
@@ -88,27 +86,88 @@ describe('IdeaReplyComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show edit form when toggleEdit is called', () => {
+  it('should render markdown formatting in reply text', () => {
+    const { fixture } = createComponent({
+      argument: {
+        id: 'arg1',
+        creator: { id: 'user1', name: 'Author' },
+        text: '**bold text**'
+      }
+    });
+
+    const bodyEl = fixture.nativeElement.querySelector('.argument_text') as HTMLElement;
+    expect(bodyEl.innerHTML).toContain('<strong>bold text</strong>');
+  });
+
+  it('should NOT toggle showReplies when .argument_header is clicked', () => {
     const { component, fixture } = createComponent();
-    expect(component.showEdit()).toBe(false);
+    expect(component.showReplies()).toBe(false);
+
+    const header = fixture.nativeElement.querySelector('.argument_header') as HTMLElement;
+    header.click();
+    fixture.detectChanges();
+
+    expect(component.showReplies()).toBe(false);
+  });
+
+  it('should show edit form and emit repliesChanged when edit form emits showRepliesChange', () => {
+    const { component, fixture } = createComponent();
+    const changedSpy = vi.spyOn(component.repliesChanged, 'emit');
+
     component.toggleEdit();
     expect(component.showEdit()).toBe(true);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-idea-reply-form')).toBeTruthy();
+
+    const editFormDe = fixture.debugElement.query(By.css('.argument_content app-idea-reply-form'));
+    expect(editFormDe).toBeTruthy();
+
+    editFormDe.triggerEventHandler('showRepliesChange', true);
+    fixture.detectChanges();
+
+    expect(component.showEdit()).toBe(false);
+    expect(changedSpy).toHaveBeenCalled();
   });
 
-  it('should call vote service when doArgumentVote is called', () => {
-    const { component } = createComponent();
+  it('should expand showReplies and emit repliesChanged when nested reply form emits showRepliesChange', () => {
+    const { component, fixture } = createComponent({ canReply: true });
+    const changedSpy = vi.spyOn(component.repliesChanged, 'emit');
+
+    component.showReplyInput.set(true);
+    fixture.detectChanges();
+
+    const replyFormDe = fixture.debugElement.query(By.css('.argument_wrap > app-idea-reply-form'));
+    expect(replyFormDe).toBeTruthy();
+
+    replyFormDe.triggerEventHandler('showRepliesChange', true);
+    fixture.detectChanges();
+
+    expect(component.showReplies()).toBe(true);
+    expect(changedSpy).toHaveBeenCalled();
+  });
+
+  it('should update argument votes immutably when doArgumentVote succeeds', () => {
+    const initialArg = {
+      id: 'arg1',
+      creator: { id: 'user1', name: 'Author' },
+      text: 'Test',
+      votes: { up: { count: 0, selected: false }, down: { count: 0, selected: false } }
+    } as IdeaComment;
+    const { component } = createComponent({ argument: initialArg });
+
     component.doArgumentVote(1);
     expect(mockIdeationService.voteIdeaComment).toHaveBeenCalled();
+    expect(component.argument().votes).toEqual({ up: { count: 1, selected: true }, down: { count: 0, selected: false } });
+    expect(initialArg.votes?.up?.count).toBe(0);
   });
 
-  it('should show delete confirmation dialog', () => {
+  it('should show delete confirmation dialog and emit repliesChanged on delete', () => {
     const { component } = createComponent();
+    const changedSpy = vi.spyOn(component.repliesChanged, 'emit');
+
     component.doShowDeleteArgument();
     expect(mockDialog.open).toHaveBeenCalled();
     expect(mockIdeationService.deleteIdeaComment).toHaveBeenCalled();
+    expect(changedSpy).toHaveBeenCalled();
   });
 
   it('should toggle mobileActions when toggleMobileActions is called', () => {
@@ -254,12 +313,41 @@ describe('IdeaReplyComponent', () => {
     expect(recipientEl).toBeNull();
   });
 
-  it('should render reply button with btn_reply_argument class when canReply is true', () => {
+  it('should render reply button with btn_reply_argument class when canReply is true and not deleted', () => {
     const { fixture } = createComponent({ canReply: true });
 
     const compiled = fixture.nativeElement as HTMLElement;
     const replyBtn = compiled.querySelector('.btn_reply_argument') as HTMLElement;
     expect(replyBtn).toBeTruthy();
+  });
+
+  it('should recompute childReplies reactively when argument model signal updates', () => {
+    const { component, fixture } = createComponent({
+      argument: {
+        id: 'arg1',
+        creator: { id: 'user1', name: 'User 1' },
+        text: 'Top level comment',
+        children: []
+      }
+    });
+
+    expect(component.childRepliesCount()).toBe(0);
+
+    component.argument.set({
+      id: 'arg1',
+      creator: { id: 'user1', name: 'User 1' },
+      text: 'Top level comment',
+      children: [
+        { id: 'c2', text: 'Second', createdAt: '2026-01-02', creator: { id: 'u2', name: 'U2' } } as IdeaComment,
+        { id: 'c1', text: 'First', createdAt: '2026-01-01', creator: { id: 'u1', name: 'U1' } } as IdeaComment
+      ]
+    } as IdeaComment);
+    component.showReplies.set(true);
+    fixture.detectChanges();
+
+    expect(component.childRepliesCount()).toBe(2);
+    expect(component.childReplies().map(r => r.id)).toEqual(['c1', 'c2']);
+    expect(fixture.nativeElement.querySelectorAll('app-idea-reply').length).toBe(2);
   });
 
   it('iterReplies fallback rendering: should render replies from replies.rows when children is empty', () => {
@@ -275,7 +363,8 @@ describe('IdeaReplyComponent', () => {
             {
               id: 'sub1',
               creator: { id: 'user2', name: 'User 2' },
-              text: 'Fallback reply text'
+              text: 'Fallback reply text',
+              createdAt: '2026-01-01'
             } as IdeaComment
           ]
         }
