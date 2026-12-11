@@ -136,6 +136,11 @@ export class ProfileComponent implements OnInit {
     this.router.navigate([], { fragment: tab });
   }
 
+  async logout() {
+    await this.store.logout();
+    await this.router.navigate(['/', (this.translate.currentLang() || 'en')]);
+  }
+
   toggleResetPassword() {
     this.resetPasswordMode.set(!this.resetPasswordMode());
   }

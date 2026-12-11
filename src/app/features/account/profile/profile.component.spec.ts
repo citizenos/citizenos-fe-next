@@ -7,7 +7,7 @@ import { ConfigStore } from '../../../core/state/config.store';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
-import { of, BehaviorSubject, Subject } from 'rxjs';
+import { of, BehaviorSubject, Subject, firstValueFrom } from 'rxjs';
 import { vi, describe, it, expect, beforeEach, Mock } from 'vitest';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NO_ERRORS_SCHEMA, Component, Input, Output, EventEmitter, signal } from '@angular/core';
@@ -49,7 +49,7 @@ describe('ProfileComponent', () => {
       user: signal({ id: '1', name: 'Test User', email: 'test@example.com', language: 'en', preferences: { showInSearch: true } }),
       isLoading: signal(false),
       updateProfile: vi.fn().mockResolvedValue({}),
-      logout: vi.fn(),
+      logout: vi.fn().mockResolvedValue(undefined),
       deleteAccount: vi.fn().mockResolvedValue({})
     };
 
@@ -225,5 +225,25 @@ describe('ProfileComponent', () => {
     afterClosedSubject.next(true);
     
     expect((mockTopicNotificationService as { delete: Mock }).delete).toHaveBeenCalledWith('123');
+  });
+
+  it('should call store.logout and navigate to language root when logout button is clicked', async () => {
+    const logoutBtn = fixture.nativeElement.querySelector('.page_header button.btn_medium_close') as HTMLButtonElement | null;
+    expect(logoutBtn).toBeTruthy();
+
+    logoutBtn?.click();
+    await fixture.whenStable();
+
+    expect((mockUserStore as { logout: Mock }).logout).toHaveBeenCalledTimes(1);
+    expect((mockRouter as { navigate: Mock }).navigate).toHaveBeenCalledWith(['/', 'en']);
+  });
+
+  it('should preserve active language when navigating after logout', async () => {
+    await firstValueFrom(component.translate.use('et'));
+
+    await component.logout();
+
+    expect((mockUserStore as { logout: Mock }).logout).toHaveBeenCalledTimes(1);
+    expect((mockRouter as { navigate: Mock }).navigate).toHaveBeenCalledWith(['/', 'et']);
   });
 });
