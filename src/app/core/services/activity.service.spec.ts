@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -11,15 +12,17 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 describe('ActivityService', () => {
   let service: ActivityService;
   let httpMock: HttpTestingController;
+  const isAuthenticated = signal(false);
 
   beforeEach(() => {
+    isAuthenticated.set(false);
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         provideTranslateService(),
         ActivityService,
         ConfigStore,
-        UserStore,
+        { provide: UserStore, useValue: { isAuthenticated } },
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting()
@@ -110,5 +113,67 @@ describe('ActivityService', () => {
     const groups = service.activitiesToGroups(items);
     expect(groups[0].values[0].id).toBe('act-newer');
     expect(groups[1].values[0].id).toBe('act-older');
+  });
+
+  it('should deduplicate simultaneous unreadCount$ subscriptions and refresh cleanly on reloadUnreadItems()', () => {
+    isAuthenticated.set(true);
+
+    const resultsA: number[] = [];
+    const resultsB: number[] = [];
+
+    const subA = service.unreadCount$({ topicId: 't1' }).subscribe(v => resultsA.push(v));
+    const subB = service.unreadCount$({ topicId: 't1' }).subscribe(v => resultsB.push(v));
+
+    const firstReq = httpMock.expectOne(r => r.url.endsWith('/api/users/self/topics/t1/activities/unread'));
+    firstReq.flush({ status: { code: 200, message: 'OK' }, data: { count: '4' } });
+
+    expect(resultsA).toEqual([4]);
+    expect(resultsB).toEqual([4]);
+
+    service.reloadUnreadItems();
+    const secondReq = httpMock.expectOne(r => r.url.endsWith('/api/users/self/topics/t1/activities/unread'));
+    secondReq.flush({ status: { code: 200, message: 'OK' }, data: { count: '0' } });
+
+    expect(resultsA).toEqual([4, 0]);
+    expect(resultsB).toEqual([4, 0]);
+
+    subA.unsubscribe();
+    subB.unsubscribe();
+
+    // After all subscribers detach, a new subscription creates a fresh stream
+    const resultsC: number[] = [];
+    const subC = service.unreadCount$({ topicId: 't1' }).subscribe(v => resultsC.push(v));
+    const thirdReq = httpMock.expectOne(r => r.url.endsWith('/api/users/self/topics/t1/activities/unread'));
+    thirdReq.flush({ status: { code: 200, message: 'OK' }, data: { count: 2 } });
+    expect(resultsC).toEqual([2]);
+    subC.unsubscribe();
+  });
+
+  it('should resolve private /api/users/self paths when authenticated and skip unauthenticated unread HTTP calls', () => {
+    // Unauthenticated unread skips HTTP and emits 0
+    isAuthenticated.set(false);
+    let unauthCount = -1;
+    service.getUnreadCount({ topicId: 't1' }).subscribe(v => (unauthCount = v));
+    httpMock.expectNone(r => r.url.includes('/activities/unread'));
+    expect(unauthCount).toBe(0);
+
+    // Authenticated topic & group unread + feed use /api/users/self prefix
+    isAuthenticated.set(true);
+
+    let groupUnread = -1;
+    service.getUnreadCount({ groupId: 'g1' }).subscribe(v => (groupUnread = v));
+    const groupUnreadReq = httpMock.expectOne(r => r.url.endsWith('/api/users/self/groups/g1/activities/unread'));
+    groupUnreadReq.flush({ status: { code: 200, message: 'OK' }, data: { count: 3 } });
+    expect(groupUnread).toBe(3);
+
+    const groupSub = service.loadItems({ groupId: 'g1' }).subscribe();
+    const groupFeedReq = httpMock.expectOne(r => r.url.endsWith('/api/users/self/groups/g1/activities'));
+    groupFeedReq.flush({ status: { code: 200, message: 'OK' }, data: [] });
+    groupSub.unsubscribe();
+
+    const topicSub = service.loadItems({ topicId: 't2' }).subscribe();
+    const topicFeedReq = httpMock.expectOne(r => r.url.endsWith('/api/users/self/topics/t2/activities'));
+    topicFeedReq.flush({ status: { code: 200, message: 'OK' }, data: [] });
+    topicSub.unsubscribe();
   });
 });

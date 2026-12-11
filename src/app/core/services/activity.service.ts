@@ -1,6 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, BehaviorSubject, exhaustMap, shareReplay, of } from 'rxjs';
+import { map, Observable, BehaviorSubject, exhaustMap, switchMap, shareReplay, catchError, finalize, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import * as jsonpatch from 'fast-json-patch';
@@ -78,6 +78,7 @@ export class ActivityService {
 
   private loadTrigger$ = new BehaviorSubject<{ offset: number; ctx: ActivityContext }>({ offset: 0, ctx: {} });
   private unreadTrigger$ = new BehaviorSubject<void>(undefined);
+  private unreadStreams = new Map<string, Observable<number>>();
 
   loadItems(ctx?: ActivityContext): Observable<ActivityGroup[]> {
     this.ctx = ctx ?? {};
@@ -110,10 +111,24 @@ export class ActivityService {
   }
 
   unreadCount$(params?: { groupId?: string; topicId?: string }): Observable<number> {
-    return this.unreadTrigger$.pipe(
-      exhaustMap(() => this.getUnreadCount(params)),
+    const scope = params?.groupId
+      ? `g:${params.groupId}`
+      : params?.topicId
+        ? `t:${params.topicId}`
+        : 'global';
+    const key = `${this.userStore.isAuthenticated() ? 'auth' : 'pub'}:${scope}`;
+    const existing = this.unreadStreams.get(key);
+    if (existing) {
+      return existing;
+    }
+
+    const stream$ = this.unreadTrigger$.pipe(
+      switchMap(() => this.getUnreadCount(params).pipe(catchError(() => of(0)))),
+      finalize(() => this.unreadStreams.delete(key)),
       shareReplay({ bufferSize: 1, refCount: true })
     );
+    this.unreadStreams.set(key, stream$);
+    return stream$;
   }
 
   private getAbsoluteUrlApi(path: string): string {
@@ -122,25 +137,26 @@ export class ActivityService {
   }
 
   getUnreadCount(params?: { groupId?: string; topicId?: string }): Observable<number> {
-    let url: string;
+    if (!this.userStore.isAuthenticated()) return of(0);
+    let path: string;
     if (params?.groupId) {
-      url = `${this.apiUrl}/api/groups/${params.groupId}/activities/unread`;
+      path = `/groups/${params.groupId}/activities/unread`;
     } else if (params?.topicId) {
-      url = `${this.apiUrl}/api/topics/${params.topicId}/activities/unread`;
+      path = `/topics/${params.topicId}/activities/unread`;
     } else {
-      if (!this.userStore.isAuthenticated()) return of(0);
-      url = this.getAbsoluteUrlApi('/activities/unread');
+      path = '/activities/unread';
     }
-    return this.http.get<ApiResponse<{ count: number }>>(url, { withCredentials: true })
-      .pipe(map(res => res.data?.count ?? 0));
+    const url = this.getAbsoluteUrlApi(path);
+    return this.http.get<ApiResponse<{ count: number | string }>>(url, { withCredentials: true })
+      .pipe(map(res => Number(res.data?.count ?? 0)));
   }
 
   private fetchPage(params: ActivityContext & { offset: number }): Observable<ActivityGroup[]> {
     let url: string;
     if (params.groupId) {
-      url = `${this.apiUrl}/api/groups/${params.groupId}/activities`;
+      url = this.getAbsoluteUrlApi(`/groups/${params.groupId}/activities`);
     } else if (params.topicId) {
-      url = `${this.apiUrl}/api/topics/${params.topicId}/activities`;
+      url = this.getAbsoluteUrlApi(`/topics/${params.topicId}/activities`);
     } else {
       if (!this.userStore.isAuthenticated()) return of([]);
       url = this.getAbsoluteUrlApi('/activities');
