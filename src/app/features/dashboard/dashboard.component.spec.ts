@@ -1,5 +1,19 @@
-import { describe, it, expect } from 'vitest';
-import { of } from 'rxjs';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { of, throwError } from 'rxjs';
+import { DashboardComponent } from './dashboard.component';
+import { UserTopicService } from '../../core/services/user-topic.service';
+import { PublicTopicService } from '../../core/services/public-topic.service';
+import { UserGroupService } from '../../core/services/user-group.service';
+import { PublicGroupService } from '../../core/services/public-group.service';
+import { NewsService } from '../../core/services/news.service';
+import { UiStateService } from '../../core/services/ui-state.service';
+import { UserStore } from '../../core/state/user.store';
+import { ActivityService } from '../../core/services/activity.service';
 import { Topic } from '../../core/interfaces/topic';
 import { Group } from '../../core/interfaces/group';
 import { News } from '../../core/interfaces/news';
@@ -111,5 +125,77 @@ describe('DashboardComponent logic', () => {
     expect(show).toBe(true);
     toggle();
     expect(show).toBe(false);
+  });
+});
+
+@Component({ template: '', standalone: true })
+class EmptyComponent {}
+
+describe('DashboardComponent rendering', () => {
+  const mockNewsService = {
+    get: vi.fn(() => of([] as News[]))
+  };
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    mockNewsService.get.mockReturnValue(of([]));
+    localStorage.setItem('show-dashboard-tour', 'true');
+
+    await TestBed.configureTestingModule({
+      imports: [DashboardComponent],
+      providers: [
+        provideTranslateService(),
+        provideRouter([{ path: '**', component: EmptyComponent }]),
+        provideHttpClient(),
+        { provide: UserTopicService, useValue: { items: signal<Topic[]>([]) } },
+        { provide: PublicTopicService, useValue: { items: signal<Topic[]>([]) } },
+        { provide: UserGroupService, useValue: { items: signal<Group[]>([]) } },
+        { provide: PublicGroupService, useValue: { items: signal<Group[]>([]) } },
+        { provide: NewsService, useValue: mockNewsService },
+        { provide: UiStateService, useValue: { showOnboarding: signal(false) } },
+        { provide: UserStore, useValue: { isAuthenticated: signal(true), user: signal({ id: 'u1', name: 'Test' }) } },
+        { provide: ActivityService, useValue: { unreadCount$: vi.fn(() => of(0)) } }
+      ]
+    }).compileComponents();
+  });
+
+  it('renders without throwing when newsService.get() returns []', () => {
+    mockNewsService.get.mockReturnValue(of([]));
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.news_item').length).toBe(0);
+  });
+
+  it('renders 2 .news_item links when newsService.get() returns 2 items', () => {
+    mockNewsService.get.mockReturnValue(of([makeNews('1'), makeNews('2')]));
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.news_item').length).toBe(2);
+  });
+
+  it('renders at most 4 .news_item links when newsService.get() returns 6 items', () => {
+    mockNewsService.get.mockReturnValue(of([1, 2, 3, 4, 5, 6].map(i => makeNews(String(i)))));
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.news_item').length).toBe(4);
+  });
+
+  it('renders without throwing when newsService.get() throws an error', () => {
+    mockNewsService.get.mockReturnValue(throwError(() => new Error('500')));
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.news_item').length).toBe(0);
   });
 });

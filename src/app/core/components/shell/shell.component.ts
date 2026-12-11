@@ -9,6 +9,8 @@ import { FeedbackComponent } from './feedback/feedback.component';
 import { OnboardingComponent } from './onboarding/onboarding.component';
 import { AccessibilityMenuComponent } from './accessibility-menu/accessibility-menu.component';
 import { UiStateService } from '../../services/ui-state.service';
+import { ActivityFeedState } from '../../state/activity-feed.state';
+import { GlobalSearchService } from '../../services/global-search.service';
 import { TourComponent } from '../../../shared/components/tour/tour.component';
 import { SiteNotificationComponent } from '../../../shared/components/site-notification/site-notification.component';
 
@@ -35,10 +37,10 @@ import { SiteNotificationComponent } from '../../../shared/components/site-notif
       <main id="main-content" tabindex="-1">
         <router-outlet></router-outlet>
       </main>
-      @defer (on idle) {
+      @defer (on idle; when globalSearch.showSearch()) {
         <cos-global-search-panel></cos-global-search-panel>
       }
-      @defer (on idle) {
+      @defer (on idle; when activityFeedState.isOpen()) {
         <cos-activity-feed></cos-activity-feed>
       }
       @defer (when uiState.showHelp()) {
@@ -63,4 +65,6 @@ import { SiteNotificationComponent } from '../../../shared/components/site-notif
 export class ShellComponent {
   configStore = inject(ConfigStore);
   uiState = inject(UiStateService);
+  activityFeedState = inject(ActivityFeedState);
+  globalSearch = inject(GlobalSearchService);
 }

@@ -356,13 +356,13 @@
           </a>
         </div>
         <div class="news_items_wrap">
-          @for (i of [0, 1, 2, 3]; track i) {
-            <a [href]="news[i].link" target="_blank" class="news_item" rel="noopener noreferrer">
-              @if (news[i].imageUrl) {
+          @for (item of news; track item.id || item.link || $index) {
+            <a [href]="item.link" target="_blank" class="news_item" rel="noopener noreferrer">
+              @if (item.imageUrl) {
                 <div class="news_image">
                   <img
-                    [src]="news[i].imageUrl"
-                    [alt]="news[i].title || 'News image'"
+                    [src]="item.imageUrl"
+                    [alt]="item.title || 'News image'"
                     loading="lazy"
                     decoding="async"
                     [style.width]="'100%'"
@@ -372,8 +372,8 @@
                 </div>
               }
               <div class="news_text">
-                <div class="date" [innerHtml]="news[i].pubDate | date: 'y-MM-dd HH:mm'"></div>
-                <a class="bold" [innerHtml]="news[i].title"></a>
+                <div class="date" [innerHtml]="item.pubDate | date: 'y-MM-dd HH:mm'"></div>
+                <a class="bold" [innerHtml]="item.title"></a>
               </div>
             </a>
           }

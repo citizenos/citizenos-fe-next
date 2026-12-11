@@ -219,7 +219,11 @@ export class ActivityService {
         if ((resultObject as Record<string, unknown>)['demographicsConfig'] === null) {
           (resultObject as Record<string, unknown>)['demographicsConfig'] = {};
         }
-        activity.data.resultObject = jsonpatch.applyPatch(resultObject, activity.data.result as jsonpatch.Operation[]).newDocument as ActivityObject;
+        try {
+          activity.data.resultObject = jsonpatch.applyPatch(resultObject, activity.data.result as jsonpatch.Operation[]).newDocument as ActivityObject;
+        } catch {
+          activity.data.resultObject = resultObject;
+        }
 
         const resultItems: JsonPatchItem[] = [];
         activity.data.result.forEach((item: JsonPatchItem) => {
@@ -510,7 +514,8 @@ export class ActivityService {
   }
 
   private getUpdatedTranslations(activity: ActivityItem): void {
-    const fieldName = activity.data.result![0].path.split('/')[1];
+    if (!activity.data.result?.length) return;
+    const fieldName = activity.data.result[0].path.split('/')[1];
     activity.values!['fieldName'] = fieldName;
     const originType = activity.data.origin?.['@type'] as string | undefined;
     let prevValue = activity.data.origin?.[fieldName];

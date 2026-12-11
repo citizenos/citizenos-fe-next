@@ -1,14 +1,16 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { Component } from '@angular/core';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { TestBed, ComponentFixture, DeferBlockBehavior } from '@angular/core/testing';
+import { signal, Component, NO_ERRORS_SCHEMA } from '@angular/core';
+import { provideRouter, RouterOutlet } from '@angular/router';
+import { of } from 'rxjs';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ShellComponent } from './shell.component';
 import { ConfigStore } from '../../state/config.store';
 import { UiStateService } from '../../services/ui-state.service';
+import { ActivityFeedComponent } from '../activity-feed/activity-feed.component';
+import { ActivityFeedState } from '../../state/activity-feed.state';
+import { ActivityService } from '../../services/activity.service';
+import { GlobalSearchService } from '../../services/global-search.service';
 
 @Component({ template: '', standalone: true })
 class EmptyComponent {}
@@ -61,5 +63,54 @@ describe('ShellComponent', () => {
     const mainEl = fixture.nativeElement.querySelector('main#main-content');
     expect(mainEl).toBeTruthy();
     expect(mainEl.getAttribute('tabindex')).toBe('-1');
+  });
+});
+
+describe('ShellComponent activity feed defer trigger', () => {
+  it('mounts <cos-activity-feed> and sets .open on #activity_feed when ActivityFeedState.open() is called', async () => {
+    const mockActivityService = {
+      hasMore: signal(false),
+      filter: signal('all'),
+      filters: ['all'],
+      reset: vi.fn(),
+      reloadUnreadItems: vi.fn(),
+      loadItems: vi.fn(() => of([])),
+      loadMore: vi.fn(),
+      unreadCount$: vi.fn(() => of(0))
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      deferBlockBehavior: DeferBlockBehavior.Playthrough,
+      providers: [
+        provideTranslateService(),
+        provideRouter([{ path: '**', component: EmptyComponent }]),
+        ActivityFeedState,
+        GlobalSearchService,
+        { provide: ConfigStore, useValue: mockConfigStore },
+        { provide: UiStateService, useValue: mockUiState },
+        { provide: ActivityService, useValue: mockActivityService }
+      ],
+    })
+      .overrideComponent(ShellComponent, {
+        set: { imports: [RouterOutlet, ActivityFeedComponent], schemas: [NO_ERRORS_SCHEMA] }
+      })
+      .compileComponents();
+
+    const feedState = TestBed.inject(ActivityFeedState);
+    const deferFixture = TestBed.createComponent(ShellComponent);
+    deferFixture.detectChanges();
+
+    expect(deferFixture.nativeElement.querySelector('#activity_feed')).toBeNull();
+
+    feedState.open();
+    deferFixture.detectChanges();
+    await deferFixture.whenStable();
+    TestBed.flushEffects();
+    deferFixture.detectChanges();
+
+    const feedEl = deferFixture.nativeElement.querySelector('#activity_feed') as HTMLElement;
+    expect(feedEl).toBeTruthy();
+    expect(feedEl.classList).toContain('open');
   });
 });

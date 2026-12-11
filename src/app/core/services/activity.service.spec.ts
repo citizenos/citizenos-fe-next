@@ -176,4 +176,43 @@ describe('ActivityService', () => {
     topicFeedReq.flush({ status: { code: 200, message: 'OK' }, data: [] });
     topicSub.unsubscribe();
   });
+
+  it('should handle Update activity with invalid jsonpatch operation or empty result array without throwing', () => {
+    isAuthenticated.set(true);
+    let emittedGroups: unknown[] | undefined;
+
+    const sub = service.loadItems().subscribe(groups => (emittedGroups = groups));
+    const req = httpMock.expectOne(r => r.url.endsWith('/api/users/self/activities'));
+    req.flush({
+      status: { code: 200, message: 'OK' },
+      data: [
+        {
+          id: 'u1',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+          data: {
+            type: 'Update',
+            actor: { type: 'User', name: 'Alice' },
+            object: { '@type': 'Topic', id: 't1', title: 'T' },
+            origin: { '@type': 'Topic', id: 't1', title: 'T' },
+            result: [{ op: 'replace', path: '/nonexistent/deep/path', value: 'x' }]
+          }
+        },
+        {
+          id: 'u2',
+          updatedAt: '2026-01-01T00:00:01.000Z',
+          data: {
+            type: 'Update',
+            actor: { type: 'User', name: 'Bob' },
+            object: { '@type': 'Topic', id: 't2', title: 'T2' },
+            origin: { '@type': 'Topic', id: 't2', title: 'T2' },
+            result: []
+          }
+        }
+      ]
+    });
+
+    expect(emittedGroups).toBeDefined();
+    expect(emittedGroups!.length).toBe(1);
+    sub.unsubscribe();
+  });
 });

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { switchMap, tap, combineLatest, map, of } from 'rxjs';
+import { catchError, switchMap, tap, combineLatest, map, of } from 'rxjs';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ActivityService, ActivityGroup } from '../../services/activity.service';
 import { ActivityFeedState } from '../../state/activity-feed.state';
@@ -51,7 +51,7 @@ export class ActivityFeedComponent {
           groupId,
           topicId,
           include: filterVal === 'all' ? null : filterVal
-        });
+        }).pipe(catchError(() => of([])));
       }),
       tap(page => {
         if (this.feedState.isOpen()) {

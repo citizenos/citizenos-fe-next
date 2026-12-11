@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DatePipe, isPlatformBrowser, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { catchError, map, of } from 'rxjs';
 import { UserTopicService } from '../../core/services/user-topic.service';
 import { PublicTopicService } from '../../core/services/public-topic.service';
 import { UserGroupService } from '../../core/services/user-group.service';
@@ -80,11 +80,12 @@ export class DashboardComponent implements OnInit {
         const doc = new DOMParser().parseFromString(item.content, 'text/html');
         const imgSrc = doc.querySelector('img')?.getAttribute('src');
         return isSafeHttpUrl(imgSrc) ? { ...item, imageUrl: imgSrc } : item;
-      }))
+      })),
+      catchError(() => of([] as News[]))
     )
   });
 
-  private readonly allNews = computed(() => this.newsResource.value() || [] as News[]);
+  private readonly allNews = computed(() => (this.newsResource.hasValue() ? this.newsResource.value() : undefined) ?? ([] as News[]));
 
   readonly hasNoEngagements = computed(() => this.myTopics().length === 0);
   readonly newsItems = computed(() => this.allNews().slice(0, 4));
