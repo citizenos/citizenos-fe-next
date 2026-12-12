@@ -75,6 +75,8 @@ export class ActivityService {
   private lastViewTime: string | null = null;
 
   readonly hasMore = signal(false);
+  readonly isLoading = signal(false);
+  private inFlight = false;
 
   private loadTrigger$ = new BehaviorSubject<{ offset: number; ctx: ActivityContext }>({ offset: 0, ctx: {} });
   private unreadTrigger$ = new BehaviorSubject<void>(undefined);
@@ -82,28 +84,44 @@ export class ActivityService {
 
   loadItems(ctx?: ActivityContext): Observable<ActivityGroup[]> {
     this.ctx = ctx ?? {};
-    if (this.ctx.include) {
-      this.filter.set(this.ctx.include);
-    } else {
-      this.filter.set('all');
-    }
     this.offset = 0;
+    this.inFlight = false;
+    this.hasMore.set(false);
+    this.isLoading.set(true);
     this.loadTrigger$.next({ offset: 0, ctx: this.ctx });
     return this.loadTrigger$.pipe(
-      exhaustMap(({ offset, ctx: c }) => this.fetchPage({ ...c, offset })),
+      exhaustMap(({ offset, ctx: c }) => {
+        this.inFlight = true;
+        this.isLoading.set(true);
+        return this.fetchPage({ ...c, offset }).pipe(
+          catchError(() => {
+            this.hasMore.set(false);
+            return of([]);
+          }),
+          finalize(() => {
+            this.inFlight = false;
+            this.isLoading.set(false);
+          })
+        );
+      }),
       shareReplay({ bufferSize: 1, refCount: true })
     );
   }
 
   loadMore(): void {
+    if (this.inFlight || !this.hasMore()) return;
+    this.inFlight = true;
     this.offset += this.limit;
     this.loadTrigger$.next({ offset: this.offset, ctx: this.ctx });
   }
 
   reset(): void {
     this.offset = 0;
+    this.inFlight = false;
     this.lastViewTime = null;
     this.ctx = {};
+    this.hasMore.set(false);
+    this.isLoading.set(false);
   }
 
   reloadUnreadItems(): void {
@@ -158,7 +176,10 @@ export class ActivityService {
     } else if (params.topicId) {
       url = this.getAbsoluteUrlApi(`/topics/${params.topicId}/activities`);
     } else {
-      if (!this.userStore.isAuthenticated()) return of([]);
+      if (!this.userStore.isAuthenticated()) {
+        this.hasMore.set(false);
+        return of([]);
+      }
       url = this.getAbsoluteUrlApi('/activities');
     }
     const httpParams: { offset: number; limit: number; include?: string } = { offset: params.offset, limit: this.limit };
@@ -166,11 +187,12 @@ export class ActivityService {
 
     return this.http
       .get<ApiResponse<ActivityItem[]>>(url, { withCredentials: true, params: httpParams as Record<string, string | number> })
-      .pipe(map(res => this.processActivities(res.data ?? [])));
+      .pipe(map(res => this.processActivities(res.data ?? [], params.offset)));
   }
 
-  private processActivities(data: ActivityItem[]): ActivityGroup[] {
+  private processActivities(data: ActivityItem[], offset = 0): ActivityGroup[] {
     const parsed: ActivityItem[] = [];
+    let nonViewCount = 0;
 
     // 1. First, check if there is a View activity in this incoming batch.
     // If so, update lastViewTime (which represents the time of the previous view).
@@ -197,6 +219,8 @@ export class ActivityService {
       ) {
         return;
       }
+
+      nonViewCount++;
 
       const obj = activity.data.object;
       const objFirst = Array.isArray(obj) ? obj[0] : obj;
@@ -258,7 +282,7 @@ export class ActivityService {
       });
     });
 
-    this.hasMore.set(data.length >= this.limit);
+    this.hasMore.set(data.length > 0 && (offset > 0 || nonViewCount > 0));
     return groups;
   }
 

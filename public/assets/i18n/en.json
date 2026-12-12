@@ -117,7 +117,9 @@
       "FILTER_USERTOPICS": "Activity related to my topics",
       "FILTER_USERGROUPS": "Activity related to my groups",
       "FILTER_USER": "Activity related to user",
-      "FILTER_SELF": "My activity"
+      "FILTER_SELF": "My activity",
+      "NO_ACTIVITIES": "No recent activity",
+      "LOADING": "Loading..."
     },
     "ADD_IDEA": {
       "FOOTER_MENU_TITLE": "Join the idea gathering",

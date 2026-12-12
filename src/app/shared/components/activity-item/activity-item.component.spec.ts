@@ -136,4 +136,17 @@ describe('ActivityItemComponent', () => {
     expect(iconArea).toBeTruthy();
     expect(iconArea.querySelector('svg')).toBeTruthy();
   });
+
+  it('should render icons for comment, invite, and topic (default) className values', () => {
+    for (const className of ['comment', 'invite', 'topic']) {
+      componentRef.setInput('activityGroup', {
+        referer: `ACTIVITY.${className.toUpperCase()}`,
+        values: [{ ...MOCK_ACTIVITY, values: { ...MOCK_ACTIVITY.values, className } }],
+      });
+      fixture.detectChanges();
+      const iconEl = fixture.nativeElement.querySelector('.activity_icon cos-icon');
+      expect(iconEl).toBeTruthy();
+      expect(iconEl.querySelector('svg')).toBeTruthy();
+    }
+  });
 });

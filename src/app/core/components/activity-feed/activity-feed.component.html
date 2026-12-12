@@ -3,7 +3,10 @@
   [attr.aria-label]="'BTN_CLOSE' | translate"></div>
 }
 
-<div id="activity_feed" [class.open]="feedState.isOpen()" (scroll)="onScroll($event)"
+<div id="activity_feed" [class.open]="feedState.isOpen()"
+  role="dialog"
+  [attr.aria-modal]="feedState.isOpen() ? 'true' : null"
+  [attr.aria-label]="'COMPONENTS.ACTIVITY_FEED.HEADING_' + feedType.toUpperCase() | translate"
   [cosTourItem]="{tourid: 'dashboard', index: 3, position: 'left'}">
   <div class="feed_heading_wrap">
     <div class="small_heading">
@@ -48,13 +51,22 @@
   </div>
   }
 
-  <div id="results_area">
+  <div id="results_area" #resultsArea (scroll)="onScroll($event)">
     @for (group of activities(); track group.referer) {
     <cos-activity-item [activityGroup]="group" />
     } @empty {
-    @if (feedState.isOpen()) {
+    @if (feedState.isOpen() && !isLoading()) {
     <div class="empty_state">{{ 'COMPONENTS.ACTIVITY_FEED.NO_ACTIVITIES' | translate }}</div>
     }
+    }
+    @if (isLoading()) {
+    <div class="loading_state" role="status" aria-live="polite">
+      <cos-icon name="spinner" [size]="20" />
+      <span>{{ 'COMPONENTS.ACTIVITY_FEED.LOADING' | translate }}</span>
+    </div>
+    }
+    @if (feedState.isOpen() && hasMore()) {
+    <div #loadMoreSentinel class="load_more_sentinel" aria-hidden="true"></div>
     }
   </div>
 </div>
