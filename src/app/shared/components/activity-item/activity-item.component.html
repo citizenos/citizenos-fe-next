@@ -10,6 +10,9 @@
         @case ('discussion') {
           <cos-icon name="activity-item-icon-2-legacy" size="16"></cos-icon>
         }
+        @case ('comment') {
+          <cos-icon name="activity-item-icon-2-legacy" size="16"></cos-icon>
+        }
         @case ('vote') {
           <cos-icon name="activity-item-icon-3-legacy" size="16"></cos-icon>
         }
@@ -18,6 +21,12 @@
         }
         @case ('group') {
           <cos-icon name="activity-item-icon-5-legacy" size="16"></cos-icon>
+        }
+        @case ('invite') {
+          <cos-icon name="invite-legacy" size="16"></cos-icon>
+        }
+        @default {
+          <cos-icon name="topic" size="16"></cos-icon>
         }
       }
     </div>

@@ -70,6 +70,7 @@ describe('ShellComponent activity feed defer trigger', () => {
   it('mounts <cos-activity-feed> and sets .open on #activity_feed when ActivityFeedState.open() is called', async () => {
     const mockActivityService = {
       hasMore: signal(false),
+      isLoading: signal(false),
       filter: signal('all'),
       filters: ['all'],
       reset: vi.fn(),

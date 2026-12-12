@@ -117,7 +117,9 @@
       "FILTER_USERTOPICS": "Minu teemadega seotud toimingud",
       "FILTER_USERGROUPS": "Minu gruppidega seotud toimingud",
       "FILTER_USER": "Kasutajaga seotud toimingud",
-      "FILTER_SELF": "Minu toimingud"
+      "FILTER_SELF": "Minu toimingud",
+      "NO_ACTIVITIES": "Hiljutisi tegevusi pole",
+      "LOADING": "Laadimine..."
     },
     "ADD_IDEA": {
       "FOOTER_MENU_TITLE": "Liitu ideekorjega",

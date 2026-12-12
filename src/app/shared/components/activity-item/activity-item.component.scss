@@ -17,12 +17,14 @@
 
 #new_activity {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: #f39129;
+  top: -2px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .activity_header {
@@ -45,8 +47,10 @@
 
 .activity_content {
   font-size: 13px;
-  line-height: 16px;
+  line-height: 18px;
   color: var(--color-text, #2c3b47);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 
   i {
     display: block;

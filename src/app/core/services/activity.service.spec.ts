@@ -215,4 +215,58 @@ describe('ActivityService', () => {
     expect(emittedGroups!.length).toBe(1);
     sub.unsubscribe();
   });
+
+  it('should prevent rapid loadMore() bursts while in-flight and track isLoading/hasMore even when < limit items returned', () => {
+    isAuthenticated.set(true);
+    const pages: unknown[][] = [];
+
+    const sub = service.loadItems().subscribe(groups => pages.push(groups));
+    expect(service.isLoading()).toBe(true);
+
+    // 9 items (< limit 10, e.g. server filtered 1 draft) -> hasMore must still be true
+    const page1Data = Array.from({ length: 9 }, (_, i) => ({
+      id: `a${i}`,
+      updatedAt: `2026-01-01T00:00:0${i}.000Z`,
+      data: { type: 'Create', actor: { type: 'User', name: 'Alice' }, object: { '@type': 'Topic', title: `T${i}` } }
+    }));
+    const req1 = httpMock.expectOne(r => r.url.endsWith('/api/users/self/activities') && r.params.get('offset') === '0');
+    req1.flush({ status: { code: 200, message: 'OK' }, data: page1Data });
+
+    expect(service.isLoading()).toBe(false);
+    expect(service.hasMore()).toBe(true);
+    expect(pages.length).toBe(1);
+
+    // Burst of loadMore() calls while page 2 is in flight must trigger only offset=10
+    service.loadMore();
+    expect(service.isLoading()).toBe(true);
+    service.loadMore();
+    service.loadMore();
+
+    const req2 = httpMock.expectOne(r => r.url.endsWith('/api/users/self/activities') && r.params.get('offset') === '10');
+    req2.flush({ status: { code: 200, message: 'OK' }, data: [] });
+
+    expect(service.isLoading()).toBe(false);
+    expect(service.hasMore()).toBe(false);
+    expect(pages.length).toBe(2);
+    sub.unsubscribe();
+  });
+
+  it('should set hasMore false when offset=0 returns only USER_VIEW_ACTIVITY', () => {
+    isAuthenticated.set(true);
+
+    const sub = service.loadItems().subscribe();
+    const req = httpMock.expectOne(r => r.url.endsWith('/api/users/self/activities') && r.params.get('offset') === '0');
+    req.flush({
+      status: { code: 200, message: 'OK' },
+      data: [{
+        id: 'view-only',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        data: { type: 'View', actor: { type: 'User' }, object: { '@type': 'Activity' } }
+      }]
+    });
+
+    expect(service.hasMore()).toBe(false);
+    expect(service.isLoading()).toBe(false);
+    sub.unsubscribe();
+  });
 });
