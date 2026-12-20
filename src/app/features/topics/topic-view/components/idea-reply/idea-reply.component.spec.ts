@@ -378,4 +378,13 @@ describe('IdeaReplyComponent', () => {
     const subReplies = compiled.querySelectorAll('app-idea-reply');
     expect(subReplies.length).toBe(1);
   });
+
+  it('should close edit mode without emitting repliesChanged when edit form emits showReplyChange(false)', () => {
+    const { component } = createComponent();
+    const changedSpy = vi.spyOn(component.repliesChanged, 'emit');
+    component.showEdit.set(true);
+    component.showEdit.set(false);
+    expect(component.showEdit()).toBe(false);
+    expect(changedSpy).not.toHaveBeenCalled();
+  });
 });

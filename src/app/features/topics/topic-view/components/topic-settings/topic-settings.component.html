@@ -54,7 +54,13 @@
                 <div class="setting_description">{{ 'MODALS.TOPIC_SETTINGS_LBL_DEADLINE_EXT' | translate }}</div>
               </div>
               <div class="settings_cell control text-right">
-                <span class="bold deadline_date">{{ topic().vote?.endsAt | date:'y-MM-dd HH:mm Z' }}</span>
+                <span class="bold deadline_date">
+                  @if (topic().vote?.endsAt) {
+                    {{ topic().vote?.endsAt | date:'y-MM-dd HH:mm Z' }}
+                  } @else {
+                    {{ 'COMPONENTS.TOPIC_VOTE_CAST.NO_DEADLINE' | translate }}
+                  }
+                </span>
                 <cos-button variant="ghost" (clicked)="openSetDeadline()">
                   {{ 'MODALS.TOPIC_SETTINGS_BTN_EDIT_DEADLINE' | translate }}
                 </cos-button>

@@ -29,6 +29,8 @@ export class StepVoteSettingsComponent implements OnInit {
   voteUpdate = output<Partial<VoteWithOptions>>();
 
   predefined = ['Yes', 'No', 'Neutral', 'Veto'];
+  readonly OPTION_MAX_LENGTH = 200;
+  private customOptionIndices = new Set<number>();
   
   ideationIdeas = signal<Idea[]>([]);
   ideationFolders = signal<IdeationFolder[]>([]);
@@ -164,20 +166,38 @@ export class StepVoteSettingsComponent implements OnInit {
       if (options.length === 0) {
         options = [{ value: '' }, { value: '' }];
       }
+      this.customOptionIndices = new Set(options.map((_, i) => i));
     } else if (type === 'ideation') {
+      this.customOptionIndices.clear();
       options = options.filter(o => o.ideaId || o.value === 'Neutral' || o.value === 'Veto');
+    } else {
+      this.customOptionIndices.clear();
     }
     
     updates.options = options;
     this.onUpdate(updates);
   }
 
+  isCustomOption(opt: VoteOption, index: number): boolean {
+    if (opt.ideaId) return false;
+    if (this.customOptionIndices.has(index)) return true;
+    return !this.predefined.includes(opt.value);
+  }
+
   toggleOption(val: string) {
     if (!this.canEditDescription()) return;
     const options = [...this.getOptions()];
-    const index = options.findIndex(o => o.value === val && !o.ideaId);
+    const index = options.findIndex(
+      (o, i) => !o.ideaId && !this.customOptionIndices.has(i) && o.value?.toLowerCase() === val.toLowerCase()
+    );
     if (index > -1) {
       options.splice(index, 1);
+      const nextSet = new Set<number>();
+      this.customOptionIndices.forEach(i => {
+        if (i < index) nextSet.add(i);
+        else if (i > index) nextSet.add(i - 1);
+      });
+      this.customOptionIndices = nextSet;
     } else {
       options.push({ value: val });
     }
@@ -185,6 +205,11 @@ export class StepVoteSettingsComponent implements OnInit {
   }
 
   isPredefinedSelected(val: string): boolean {
+    if (this.vote().type === 'multiple') {
+      return this.getOptions().some(
+        (o, i) => !o.ideaId && !this.customOptionIndices.has(i) && o.value?.toLowerCase() === val.toLowerCase()
+      );
+    }
     return this.getOptions().some(o => o.value?.toLowerCase() === val.toLowerCase() && !o.ideaId);
   }
 
@@ -203,12 +228,14 @@ export class StepVoteSettingsComponent implements OnInit {
   addOption() {
     if (!this.canEditDescription()) return;
     const options = [...this.getOptions(), { value: '' }];
+    this.customOptionIndices.add(options.length - 1);
     this.onUpdate({ options });
   }
 
   updateOption(index: number, value: string) {
     if (!this.canEditDescription()) return;
     const options = [...this.getOptions()];
+    this.customOptionIndices.add(index);
     options[index] = { ...options[index], value };
     this.onUpdate({ options });
   }
@@ -217,6 +244,12 @@ export class StepVoteSettingsComponent implements OnInit {
     if (!this.canEditDescription()) return;
     const options = [...this.getOptions()];
     options.splice(index, 1);
+    const nextSet = new Set<number>();
+    this.customOptionIndices.forEach(i => {
+      if (i < index) nextSet.add(i);
+      else if (i > index) nextSet.add(i - 1);
+    });
+    this.customOptionIndices = nextSet;
     this.onUpdate({ options });
   }
 
@@ -272,6 +305,13 @@ export class StepVoteSettingsComponent implements OnInit {
   }
 
   isValid(): boolean {
-    return !!this.vote().question && this.getOptions().filter(o => !!o.value).length >= 2;
+    if (!this.vote().question?.trim()) return false;
+    const options = this.getOptions();
+    const hasOverlong = options.some(o => (o.value || '').trim().length > this.OPTION_MAX_LENGTH);
+    if (hasOverlong) return false;
+    return options.filter(o => {
+      const len = (o.value || '').trim().length;
+      return len > 0 && len <= this.OPTION_MAX_LENGTH;
+    }).length >= 2;
   }
 }

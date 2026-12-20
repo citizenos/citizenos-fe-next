@@ -148,7 +148,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
               const options = Array.isArray(vote.options) ? vote.options : (vote.options?.rows || []);
               this.voteModel.set({
                 ...vote,
-                question: vote.description ?? undefined,
+                question: (vote.description || '').trim() || undefined,
                 options
               });
             },
@@ -193,7 +193,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
         const options = Array.isArray(savedVote.options) ? savedVote.options : (savedVote.options?.rows || []);
         this.voteModel.set({
           ...savedVote,
-          question: savedVote.description ?? undefined,
+          question: (savedVote.description || '').trim() || undefined,
           options
         });
         this.isLoading.set(false);
@@ -209,10 +209,34 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
   }
 
   onStepChange(step: string) {
+    if (step === 'preview' && !this.isVoteValid()) return;
     this.currentStep.set(step as VoteCreateStep);
     if (step === 'preview') {
+      const currentOptions = this.getCleanVoteOptions();
+      this.voteModel.update(v => ({ ...v, options: currentOptions }));
       this.loadDescription();
     }
+  }
+
+  private getCleanVoteOptions() {
+    const v = this.voteModel();
+    const options = Array.isArray(v.options) ? v.options : (v.options?.rows || []);
+    return options
+      .map((o) => ({ ...o, value: (o.value || '').trim() }))
+      .filter((o) => o.value.length > 0);
+  }
+
+  private isVoteValid(): boolean {
+    const v = this.voteModel();
+    if (!v.question?.trim()) return false;
+    const options = Array.isArray(v.options) ? v.options : (v.options?.rows || []);
+    const hasOverlong = options.some((o: { value?: string }) => (o.value || '').trim().length > 200);
+    if (hasOverlong) return false;
+    const validOptionsCount = options.filter((o: { value?: string }) => {
+      const len = (o.value || '').trim().length;
+      return len > 0 && len <= 200;
+    }).length;
+    return validOptionsCount >= 2;
   }
 
   private loadDescription() {
@@ -228,12 +252,12 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
   isFooterNextDisabled(): boolean {
     if (this.isLoading()) return true;
-    if (this.currentStep() === 'info') return !this.topicModel().title;
+    if (this.currentStep() === 'info') return !this.topicModel().title?.trim();
     if (this.currentStep() === 'voting') {
-      const v = this.voteModel();
-      const options = Array.isArray(v.options) ? v.options : (v.options?.rows || []);
-      const validOptionsCount = options.filter((o: { value?: string }) => !!o.value).length;
-      return !v.question || validOptionsCount < 2;
+      return !this.isVoteValid();
+    }
+    if (this.currentStep() === 'preview') {
+      return !this.topicModel().title?.trim() || !this.isVoteValid();
     }
     return false;
   }
@@ -298,6 +322,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
   inviteEditors() {
     const topic = this.topicModel();
     if (topic.id) {
+      if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) return;
       this.dialog.open(TopicInviteDialogComponent, {
         data: { topic: topic as Topic, allowedLevels: ['edit', 'admin'] }
       }).afterClosed().subscribe(() => {
@@ -333,16 +358,33 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     const t = this.topicModel();
     if (!t.id) return;
     this.isLoading.set(true);
-    this.topicService.patch(t).subscribe({
-      next: () => {
-        if (t.id) {
-          const voteData = { ...this.voteModel(), topicId: t.id, description: this.voteModel().question };
-          const request = this.voteModel().id ? this.voteService.update(voteData) : this.voteService.save(voteData);
-          request.pipe(take(1)).subscribe({
-            next: (savedVote) => {
-              this.voteModel.update(v => ({ ...v, id: savedVote.id }));
-            }
-          });
+    const currentVote = this.voteModel();
+    const trimmedQuestion = (currentVote.question || '').trim();
+    const cleanOptions = this.getCleanVoteOptions();
+
+    this.topicService.patch(t).pipe(
+      take(1),
+      switchMap(() => {
+        if (!currentVote.id && !trimmedQuestion) {
+          return of(null);
+        }
+        const voteData: Partial<VoteWithOptions> & { topicId: string } = {
+          ...currentVote,
+          topicId: t.id!,
+          options: cleanOptions,
+        };
+        if (trimmedQuestion) {
+          voteData.description = trimmedQuestion;
+        } else {
+          delete voteData.description;
+        }
+        const request = currentVote.id ? this.voteService.update(voteData) : this.voteService.save(voteData);
+        return request.pipe(take(1));
+      })
+    ).subscribe({
+      next: (savedVote) => {
+        if (savedVote?.id) {
+          this.voteModel.update(v => ({ ...v, id: savedVote.id }));
         }
         this.isLoading.set(false);
         this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
@@ -351,21 +393,23 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
       },
       error: () => {
         this.isLoading.set(false);
-        this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
+        this.notification.error('VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
       }
     });
   }
 
   onPublish() {
     const t = this.topicModel();
-    if (!t.id) return;
+    if (!t.id || !t.title?.trim() || !this.isVoteValid()) return;
     this.isLoading.set(true);
 
     const currentVote = this.voteModel();
-    const voteData = { 
-      ...currentVote, 
-      topicId: t.id, 
-      description: currentVote.question,
+    const cleanOptions = this.getCleanVoteOptions();
+    const voteData = {
+      ...currentVote,
+      topicId: t.id,
+      description: currentVote.question!.trim(),
+      options: cleanOptions,
       type: currentVote.type === 'ideation' ? 'multiple' : currentVote.type
     };
 
@@ -382,6 +426,10 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
         this.isLoading.set(false);
         this.notification.showRaw('success', 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
+        if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) {
+          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]);
+          return;
+        }
         this.dialog.open(TopicInviteDialogComponent, {
           data: { topic: savedTopic }
         }).afterClosed().subscribe(() => {
@@ -390,7 +438,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
       },
       error: () => {
         this.isLoading.set(false);
-        this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_PUBLISH_FAILED');
+        this.notification.error('VIEWS.TOPIC_CREATE.ERROR_PUBLISH_FAILED');
       }
     });
   }
@@ -418,11 +466,11 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
           next: () => {
             this.isLoading.set(false);
             this.hasChanges.set(false);
-            this.router.navigate(['/my/topics']);
+            this.router.navigate(['/', this.translate.currentLang() || 'en', 'my', 'topics']);
           },
           error: () => {
             this.isLoading.set(false);
-            this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
+            this.notification.error('VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
           }
         });
       }

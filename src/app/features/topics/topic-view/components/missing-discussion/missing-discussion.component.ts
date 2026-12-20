@@ -8,6 +8,7 @@ import { InputComponent } from '../../../../../shared/components/input/input.com
 import { DeadlinePickerComponent } from '../../../../../shared/components/deadline-picker/deadline-picker.component';
 import { TopicDiscussionService } from '../../../../../core/services/topic-discussion.service';
 import { TopicService } from '../../../../../core/services/topic.service';
+import { NotificationService } from '../../../../../core/services/notification.service';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { DiscussionData } from '../../../../../core/interfaces/discussion';
 
@@ -28,10 +29,12 @@ export class MissingDiscussionComponent {
   protected dialogRef = inject(DialogRef);
   private discussionService = inject(TopicDiscussionService);
   private topicService = inject(TopicService);
+  private notification = inject(NotificationService);
 
   topic = this.data.topic;
   question = signal('');
   deadline = signal<Date | null>(null);
+  isSubmitting = signal(false);
 
   onDeadlineChange(date: Date | null) {
     this.deadline.set(date);
@@ -42,10 +45,14 @@ export class MissingDiscussionComponent {
   }
 
   save() {
+    const trimmed = this.question().trim();
+    if (!trimmed || this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
     const t = this.topic;
     const payload: DiscussionData = {
       topicId: t.id,
-      question: this.question(),
+      question: trimmed,
       deadline: this.deadline()
     };
 
@@ -55,8 +62,18 @@ export class MissingDiscussionComponent {
 
     save$.pipe(take(1)).subscribe({
       next: () => {
+        this.isSubmitting.set(false);
         this.topicService.reloadTopic();
         this.dialogRef.close(true);
+      },
+      error: (err: unknown) => {
+        this.isSubmitting.set(false);
+        const msg = (err as { error?: { status?: { message?: string } } })?.error?.status?.message;
+        if (msg) {
+          this.notification.showRaw('error', msg);
+        } else {
+          this.notification.error('MSG_ERROR_50000');
+        }
       }
     });
   }

@@ -11,22 +11,25 @@ import { TopicService } from '../../../../../core/services/topic.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { CosMissingTranslationHandler } from '../../../../../core/translate/missing-translation.handler';
 
+const mockWebEid = vi.hoisted(() => ({
+  getSigningCertificate: vi.fn(),
+  sign: vi.fn(),
+}));
+vi.mock('@web-eid/web-eid-library/web-eid', () => mockWebEid);
+
 const mockData = { topic: { id: 't1', voteId: 'v1' }, options: [{ id: 'o1', value: 'Yes', selected: true }] };
 const mockDialogRef = { close: vi.fn() };
 const mockTopicVoteService = { cast: vi.fn(), sign: vi.fn(), status: vi.fn(), loadVote$: of(null) };
 const mockTopicService = { reloadTopic: vi.fn() };
 const mockNotification = { success: vi.fn(), error: vi.fn(), showRaw: vi.fn(), dismiss: vi.fn(), notifications: signal([]) };
-const mockTranslate = { instant: vi.fn((key: string) => key) };
+const mockTranslate = { instant: vi.fn((key: string) => key), currentLang: vi.fn(() => 'en') };
 
 describe('TopicVoteSignEsteidComponent', () => {
   let component: TopicVoteSignEsteidComponent;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (globalThis as unknown as { hwcrypto: unknown }).hwcrypto = {
-      getCertificate: vi.fn(),
-      sign: vi.fn()
-    };
+    mockTranslate.currentLang.mockReturnValue('en');
     TestBed.configureTestingModule({
       providers: [
         { provide: DIALOG_DATA, useValue: mockData },
@@ -125,14 +128,13 @@ describe('TopicVoteSignEsteidComponent', () => {
     component.doSignWithCard();
 
     expect(mockTopicVoteService.cast).toHaveBeenCalledTimes(1);
-    const hw = (globalThis as unknown as { hwcrypto: { getCertificate: ReturnType<typeof vi.fn> } }).hwcrypto;
-    expect(hw.getCertificate).not.toHaveBeenCalled();
+    expect(mockWebEid.getSigningCertificate).not.toHaveBeenCalled();
   });
 
-  it('doSignWithCard should reload topic and close dialog on sign success', async () => {
-    const hw = (globalThis as unknown as { hwcrypto: { getCertificate: ReturnType<typeof vi.fn>; sign: ReturnType<typeof vi.fn> } }).hwcrypto;
-    hw.getCertificate.mockResolvedValue({ hex: 'abcd' });
-    hw.sign.mockResolvedValue({ hex: '1234' });
+  it('doSignWithCard should sign with Web-eID, reload topic, and close dialog on success', async () => {
+    // base64('ab') = 'YWI=', hex('ab') = '6162'; base64('cd') = 'Y2Q=', hex('cd') = '6364'
+    mockWebEid.getSigningCertificate.mockResolvedValue({ certificate: 'YWI=' });
+    mockWebEid.sign.mockResolvedValue({ signature: 'Y2Q=' });
     mockTopicVoteService.cast.mockReturnValue(of({ signedInfoDigest: 'deadbeef', token: 'tok', signedInfoHashType: 'SHA-256' }));
     mockTopicVoteService.sign.mockReturnValue(of({ bdocUri: '/bdoc' }));
 
@@ -141,6 +143,10 @@ describe('TopicVoteSignEsteidComponent', () => {
       expect(mockDialogRef.close).toHaveBeenCalledWith(true);
     });
 
+    expect(mockWebEid.getSigningCertificate).toHaveBeenCalledWith({ lang: 'en' });
+    expect(mockTopicVoteService.cast).toHaveBeenCalledWith(expect.objectContaining({ certificate: '6162' }));
+    expect(mockWebEid.sign).toHaveBeenCalledWith('YWI=', btoa('\xde\xad\xbe\xef'), 'SHA-256', { lang: 'en' });
+    expect(mockTopicVoteService.sign).toHaveBeenCalledWith(expect.objectContaining({ signatureValue: '6364', token: 'tok' }));
     expect(mockTopicService.reloadTopic).toHaveBeenCalled();
     expect(mockNotification.success).toHaveBeenCalledWith('VIEWS.TOPICS_TOPICID.MSG_VOTE_REGISTERED');
   });
@@ -151,13 +157,13 @@ describe('TopicVoteSignEsteidComponent', () => {
     expect(result).toBe('Yes');
   });
 
-  it('doSignWithCard should dynamically load hwcrypto-js.js if hwcrypto is undefined', () => {
-    delete (globalThis as unknown as { hwcrypto?: unknown }).hwcrypto;
+  it('doSignWithCard should map Web-eID cancel error to translation key', async () => {
+    mockWebEid.getSigningCertificate.mockRejectedValue({ code: 'ERR_WEBEID_USER_CANCELLED' });
     component.doSignWithCard();
-    expect(component.isLoadingIdCard()).toBe(true);
-    const scriptEl = document.querySelector('script[src="assets/libs/hwcrypto-js.js"]');
-    expect(scriptEl).toBeTruthy();
-    scriptEl?.remove();
+    await vi.waitFor(() => {
+      expect(mockNotification.error).toHaveBeenCalledWith('MSG_ERROR_HWCRYPTO_USER_CANCEL');
+    });
+    expect(component.isLoadingIdCard()).toBe(false);
   });
 });
 

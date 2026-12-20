@@ -234,28 +234,30 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
 
   fileUpload() {
     const allowedTypes = [
-      'image/gif',
       'image/jpeg',
       'image/png',
-      'image/svg+xml',
     ];
     const files = this.imageUploadInput?.nativeElement.files;
     if (!files || !files.length) return;
 
     if (this.images().length + this.newImages().length >= this.IMAGE_LIMIT) {
-      this.notification.error(
+      this.notification.showRaw(
+        'error',
         this.translate.instant('MSG_ERROR_IDEA_IMAGE_LIMIT', { limit: this.IMAGE_LIMIT })
       );
+      if (this.imageUploadInput) this.imageUploadInput.nativeElement.value = '';
       return;
     }
 
     for (let i = 0; i < files.length; i++) {
       if (allowedTypes.indexOf(files[i].type) < 0) {
-        this.notification.error(
-          this.translate.instant('MSG_ERROR_FILE_TYPE_NOT_ALLOWED', { allowedFileTypes: allowedTypes.join(', ') })
+        this.notification.showRaw(
+          'error',
+          this.translate.instant('MSG_ERROR_FILE_TYPE_NOT_ALLOWED', { allowedFileTypes: 'JPG, PNG' })
         );
       } else if (files[i].size > 5000000) {
-        this.notification.error(
+        this.notification.showRaw(
+          'error',
           this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
         );
       } else if (this.images().length + i < this.IMAGE_LIMIT) {
@@ -401,6 +403,9 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
   }
 
   saveIdea(status: IdeaStatus, isAutosave = false) {
+    if (this.isSubmitting()) return;
+    if (isAutosave && this.isAutosaving()) return;
+
     const ideaData: Partial<Idea> & { topicId: string; ideationId: string; ideaId?: string } = {
       topicId: this.topic().id,
       ideationId: this.ideation().id,
@@ -418,6 +423,7 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
     if (isAutosave) {
       this.isAutosaving.set(true);
     } else {
+      this.stopAutosave();
       this.isSubmitting.set(true);
     }
 
@@ -512,6 +518,7 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
   }
 
   postIdea(status?: IdeaStatus) {
+    if (this.isSubmitting()) return;
     const isValid = this.validateRequiredFieldsForPublish();
     if (!isValid) {
       return;

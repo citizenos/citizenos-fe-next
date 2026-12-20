@@ -289,7 +289,7 @@ export class MarkdownDirective implements OnInit, OnChanges, OnDestroy {
     if (this.cosMarkdownTranslateCharacterStatusKey() && this.limit()) {
       const currentLength = this.easymde ? this.easymde.value().length : this.getCharLength();
       el.textContent = this.translate.instant(this.cosMarkdownTranslateCharacterStatusKey()!, {
-        numberOfCharacters: this.limit() - currentLength,
+        numberOfCharacters: `${currentLength}/${this.limit()}`,
       });
     }
   }

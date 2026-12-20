@@ -251,8 +251,11 @@ export class TypeaheadComponent {
   }
 
   doEnterAction() {
+    const text = this.term();
+    this.term.set('');
+    this.showEnterHint.set(false);
     this.itemList.set([]);
-    this.enterAction.emit({ text: this.term(), limit: true });
+    this.enterAction.emit({ text, limit: true });
   }
 
   onQuery() {

@@ -92,7 +92,7 @@ export class TopicIdeationComponent {
   municipalities = municipalities;
   loading = computed(() => this.ideasResource.isLoading());
   showAddIdea = signal(false);
-  currentPage = signal(1);
+  currentPage = signal(Math.max(1, parseInt(this.route.snapshot?.queryParams?.['page'], 10) || 1));
   searchValue = signal('');
   selectedOrder = signal('');
   selectedType = signal('');
@@ -285,6 +285,13 @@ export class TopicIdeationComponent {
       toObservable(this.safeIdeation),
       this.route.queryParams
     ]).pipe(takeUntilDestroyed()).subscribe(([topic, ideation, params]) => {
+      const rawPage = params?.['page'];
+      if (rawPage !== undefined) {
+        const parsedPage = Math.max(1, parseInt(rawPage, 10) || 1);
+        if (this.currentPage() !== parsedPage) {
+          this.currentPage.set(parsedPage);
+        }
+      }
       const fId = params?.['folderId'];
       if (fId) {
         this.folderId.set(fId);
@@ -351,12 +358,26 @@ export class TopicIdeationComponent {
     return this.ideationService.hasIdeationEnded(this.topic(), this.ideation());
   }
 
+  private syncPageToUrl(page: number) {
+    this.router.navigate([], {
+      queryParams: { page: page > 1 ? page : null },
+      queryParamsHandling: 'merge',
+      preserveFragment: true,
+      replaceUrl: true
+    });
+  }
+
+  private resetPage() {
+    this.currentPage.set(1);
+    this.syncPageToUrl(1);
+  }
+
   selectTab(tab: 'ideas' | 'folders') {
     this.tabSelected.set(tab);
     this.selectedFolder.set(null);
     this.folderId.set('');
     this.currentPage.set(1);
-    this.router.navigate([], { queryParams: { folderId: null }, queryParamsHandling: 'merge', preserveFragment: true });
+    this.router.navigate([], { queryParams: { folderId: null, page: null }, queryParamsHandling: 'merge', preserveFragment: true });
   }
 
   viewFolder(folder: IdeationFolder) {
@@ -364,7 +385,7 @@ export class TopicIdeationComponent {
     this.folderId.set(folder.id);
     this.tabSelected.set('folder');
     this.currentPage.set(1);
-    this.router.navigate([], { queryParams: { folderId: folder.id }, queryParamsHandling: 'merge', preserveFragment: true });
+    this.router.navigate([], { queryParams: { folderId: folder.id, page: null }, queryParamsHandling: 'merge', preserveFragment: true });
   }
 
   leaveFolder() {
@@ -372,22 +393,22 @@ export class TopicIdeationComponent {
     this.folderId.set('');
     this.tabSelected.set('folders');
     this.currentPage.set(1);
-    this.router.navigate([], { queryParams: { folderId: null }, queryParamsHandling: 'merge', preserveFragment: true });
+    this.router.navigate([], { queryParams: { folderId: null, page: null }, queryParamsHandling: 'merge', preserveFragment: true });
   }
 
   setType(value: string) {
     this.selectedType.set(value);
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   orderBy(value: string) {
     this.selectedOrder.set(value);
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   setParticipant(user: IdeaVoter | null = null) {
     this.selectedParticipants.set(user);
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   setAge(age: number | string) {
@@ -403,22 +424,22 @@ export class TopicIdeationComponent {
         }
         this.selectedAge.set([...current]);
     }
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   setGender(gender: string) {
     this.selectedGender.set(gender);
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   setResidence(residence: string) {
     this.selectedResidence.set(residence);
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   setSearch(search: string) {
     this.searchValue.set(search);
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   openSearch(event?: Event) {
@@ -443,7 +464,7 @@ export class TopicIdeationComponent {
     this.selectedGender.set('');
     this.selectedResidence.set('');
     this.searchValue.set('');
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   doClearFilters() {
@@ -500,6 +521,7 @@ export class TopicIdeationComponent {
 
   onPageChange(p: number) {
     this.currentPage.set(p);
+    this.syncPageToUrl(p);
   }
 
   onIdeaDeleted(_idea: Idea) {
@@ -526,7 +548,7 @@ export class TopicIdeationComponent {
 
   onIdeaAdded(_idea: Idea) {
     this.showAddIdea.set(false);
-    this.currentPage.set(1);
+    this.resetPage();
     this.refreshTrigger.update(n => n + 1);
     this.loadFolders$.next();
     this.refreshFoldersTrigger.update(n => n + 1);
@@ -728,7 +750,7 @@ export class TopicIdeationComponent {
 
   applyAgeFilter() {
     this.selectedAge.set([...this.mobileAges()]);
-    this.currentPage.set(1);
+    this.resetPage();
   }
 
   TopicService = this.topicService;

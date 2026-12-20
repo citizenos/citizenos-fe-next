@@ -463,47 +463,46 @@
               @if (vote.type === VOTE_TYPES.multiple) {
                 <div class="vote_options_wrap" cdkDropList (cdkDropListDropped)="drop($event)">
                   @for (option of customOptions; track $index) {
-                    @if (displayOptInput(option)) {
-                      <div class="input_area" cdkDrag>
-                        <cos-input
-                          [placeholder]="'COMPONENTS.TOPIC_VOTE_CREATE.PLACEHOLDER_ENTER_A_POSSIBLE_ANSWER' | translate">
-                          <input
-                            [placeholder]="'COMPONENTS.TOPIC_VOTE_CREATE.PLACEHOLDER_ENTER_A_POSSIBLE_ANSWER' | translate"
-                            [id]="'voteOption' + $index" [(ngModel)]="option.value" (ngModelChange)="filterOptions()"
-                            [ngClass]="{'error_input': option.value && errors?.['value']}" />
-                          @if (option.value && errors?.['value']) {
-                            <label [for]="'voteOption' + $index" class="error_label">
-                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path fill-rule="evenodd" clip-rule="evenodd"
-                                  d="M8.89438 1.78863C8.52586 1.05158 7.47405 1.05158 7.10553 1.78863L0.723562 14.5526C0.391112 15.2175 0.874608 15.9998 1.61799 15.9998H14.3819C15.1253 15.9998 15.6088 15.2175 15.2763 14.5526L8.89438 1.78863ZM6.99996 6.99977C6.99996 6.44749 7.44767 5.99977 7.99996 5.99977C8.55224 5.99977 8.99996 6.44749 8.99996 6.99977V9.99977C8.99996 10.5521 8.55224 10.9998 7.99996 10.9998C7.44767 10.9998 6.99996 10.5521 6.99996 9.99977V6.99977ZM6.99996 12.9998C6.99996 12.4475 7.44767 11.9998 7.99996 11.9998C8.55224 11.9998 8.99996 12.4475 8.99996 12.9998C8.99996 13.5521 8.55224 13.9998 7.99996 13.9998C7.44767 13.9998 6.99996 13.5521 6.99996 12.9998Z"
-                                  fill="#EF4025" />
-                              </svg>
-                              <span [translate]="errors!['value']"></span>
-                            </label>
-                          }
-                        </cos-input>
-                        <div class="actions_wrap">
-                          <div class="icon_drag" cdkDragHandle>
+                    <div class="input_area" cdkDrag>
+                      <cos-input
+                        [placeholder]="'COMPONENTS.TOPIC_VOTE_CREATE.PLACEHOLDER_ENTER_A_POSSIBLE_ANSWER' | translate">
+                        <input
+                          [placeholder]="'COMPONENTS.TOPIC_VOTE_CREATE.PLACEHOLDER_ENTER_A_POSSIBLE_ANSWER' | translate"
+                          [id]="'voteOption' + $index" [(ngModel)]="option.value" (ngModelChange)="filterOptions()"
+                          maxlength="200"
+                          [ngClass]="{'error_input': option.value && errors?.['value']}" />
+                        @if (option.value && errors?.['value']) {
+                          <label [for]="'voteOption' + $index" class="error_label">
                             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M5.33317 4.66667L7.99984 2L10.6665 4.66667H13.3332V6H2.6665V4.66667H5.33317Z"
-                                fill="#2C3B47" />
-                              <path d="M13.3332 7.33333V8.66667H2.6665V7.33333H13.3332Z" fill="#2C3B47" />
-                              <path d="M13.3332 10V11.3333H10.6665L7.99984 14L5.33317 11.3333H2.6665V10H13.3332Z"
-                                fill="#2C3B47" />
-                            </svg>
-                          </div>
-                          <button type="button" (click)="removeOption($index)">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M6 6.00016H7.33333L7.33333 11.3335H6L6 6.00016Z" fill="#2C3B47" />
-                              <path d="M10 6.00016H8.66667L8.66667 11.3335H10L10 6.00016Z" fill="#2C3B47" />
                               <path fill-rule="evenodd" clip-rule="evenodd"
-                                d="M11.3333 3.3335V2.66683C11.3333 1.93045 10.7364 1.3335 10 1.3335L6 1.3335C5.26362 1.3335 4.66667 1.93045 4.66667 2.66683V3.3335L2.66667 3.3335C2.29848 3.3335 2 3.63198 2 4.00016C2 4.36835 2.29848 4.66683 2.66667 4.66683H3.33333L3.33333 12.0002C3.33333 13.1048 4.22877 14.0002 5.33333 14.0002L10.6667 14.0002C11.7713 14.0002 12.6667 13.1048 12.6667 12.0002L12.6667 4.66683H13.3333C13.7015 4.66683 14 4.36835 14 4.00016C14 3.63198 13.7015 3.3335 13.3333 3.3335H11.3333ZM10 2.66683L6 2.66683V3.3335L10 3.3335V2.66683ZM11.3333 4.66683L4.66667 4.66683L4.66667 12.0002C4.66667 12.3684 4.96515 12.6668 5.33333 12.6668L10.6667 12.6668C11.0349 12.6668 11.3333 12.3684 11.3333 12.0002L11.3333 4.66683Z"
-                                fill="#2C3B47" />
+                                d="M8.89438 1.78863C8.52586 1.05158 7.47405 1.05158 7.10553 1.78863L0.723562 14.5526C0.391112 15.2175 0.874608 15.9998 1.61799 15.9998H14.3819C15.1253 15.9998 15.6088 15.2175 15.2763 14.5526L8.89438 1.78863ZM6.99996 6.99977C6.99996 6.44749 7.44767 5.99977 7.99996 5.99977C8.55224 5.99977 8.99996 6.44749 8.99996 6.99977V9.99977C8.99996 10.5521 8.55224 10.9998 7.99996 10.9998C7.44767 10.9998 6.99996 10.5521 6.99996 9.99977V6.99977ZM6.99996 12.9998C6.99996 12.4475 7.44767 11.9998 7.99996 11.9998C8.55224 11.9998 8.99996 12.4475 8.99996 12.9998C8.99996 13.5521 8.55224 13.9998 7.99996 13.9998C7.44767 13.9998 6.99996 13.5521 6.99996 12.9998Z"
+                                fill="#EF4025" />
                             </svg>
-                          </button>
+                            <span [translate]="errors!['value']"></span>
+                          </label>
+                        }
+                      </cos-input>
+                      <div class="actions_wrap">
+                        <div class="icon_drag" cdkDragHandle>
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5.33317 4.66667L7.99984 2L10.6665 4.66667H13.3332V6H2.6665V4.66667H5.33317Z"
+                              fill="#2C3B47" />
+                            <path d="M13.3332 7.33333V8.66667H2.6665V7.33333H13.3332Z" fill="#2C3B47" />
+                            <path d="M13.3332 10V11.3333H10.6665L7.99984 14L5.33317 11.3333H2.6665V10H13.3332Z"
+                              fill="#2C3B47" />
+                          </svg>
                         </div>
+                        <button type="button" (click)="removeOption($index)">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 6.00016H7.33333L7.33333 11.3335H6L6 6.00016Z" fill="#2C3B47" />
+                            <path d="M10 6.00016H8.66667L8.66667 11.3335H10L10 6.00016Z" fill="#2C3B47" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                              d="M11.3333 3.3335V2.66683C11.3333 1.93045 10.7364 1.3335 10 1.3335L6 1.3335C5.26362 1.3335 4.66667 1.93045 4.66667 2.66683V3.3335L2.66667 3.3335C2.29848 3.3335 2 3.63198 2 4.00016C2 4.36835 2.29848 4.66683 2.66667 4.66683H3.33333L3.33333 12.0002C3.33333 13.1048 4.22877 14.0002 5.33333 14.0002L10.6667 14.0002C11.7713 14.0002 12.6667 13.1048 12.6667 12.0002L12.6667 4.66683H13.3333C13.7015 4.66683 14 4.36835 14 4.00016C14 3.63198 13.7015 3.3335 13.3333 3.3335H11.3333ZM10 2.66683L6 2.66683V3.3335L10 3.3335V2.66683ZM11.3333 4.66683L4.66667 4.66683L4.66667 12.0002C4.66667 12.3684 4.96515 12.6668 5.33333 12.6668L10.6667 12.6668C11.0349 12.6668 11.3333 12.3684 11.3333 12.0002L11.3333 4.66683Z"
+                              fill="#2C3B47" />
+                          </svg>
+                        </button>
                       </div>
-                    }
+                    </div>
                   }
                   <button type="button" class="btn_medium_plain animate" (click)="addOption()"><svg width="16" height="16"
                       viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -759,12 +758,15 @@
                           </div>
                           <div class="input_wrap">
                             <div class="time_wrap">
-                              <input class="time_input" aria-label="Hours" [(ngModel)]="endsAt.h"
-                                (change)="formatTime(endsAt.h); setEndsAtTime()" type="number" [min]="minHours()"
-                                [max]="HCount" step="1" />
+                              <input class="time_input" aria-label="Hours" type="text" inputmode="numeric" maxlength="2"
+                                [value]="endsAt.h"
+                                (input)="onTimeInput($event, 'h')"
+                                (blur)="onTimeBlur($event, 'h')" />
                               <span class="time_separator">:</span>
-                              <input type="number" class="time_input" aria-label="Minutes" [min]="minMinutes()" max="59" step="5"
-                                [(ngModel)]="endsAt.min" (change)="formatTime(endsAt.min); setEndsAtTime()" />
+                              <input class="time_input" aria-label="Minutes" type="text" inputmode="numeric" maxlength="2"
+                                [value]="endsAt.min"
+                                (input)="onTimeInput($event, 'min')"
+                                (blur)="onTimeBlur($event, 'min')" />
                             </div>
 
                             <div class="dropdown" cosDropdown>

@@ -102,4 +102,17 @@ describe('TopicMilestonesComponent', () => {
     // The template loops over topicEvents — component has 2 events
     expect(component.topicEvents().length).toBe(2);
   });
+
+  it('should sort events chronologically ascending by createdAt', () => {
+    const events = component.topicEvents();
+    expect(new Date(events[0].createdAt).getTime()).toBeLessThanOrEqual(new Date(events[1].createdAt).getTime());
+  });
+
+  it('should ignore duplicate submitEvent calls while isSubmitting is true', () => {
+    component.event.subject = 'Milestone';
+    component.event.text = 'Details';
+    component.isSubmitting.set(true);
+    component.submitEvent();
+    expect(mockTopicEventService.save).not.toHaveBeenCalled();
+  });
 });

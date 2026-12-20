@@ -39,10 +39,9 @@ export class PublicGroupService extends ItemsListService<PublicGroupParams, Grou
     if (params.favourite != null) httpParams = httpParams.set('favourite', String(params.favourite));
     if (params.country) httpParams = httpParams.set('country', params.country);
     if (params.language) httpParams = httpParams.set('language', params.language);
-    if (params.name) httpParams = httpParams.set('name', params.name);
+    if (params.name || params.search) httpParams = httpParams.set('name', params.name || params.search || '');
     if (params.orderBy) httpParams = httpParams.set('orderBy', params.orderBy);
     if (params.order) httpParams = httpParams.set('order', params.order);
-    if (params.search) httpParams = httpParams.set('search', params.search);
 
     return this.http.get<ApiResponse<{ rows: Group[]; count: number; countTotal: number }>>(
       this.getAbsoluteUrlApi('/groups'),

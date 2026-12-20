@@ -83,6 +83,7 @@ export class PostArgumentFormComponent implements OnInit {
   }
 
   submit() {
+    if (this.isLoading()) return;
     if (!this.userStore.isAuthenticated()) {
       this.authDialog.openLogin(this.router.url);
       return;

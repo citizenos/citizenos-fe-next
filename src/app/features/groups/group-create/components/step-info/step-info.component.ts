@@ -7,11 +7,13 @@ import {
   OnInit,
   ElementRef,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
+import { NotificationService } from '../../../../../core/services/notification.service';
 import { GroupCreateData } from '../../group-create.interface';
 
 @Component({
@@ -23,6 +25,11 @@ import { GroupCreateData } from '../../group-create.interface';
   styleUrl: './step-info.component.scss',
 })
 export class StepInfoComponent implements OnInit {
+  private notification = inject(NotificationService);
+  private translate = inject(TranslateService);
+  private readonly allowedTypes = ['image/jpeg', 'image/png'];
+  private readonly maxSize = 5_000_000;
+
   group = input.required<GroupCreateData>();
   groupUpdate = output<GroupCreateData>();
   imageFileUpdate = output<File | null>();
@@ -103,6 +110,22 @@ export class StepInfoComponent implements OnInit {
   }
 
   private handleFile(file: File) {
+    if (!this.allowedTypes.includes(file.type)) {
+      this.notification.showRaw(
+        'error',
+        this.translate.instant('MSG_ERROR_FILE_TYPE_NOT_ALLOWED', { allowedFileTypes: 'JPG, PNG' })
+      );
+      if (this.imageUpload) this.imageUpload.nativeElement.value = '';
+      return;
+    }
+    if (file.size > this.maxSize) {
+      this.notification.showRaw(
+        'error',
+        this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
+      );
+      if (this.imageUpload) this.imageUpload.nativeElement.value = '';
+      return;
+    }
     this.imageFileUpdate.emit(file);
     const reader = new FileReader();
     reader.onload = () => this.tmpImageUrl.set(reader.result as string);

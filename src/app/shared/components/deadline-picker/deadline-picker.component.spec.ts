@@ -82,4 +82,26 @@ describe('DeadlinePickerComponent', () => {
     component.toggleReminder();
     expect(component.reminderEnabled()).toBe(false);
   });
+
+  it('should clamp hours over 23, allow 2-digit typing, and zero-pad on blur', () => {
+    const input = document.createElement('input');
+    input.value = '1';
+    component.onHoursInput({ target: input } as unknown as Event);
+    expect(input.value).toBe('1');
+
+    input.value = '15';
+    component.onHoursInput({ target: input } as unknown as Event);
+    expect(input.value).toBe('15');
+    expect(component.endsAtH()).toBe(15);
+
+    input.value = '25';
+    component.onHoursInput({ target: input } as unknown as Event);
+    expect(input.value).toBe('23');
+    expect(component.endsAtH()).toBe(23);
+
+    input.value = '5';
+    component.onHoursBlur({ target: input } as unknown as Event);
+    expect(input.value).toBe('05');
+    expect(component.endsAtH()).toBe(5);
+  });
 });

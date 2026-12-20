@@ -24,7 +24,7 @@ import { NotificationService } from '../../../core/services/notification.service
             id="image_upload_input"
             type="file"
             [attr.aria-label]="'VIEWS.TOPIC_CREATE.HEADER_IMAGE_UPLOAD_BTN' | translate"
-            accept="image/gif,image/jpeg,image/png,image/svg+xml"
+            accept="image/jpeg,image/png"
             (change)="onFileSelect()"
           />
           <button
@@ -135,7 +135,8 @@ export class ImageUploadComponent {
   previewUrl = signal<string | null>(null);
   error = signal<string>('');
 
-  private readonly allowedTypes = ['image/gif', 'image/jpeg', 'image/png', 'image/svg+xml'];
+  private readonly allowedTypes = ['image/jpeg', 'image/png'];
+  private readonly allowedTypeLabels = 'JPG, PNG';
   private readonly maxSize = 5_000_000;
 
   hasImage() {
@@ -182,10 +183,11 @@ export class ImageUploadComponent {
 
     if (!this.allowedTypes.includes(file.type)) {
       const msg = this.translate.instant('MSG_ERROR_FILE_TYPE_NOT_ALLOWED', {
-        allowedFileTypes: this.allowedTypes.join(', ')
+        allowedFileTypes: this.allowedTypeLabels
       });
       this.error.set(msg);
       this.notification.showRaw('error', msg);
+      if (this.fileInput) this.fileInput.nativeElement.value = '';
       return;
     }
 
@@ -195,6 +197,7 @@ export class ImageUploadComponent {
       });
       this.error.set(msg);
       this.notification.showRaw('error', msg);
+      if (this.fileInput) this.fileInput.nativeElement.value = '';
       return;
     }
 

@@ -35,10 +35,14 @@ export class TopicInviteUserService {
   }
 
   loadItems(topicId: string): Observable<TopicInvite[]> {
-    return this.http.get<ApiResponse<TopicInvite[]>>(
+    return this.http.get<ApiResponse<TopicInvite[] | { rows?: TopicInvite[] }>>(
       this.getAbsoluteUrlApi(`/topics/${topicId}/invites/users`, true),
       { withCredentials: true }
-    ).pipe(map(res => res.data ?? []));
+    ).pipe(map(res => {
+      const data = res.data;
+      if (Array.isArray(data)) return data;
+      return data?.rows ?? [];
+    }));
   }
 
   save(topicId: string, data: Partial<TopicInvite>[]): Observable<unknown> {

@@ -306,8 +306,9 @@ export class ActivityService {
         case 'origin': {
           const v = value as ActivityObject | ActivityObject[];
           const vType = Array.isArray(v) ? v[0]['@type'] as string : v['@type'] as string;
-          if (parts.includes(vType)) break;
-          parts.push(vType);
+          if (!parts.includes(vType)) {
+            parts.push(vType);
+          }
           if (
             (activity.data.object as ActivityObject | undefined)?.['@type'] &&
             activity.data.result?.[0]?.path.includes('level') &&

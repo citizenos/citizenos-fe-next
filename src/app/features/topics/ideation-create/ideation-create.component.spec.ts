@@ -342,6 +342,7 @@ describe('IdeationCreateComponent (template preview sidebar & help)', () => {
   });
 
   it('invokes onPublish when shell emits footerPublish in edit mode on preview step', () => {
+    mockIdeationService.save.mockReturnValue(of({ ...mockIdeation, question: 'How to improve?' }));
     const fixture = TestBed.createComponent(IdeationCreateComponent);
     const comp = fixture.componentInstance;
     const publishSpy = vi.spyOn(comp, 'onPublish').mockImplementation(() => undefined);
@@ -364,5 +365,22 @@ describe('IdeationCreateComponent (template preview sidebar & help)', () => {
     publishBtn.click();
 
     expect(publishSpy).toHaveBeenCalled();
+  });
+
+  it('disables publish on preview step when ideation question is blank', () => {
+    const fixture = TestBed.createComponent(IdeationCreateComponent);
+    const comp = fixture.componentInstance;
+    comp.topicModel.set({
+      id: 'topic-1',
+      title: 'Test title',
+      visibility: 'private',
+      status: 'draft',
+      categories: []
+    } as unknown as Topic);
+    comp.ideationModel.set({ id: 'ideation-1', question: '   ' });
+    comp.currentStep.set('preview');
+    expect(comp.isFooterNextDisabled()).toBe(true);
+    comp.onPublish();
+    expect(mockIdeationService.update).not.toHaveBeenCalled();
   });
 });

@@ -46,6 +46,7 @@ interface EditIdeationDeadlineDialogData {
           <div class="content_section">
             <div class="section_content_wrap">
               <cos-deadline-picker
+                theme="ideation"
                 [deadline]="deadline()"
                 (deadlineChange)="onDeadlineChange($event)"
               ></cos-deadline-picker>

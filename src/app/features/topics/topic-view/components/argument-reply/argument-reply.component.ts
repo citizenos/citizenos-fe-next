@@ -30,12 +30,14 @@ export class ArgumentReplyComponent {
   userStore = inject(UserStore);
 
   replyText = signal('');
+  isSubmitting = signal(false);
   errors = signal<{ text?: string[] } | null>(null);
 
   readonly ARGUMENT_TYPES_MAXLENGTH = this.argumentService.ARGUMENT_TYPES_MAXLENGTH;
 
   saveReply() {
-    const text = this.replyText();
+    if (this.isSubmitting()) return;
+    const text = this.replyText().trim();
     if (!text.length) {
       this.notification.error('COMPONENTS.ARGUMENT_REPLY.ERROR_NO_TEXT');
       return;
@@ -46,6 +48,7 @@ export class ArgumentReplyComponent {
     const parentVersion = Math.max(0, Object.keys(edits).length - 1);
 
     this.errors.set(null);
+    this.isSubmitting.set(true);
     this.argumentService.save({
       parentId: arg.id,
       parentVersion,
@@ -56,11 +59,13 @@ export class ArgumentReplyComponent {
       topicId: this.topicId()
     }).pipe(take(1)).subscribe({
       next: (reply) => {
+        this.isSubmitting.set(false);
         this.argumentService.reload();
         this.router.navigate(['/', 'topics', this.topicId()], { queryParams: { argumentId: reply.id + '_v0' } });
         this.close();
       },
       error: (res) => {
+        this.isSubmitting.set(false);
         this.errors.set(res.errors);
       }
     });

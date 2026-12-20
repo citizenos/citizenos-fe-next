@@ -389,19 +389,69 @@ export class VoteCreateDialogComponent implements OnInit {
     return 0;
   }
 
-  setEndsAtTime(): void {
+  onTimeInput(event: Event, field: 'h' | 'min'): void {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
+    if (!digits) {
+      inputEl.value = '';
+      return;
+    }
+    const max = field === 'h' ? (this.endsAt.timeFormat === 24 ? 23 : 12) : 59;
+    const parsed = parseInt(digits, 10);
+    if (parsed > max) {
+      const formatted = this.formatTime(max);
+      this.endsAt[field] = formatted;
+      inputEl.value = formatted;
+      this.setEndsAtTime(true);
+    } else {
+      inputEl.value = digits;
+      this.endsAt[field] = digits;
+      this.setEndsAtTime(false);
+    }
+  }
+
+  onTimeBlur(event: Event, field: 'h' | 'min'): void {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
+    const max = field === 'h' ? (this.endsAt.timeFormat === 24 ? 23 : 12) : 59;
+    const min = field === 'h' ? (this.endsAt.timeFormat === 24 ? 0 : 1) : 0;
+    let parsed = digits ? parseInt(digits, 10) : min;
+    if (isNaN(parsed) || parsed < min) parsed = min;
+    if (parsed > max) parsed = max;
+    const formatted = this.formatTime(parsed);
+    this.endsAt[field] = formatted;
+    inputEl.value = formatted;
+    this.setEndsAtTime(true);
+  }
+
+  setEndsAtTime(pad = true): void {
     this.endsAt.date = this.endsAt.date || new Date();
     this.deadline = new Date(this.endsAt.date);
-    if (Number(this.endsAt.h) === 0 && Number(this.endsAt.min) === 0) {
+    const maxH = this.endsAt.timeFormat === 24 ? 23 : 12;
+    const minH = this.endsAt.timeFormat === 24 ? 0 : 1;
+    let rawH = parseInt(String(this.endsAt.h), 10);
+    let rawMin = parseInt(String(this.endsAt.min), 10);
+    if (isNaN(rawH)) rawH = minH;
+    if (isNaN(rawMin)) rawMin = 0;
+    rawH = Math.min(Math.max(rawH, minH), maxH);
+    rawMin = Math.min(Math.max(rawMin, 0), 59);
+    if (pad) {
+      this.endsAt.h = this.formatTime(rawH);
+      this.endsAt.min = this.formatTime(rawMin);
+    }
+
+    if (rawH === 0 && rawMin === 0) {
       this.deadline = new Date(this.deadline.setDate(this.deadline.getDate() + 1));
     }
 
-    let hour = Number(this.endsAt.h);
-    if (this.endsAt.timeFormat === 'PM') {
+    let hour = rawH;
+    if (this.endsAt.timeFormat === 'PM' && hour < 12) {
       hour += 12;
+    } else if (this.endsAt.timeFormat === 'AM' && hour === 12) {
+      hour = 0;
     }
     this.deadline.setHours(hour);
-    this.deadline.setMinutes(Number(this.endsAt.min));
+    this.deadline.setMinutes(rawMin);
     this.vote.endsAt = this.deadline;
     this.daysToVoteEnd();
     this.setReminderOptions();
@@ -417,11 +467,10 @@ export class VoteCreateDialogComponent implements OnInit {
     return this.numberOfDaysLeft;
   }
 
-  formatTime(val: number | string): number | string {
-    if (parseInt(val.toString(), 10) < 10) {
-      val = '0' + parseInt(val.toString(), 10);
-    }
-    return val;
+  formatTime(val: number | string): string {
+    const parsed = parseInt(String(val), 10);
+    if (isNaN(parsed) || parsed < 0) return '00';
+    return parsed < 10 ? '0' + parsed : String(parsed);
   }
 
   timeFormatDisabled(): boolean {
@@ -553,9 +602,7 @@ export class VoteCreateDialogComponent implements OnInit {
     this.vote.options = [...options];
   }
 
-  displayOptInput(option: VoteOptionItem): boolean {
-    return Object.keys(this.extraOptions).indexOf(option.value?.toLowerCase()) === -1;
-  }
+  readonly OPTION_MAX_LENGTH = 200;
 
   toggleDelegation($event?: Event): void {
     if ($event && ($event.target as HTMLElement)?.nodeName === 'INPUT') {
@@ -651,7 +698,15 @@ export class VoteCreateDialogComponent implements OnInit {
   isNextDisabled(): boolean {
     const active = this.tabActive();
     if (active === 2 && (!this.vote.type || !this.vote.description?.trim())) return true;
-    if (active === 3 && (!this.vote.authType || this.vote.options.length < 2)) return true;
+    if (active === 3) {
+      if (!this.vote.authType) return true;
+      const validOptions = (this.vote.options || []).filter((o) => {
+        const val = (o.value || '').trim();
+        return val.length > 0 && val.length <= this.OPTION_MAX_LENGTH;
+      });
+      const hasOverlong = (this.vote.options || []).some((o) => (o.value || '').trim().length > this.OPTION_MAX_LENGTH);
+      if (validOptions.length < 2 || hasOverlong) return true;
+    }
     return false;
   }
 

@@ -2,6 +2,7 @@ import { Component, signal, computed, inject, ChangeDetectionStrategy, OnInit } 
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { Router, ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { switchMap, of, catchError, forkJoin, take, Observable } from 'rxjs';
 
 import { TopicService } from '../../../core/services/topic.service';
@@ -58,6 +59,7 @@ import { PendingChangesComponent } from '../../../core/guards/pending-changes.gu
 })
 export class TopicEditComponent implements OnInit, PendingChangesComponent {
   private topicService = inject(TopicService);
+  private translate = inject(TranslateService);
   private uploadService = inject(UploadService);
   private memberUserService = inject(TopicMemberUserService);
   private inviteUserService = inject(TopicInviteUserService);
@@ -592,11 +594,11 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
           next: () => {
             this.isLoading.set(false);
             this.hasChanges.set(false);
-            this.router.navigate(['/my/topics']);
+            this.router.navigate(['/', this.translate.currentLang() || 'en', 'my', 'topics']);
           },
           error: () => {
             this.isLoading.set(false);
-            this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
+            this.notification.error('VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
           }
         });
       }
@@ -606,6 +608,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
   inviteEditors() {
     const topic = this.topic();
     if (topic.id) {
+      if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) return;
       this.dialog.open(TopicInviteDialogComponent, {
         data: { topic: topic as Topic, allowedLevels: ['edit', 'admin'] }
       }).afterClosed().subscribe(() => {

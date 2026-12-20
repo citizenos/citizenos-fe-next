@@ -6,7 +6,10 @@ import {
   computed,
   debounced,
   effect,
+  untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { PublicTopicService } from '../../../core/services/public-topic.service';
 import { TopicCardComponent } from '../../../shared/components/topic-card/topic-card.component';
@@ -71,18 +74,14 @@ import { languages } from '../../../core/constants/all-languages';
 })
 export class PublicTopicsComponent {
   private topicService = inject(PublicTopicService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
-
+  private readonly filterKeys = ['status', 'category', 'orderBy', 'country', 'language'] as const;
   private sortedCountries = [...countries].sort((a, b) => a.name.localeCompare(b.name));
   private sortedLanguages = [...languages].sort((a, b) => a.name.localeCompare(b.name));
-
-  constructor() {
-
-    effect(() => {
-      this.debouncedSearch.value();
-      this.applyFilters();
-    });
-  }
+  private lastSearch = '';
+  private initializedFromRoute = false;
 
   searchValue = signal('');
   debouncedSearch = debounced(this.searchValue, 300);
@@ -92,6 +91,67 @@ export class PublicTopicsComponent {
   totalPages = this.topicService.totalPages;
 
   private selectedFilters = signal<Record<string, string>>({});
+
+  constructor() {
+    this.hydrateFromParams(this.route.snapshot?.queryParams || {});
+    this.lastSearch = this.searchValue();
+    this.initializedFromRoute = true;
+
+    this.route.queryParams?.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.hydrateFromParams(params || {});
+    });
+
+    effect(() => {
+      const search = this.debouncedSearch.value();
+      if (!this.initializedFromRoute || search === this.lastSearch) return;
+      this.lastSearch = search;
+      untracked(() => {
+        this.currentPage.set(1);
+        this.applyFilters(1);
+        this.syncQueryParams();
+      });
+    });
+  }
+
+  private hydrateFromParams(params: Record<string, string | undefined>) {
+    const nextFilters: Record<string, string> = {};
+    for (const key of this.filterKeys) {
+      if (params[key]) {
+        nextFilters[key] = params[key]!;
+      }
+    }
+    const nextSearch = params['search'] || '';
+    const nextPage = Math.max(1, parseInt(params['page'] || '1', 10) || 1);
+
+    const sameFilters =
+      JSON.stringify(nextFilters) === JSON.stringify(this.selectedFilters());
+    if (this.initializedFromRoute && sameFilters && nextSearch === this.searchValue() && nextPage === this.currentPage()) {
+      return;
+    }
+
+    this.selectedFilters.set(nextFilters);
+    this.searchValue.set(nextSearch);
+    this.lastSearch = nextSearch;
+    this.currentPage.set(nextPage);
+    this.applyFilters(nextPage);
+  }
+
+  private syncQueryParams() {
+    const f = this.selectedFilters();
+    const queryParams: Record<string, string | number | null> = {};
+    for (const key of this.filterKeys) {
+      queryParams[key] = f[key] || null;
+    }
+    const search = this.searchValue();
+    queryParams['search'] = search || null;
+    const page = this.currentPage();
+    queryParams['page'] = page > 1 ? page : null;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      replaceUrl: true,
+    });
+  }
 
   filterConfigs = computed<FilterConfig[]>(() => {
     const sel = this.selectedFilters();
@@ -154,11 +214,18 @@ export class PublicTopicsComponent {
 
   onFilterChange(event: { key: string; value: string }) {
     const val = event.value === 'all' ? '' : event.value;
-    this.selectedFilters.update(f => ({ ...f, [event.key]: val }));
-    this.applyFilters();
+    this.selectedFilters.update(f => {
+      const next = { ...f };
+      if (val) next[event.key] = val;
+      else delete next[event.key];
+      return next;
+    });
+    this.currentPage.set(1);
+    this.applyFilters(1);
+    this.syncQueryParams();
   }
 
-  private applyFilters() {
+  private applyFilters(page = 1) {
     this.topicService.reset();
     const f = this.selectedFilters();
 
@@ -175,16 +242,20 @@ export class PublicTopicsComponent {
       this.topicService.setParam('orderBy', f['orderBy']);
       this.topicService.setParam('order', 'desc');
     }
-    if (this.debouncedSearch.value()) this.topicService.setParam('search', this.debouncedSearch.value());
+    if (this.searchValue()) this.topicService.setParam('search', this.searchValue());
+    if (page > 1) {
+      this.topicService.loadPage(page);
+    }
   }
 
   onSearch(value: string) {
+    if (value === this.searchValue()) return;
     this.searchValue.set(value);
-    this.topicService.setParam('search', value || null);
   }
 
   onPageChange(page: number) {
     this.currentPage.set(page);
     this.topicService.loadPage(page);
+    this.syncQueryParams();
   }
 }

@@ -81,10 +81,27 @@ export class TooltipComponent {
     }
   };
 
+  private readonly onDocumentClick = (event: Event) => {
+    if (!this.visible()) return;
+    const wrapperEl = this.wrapperRef()?.nativeElement;
+    const target = event.target as Node | null;
+    if (wrapperEl && target && wrapperEl.contains(target)) return;
+    this.hide();
+  };
+
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.detachListeners();
     });
+  }
+
+  toggle(event?: Event) {
+    event?.stopPropagation();
+    if (this.visible()) {
+      this.hide();
+    } else {
+      this.show();
+    }
   }
 
   show() {
@@ -96,7 +113,6 @@ export class TooltipComponent {
   hide() {
     this.detachListeners();
     this.visible.set(false);
-    this.flippedPos.set(null);
   }
 
   updatePosition() {
@@ -184,6 +200,7 @@ export class TooltipComponent {
     win.addEventListener('scroll', this.onScroll, { capture: true, passive: true });
     win.addEventListener('resize', this.onResize, { passive: true });
     win.addEventListener('keydown', this.onKeydown);
+    this.document.addEventListener('click', this.onDocumentClick, { capture: true });
     this.listenersAttached = true;
   }
 
@@ -195,6 +212,7 @@ export class TooltipComponent {
     win.removeEventListener('scroll', this.onScroll, { capture: true });
     win.removeEventListener('resize', this.onResize);
     win.removeEventListener('keydown', this.onKeydown);
+    this.document.removeEventListener('click', this.onDocumentClick, { capture: true });
     this.listenersAttached = false;
   }
 }

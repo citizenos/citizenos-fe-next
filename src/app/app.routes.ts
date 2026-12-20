@@ -1,8 +1,19 @@
 import { inject } from '@angular/core';
-import { Router, Routes, UrlSegment } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, Routes, UrlSegment } from '@angular/router';
 import { ShellComponent } from './core/components/shell/shell.component';
 import { languageResolver } from './core/resolvers/language.resolver';
 import { authGuard } from './core/guards/auth.guard';
+import { UserStore } from './core/state/user.store';
+
+const guestHomeGuard = (route: ActivatedRouteSnapshot) => {
+  const userStore = inject(UserStore);
+  const router = inject(Router);
+  if (userStore.isAuthenticated()) {
+    const lang = route.parent?.paramMap.get('lang') || 'en';
+    return router.createUrlTree(['/', lang, 'dashboard']);
+  }
+  return true;
+};
 
 
 export const routes: Routes = [
@@ -39,7 +50,7 @@ export const routes: Routes = [
         path: '',
         component: ShellComponent,
         children: [
-          { path: '', loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent) },
+          { path: '', canActivate: [guestHomeGuard], loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent) },
           { path: 'dashboard', canActivate: [authGuard], loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent) },
           {
             path: 'my',

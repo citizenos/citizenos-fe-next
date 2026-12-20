@@ -237,7 +237,8 @@ export class IdeaboxComponent implements OnInit {
     }
     const lang = this.translate.currentLang() || 'en';
     this.router.navigate(['/', lang, 'topics', this.topic().id, 'ideation', this.ideation().id, 'ideas', this.idea().id], {
-      queryParams: showReplies ? { reply: true } : undefined
+      queryParams: showReplies ? { reply: true } : undefined,
+      queryParamsHandling: 'merge'
     });
   }
 

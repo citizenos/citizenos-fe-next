@@ -66,7 +66,15 @@ describe('MissingDiscussionComponent', () => {
     });
     const comp = TestBed.runInInjectionContext(() => new MissingDiscussionComponent());
     mockDiscussionService.update.mockReturnValue(of({ id: 'disc-1' }));
+    comp.question.set('Updated question?');
     comp.save();
     expect(mockDiscussionService.update).toHaveBeenCalled();
+  });
+
+  it('should not save when question is empty or whitespace', () => {
+    component.question.set('   ');
+    component.save();
+    expect(mockDiscussionService.create).not.toHaveBeenCalled();
+    expect(mockDiscussionService.update).not.toHaveBeenCalled();
   });
 });

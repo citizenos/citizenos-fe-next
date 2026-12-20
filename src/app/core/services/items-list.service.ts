@@ -52,8 +52,9 @@ export abstract class ItemsListService<T extends ListParams = ListParams, U = un
     return this._resource;
   }
 
-  items = computed(() => this.resource.value()?.rows ?? []);
+  items = computed(() => (this.resource.hasValue() ? (this.resource.value()?.rows ?? []) : []));
   countTotal = computed(() => {
+    if (!this.resource.hasValue()) return 0;
     const res = this.resource.value();
     return res?.countTotal || (typeof res?.count === 'number' ? res.count : 0);
   });
@@ -80,8 +81,21 @@ export abstract class ItemsListService<T extends ListParams = ListParams, U = un
   abstract getItems(params: T): Observable<{ rows: U[]; countTotal?: number; count?: unknown }>;
 
   setParam<K extends keyof T>(param: K, value: T[K]) {
+    const hadError = !!this.resource.error();
     this.params.update(p => ({ ...p, [param]: value }));
     this.page.set(1); // Reset to first page on param change
+    if (hadError) {
+      this.resource.reload();
+    }
+  }
+
+  setParams(partial: Partial<T>, page = 1) {
+    const hadError = !!this.resource.error();
+    this.params.update(p => ({ ...p, ...partial }));
+    this.page.set(page);
+    if (hadError) {
+      this.resource.reload();
+    }
   }
 
   loadPage(page: number) {

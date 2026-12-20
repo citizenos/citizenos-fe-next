@@ -105,7 +105,11 @@ export class TopicInviteDialogComponent implements OnInit {
           }),
           catchError(() => of([]))
         )
-        .subscribe(results => this.searchResults.set(results as InviteMember[]));
+        .subscribe(results => {
+          if (this.searchString() === str) {
+            this.searchResults.set(results as InviteMember[]);
+          }
+        });
     } else {
       this.searchResults.set([]);
     }
@@ -140,10 +144,12 @@ export class TopicInviteDialogComponent implements OnInit {
 
     const emails = input.replace(this.EMAIL_SEPARATOR_REGEXP, ',').split(',');
     const validEmails: InviteMember[] = [];
-    
+    let foundValidEmail = false;
+
     emails.forEach(email => {
       const trimmed = email.trim();
       if (isEmail(trimmed)) {
+        foundValidEmail = true;
         if (!this.selectedMembers().find(m => m.email === trimmed || m.id === trimmed)) {
           validEmails.push({
             id: trimmed,
@@ -157,6 +163,8 @@ export class TopicInviteDialogComponent implements OnInit {
 
     if (validEmails.length) {
       this.selectedMembers.update(members => [...members, ...validEmails]);
+    }
+    if (foundValidEmail) {
       this.searchString.set('');
       this.searchResults.set([]);
     }
@@ -175,9 +183,12 @@ export class TopicInviteDialogComponent implements OnInit {
     this.selectedMembers.update(members => members.map(m => ({ ...m, level })));
   }
 
-  doInvite() {
-    if (this.selectedMembers().length === 0) return;
+  isSubmitting = signal(false);
 
+  doInvite() {
+    if (this.selectedMembers().length === 0 || this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
     const invites = this.selectedMembers().map(member => ({
       userId: member.id,
       email: member.email,
@@ -189,10 +200,12 @@ export class TopicInviteDialogComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: () => {
+          this.isSubmitting.set(false);
           this.notificationService.success('COMPONENTS.TOPIC_INVITE.MSG_INVITES_SENT');
           this.dialogRef.close(true);
         },
         error: (err) => {
+          this.isSubmitting.set(false);
           console.error('Failed to send invites', err);
           this.notificationService.error(err.error?.errors?.[0]?.message || 'MSG_ERROR_INVITE_SEND_FAILED');
         }

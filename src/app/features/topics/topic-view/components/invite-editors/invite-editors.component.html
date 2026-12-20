@@ -23,7 +23,7 @@
                 [ngModel]="inviteMessage()" (ngModelChange)="inviteMessage.set($event)"
                 [maxlength]="inviteMessageMaxLength"></textarea>
             </cos-input>
-            <div class="character_limit"><span>{{ 'COMPONENTS.TOPIC_INVITE_EDITORS.CHARACTER_LIMIT' | translate }}</span>{{ inviteMessage().length || 0 }}/{{ inviteMessageMaxLength }}</div>
+            <div class="character_limit"><span>{{ 'COMPONENTS.TOPIC_INVITE_EDITORS.CHARACTER_LIMIT' | translate }}</span> {{ inviteMessage().length || 0 }}/{{ inviteMessageMaxLength }}</div>
 
             <div class="section_content_description bold">{{ 'COMPONENTS.TOPIC_INVITE_EDITORS.EMAIL_DESC' | translate }}</div>
             <div class="section_content_description">{{ 'COMPONENTS.TOPIC_INVITE.EMAIL_DESC_LONG' | translate }}</div>

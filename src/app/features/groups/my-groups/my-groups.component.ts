@@ -6,6 +6,7 @@ import {
   computed,
   HostListener
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UserGroupService } from '../../../core/services/user-group.service';
 import { GroupCardComponent } from '../../../shared/components/group-card/group-card.component';
@@ -14,7 +15,7 @@ import { ListFilterToolbarComponent, FilterConfig } from '../../../shared/compon
 import { ActivitiesButtonComponent } from '../../../shared/components/activities-button/activities-button.component';
 import { CreateMenuComponent } from '../../../shared/components/create-menu/create-menu.component';
 import { PageListHeaderComponent } from '../../../shared/components/page-list-header/page-list-header.component';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { UserStore } from '../../../core/state/user.store';
 import { countries } from '../../../core/constants/countries';
@@ -186,7 +187,11 @@ export class MyGroupsComponent {
   private groupService = inject(UserGroupService);
   private userStore = inject(UserStore);
   private translate = inject(TranslateService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
+  private readonly filterKeys = ['visibility', 'engagement', 'orderBy', 'country', 'language'] as const;
+  private initializedFromRoute = false;
 
   get userLang() { return (this.translate.currentLang() || 'en'); }
 
@@ -201,6 +206,56 @@ export class MyGroupsComponent {
   totalPages = this.groupService.totalPages;
 
   private selectedFilters = signal<Record<string, string>>({});
+
+  constructor() {
+    this.hydrateFromParams(this.route.snapshot?.queryParams || {});
+    this.initializedFromRoute = true;
+
+    this.route.queryParams?.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.hydrateFromParams(params || {});
+    });
+  }
+
+  private hydrateFromParams(params: Record<string, string | undefined>) {
+    const nextFilters: Record<string, string> = {};
+    for (const key of this.filterKeys) {
+      if (params[key]) {
+        nextFilters[key] = params[key]!;
+      }
+    }
+    const nextSearch = params['search'] || '';
+    const nextPage = Math.max(1, parseInt(params['page'] || '1', 10) || 1);
+
+    const sameFilters =
+      JSON.stringify(nextFilters) === JSON.stringify(this.selectedFilters());
+    if (this.initializedFromRoute && sameFilters && nextSearch === this.searchValue() && nextPage === this.currentPage()) {
+      return;
+    }
+
+    this.selectedFilters.set(nextFilters);
+    this.searchValue.set(nextSearch);
+    this.currentPage.set(nextPage);
+    if (this.initializedFromRoute || Object.keys(nextFilters).length > 0 || nextSearch || nextPage > 1) {
+      this.applyFilters(nextPage);
+    }
+  }
+
+  private syncQueryParams() {
+    const f = this.selectedFilters();
+    const queryParams: Record<string, string | number | null> = {};
+    for (const key of this.filterKeys) {
+      queryParams[key] = f[key] || null;
+    }
+    const search = this.searchValue();
+    queryParams['search'] = search || null;
+    const page = this.currentPage();
+    queryParams['page'] = page > 1 ? page : null;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      replaceUrl: true,
+    });
+  }
 
   filterConfigs = computed<FilterConfig[]>(() => {
     const sel = this.selectedFilters();
@@ -267,11 +322,18 @@ export class MyGroupsComponent {
 
   onFilterChange(event: { key: string; value: string }) {
     const val = event.value === 'all' ? '' : event.value;
-    this.selectedFilters.update(f => ({ ...f, [event.key]: val }));
-    this.applyFilters();
+    this.selectedFilters.update(f => {
+      const next = { ...f };
+      if (val) next[event.key] = val;
+      else delete next[event.key];
+      return next;
+    });
+    this.currentPage.set(1);
+    this.applyFilters(1);
+    this.syncQueryParams();
   }
 
-  private applyFilters() {
+  private applyFilters(page = 1) {
     this.groupService.reset();
     const f = this.selectedFilters();
 
@@ -296,16 +358,23 @@ export class MyGroupsComponent {
     if (f['country']) this.groupService.setParam('country', f['country']);
     if (f['language']) this.groupService.setParam('language', f['language']);
     if (this.searchValue()) this.groupService.setParam('search', this.searchValue());
+    if (page > 1) {
+      this.groupService.loadPage(page);
+    }
   }
 
   onSearch(value: string) {
+    if (value === this.searchValue()) return;
     this.searchValue.set(value);
+    this.currentPage.set(1);
     this.groupService.setParam('search', value || null);
+    this.syncQueryParams();
   }
 
   onPageChange(page: number) {
     this.currentPage.set(page);
     this.groupService.loadPage(page);
+    this.syncQueryParams();
   }
 
   toggleCreate() {

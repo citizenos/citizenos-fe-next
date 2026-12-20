@@ -301,13 +301,16 @@
 
       <!-- Topics list -->
       <div id="topics_area">
-        @for (topic of topics(); track topic.id) {
-          <cos-topic-card
-            [topic]="topic"
-            [removable]="removeTopics()"
-            (remove)="removeTopicFromGroup($event)"
-          ></cos-topic-card>
-        } @empty {
+        @if (isLoadingTopics()) {
+          <div id="topics_area_loading" class="loading_state"></div>
+        } @else {
+          @for (topic of topics(); track topic.id) {
+            <cos-topic-card
+              [topic]="topic"
+              [removable]="removeTopics()"
+              (remove)="removeTopicFromGroup($event)"
+            ></cos-topic-card>
+          } @empty {
           @if (!topicsFiltersSet()) {
             <div id="topics_area_empty" class="no_engagements empty_state">
               <div class="illustration">
@@ -350,6 +353,7 @@
                 <h2 class="small_heading">{{ 'VIEWS.MY.NO_RESULTS_FOUND_TITLE' | translate }}</h2>
               </div>
             </div>
+          }
           }
         }
       </div>

@@ -21,10 +21,7 @@ export class GroupMemberTopicService {
   private get baseUrl() { return this.configStore.api.baseUrl(); }
 
   private getAbsoluteUrlApi(path: string, forceAuthorized = false): string {
-    const isPublicPath = !forceAuthorized && (
-      path.includes('/members/topics')
-    );
-    const prefix = (this.userStore.isAuthenticated() && !isPublicPath) ? '/api/users/self' : '/api';
+    const prefix = (this.userStore.isAuthenticated() || forceAuthorized) ? '/api/users/self' : '/api';
     return `${this.baseUrl}${prefix}${path}`;
   }
 

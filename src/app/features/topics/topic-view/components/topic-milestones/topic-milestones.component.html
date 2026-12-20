@@ -50,7 +50,7 @@
             <button type="button" class="btn_link" (click)="toggleEditMode(evt)">
               {{ 'COMPONENTS.TOPIC_MILESTONES.LNK_CANCEL' | translate }}
             </button>
-            <button type="button" class="btn_medium_submit bold" (click)="editEvent(evt)">
+            <button type="button" class="btn_medium_submit bold" [disabled]="isSubmitting()" (click)="editEvent(evt)">
               {{ 'COMPONENTS.TOPIC_MILESTONES.EDIT_MILESTONE' | translate }}
             </button>
           </div>
@@ -59,7 +59,7 @@
             <div class="title_wrap">
               <div class="circle">{{ $index + 1 }}</div>
               <div class="title_text_area mobile_hidden">
-                <div class="title_description">{{ 'COMPONENTS.TOPIC_MILESTONES.MILESTONE_TITLE' | translate:{ number: countTotal() - $index } }}</div>
+                <div class="title_description">{{ 'COMPONENTS.TOPIC_MILESTONES.MILESTONE_TITLE' | translate:{ number: $index + 1 } }}</div>
                 <div class="title" [innerHTML]="evt.subject"></div>
               </div>
             </div>
@@ -90,7 +90,7 @@
           </div>
           <div class="section_content">
             <div class="title_text_area mobile_show">
-              <div class="title_description">{{ 'COMPONENTS.TOPIC_MILESTONES.MILESTONE_TITLE' | translate:{ number: countTotal() - $index } }}</div>
+              <div class="title_description">{{ 'COMPONENTS.TOPIC_MILESTONES.MILESTONE_TITLE' | translate:{ number: $index + 1 } }}</div>
               <div class="title small_heading" [innerHTML]="evt.subject"></div>
             </div>
             <div class="milestone_description_text" [innerHTML]="evt.text"></div>
@@ -137,7 +137,7 @@
         </div>
 
         <div class="section_buttons">
-          <button type="button" class="btn_medium_submit bold" (click)="submitEvent()">
+          <button type="button" class="btn_medium_submit bold" [disabled]="isSubmitting() || !event.subject.trim() || !event.text.trim()" (click)="submitEvent()">
             {{ 'COMPONENTS.TOPIC_MILESTONES.ADD_MILESTONE' | translate }}
           </button>
         </div>

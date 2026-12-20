@@ -31,6 +31,7 @@ export class EditArgumentComponent implements OnInit {
   editSubject = signal('');
   editText = signal('');
   editType = signal('');
+  isSubmitting = signal(false);
   errors = signal<Record<string, string[]> | null>(null);
 
   ngOnInit() {
@@ -45,10 +46,12 @@ export class EditArgumentComponent implements OnInit {
   }
 
   updateArgument() {
+    if (this.isSubmitting()) return;
     const arg = this.argument();
     if (this.editType() === arg.type && arg.subject === this.editSubject() && arg.text === this.editText()) {
       return;
     }
+    this.isSubmitting.set(true);
     this.argumentService.update({
       commentId: arg.id,
       topicId: this.topicId(),
@@ -58,10 +61,14 @@ export class EditArgumentComponent implements OnInit {
       type: this.editType(),
     }).pipe(take(1)).subscribe({
       next: () => {
+        this.isSubmitting.set(false);
         this.argumentService.reload();
         this.showEdit.emit(false);
       },
-      error: (res) => { this.errors.set(res.errors); }
+      error: (res) => {
+        this.isSubmitting.set(false);
+        this.errors.set(res.errors);
+      }
     });
   }
 

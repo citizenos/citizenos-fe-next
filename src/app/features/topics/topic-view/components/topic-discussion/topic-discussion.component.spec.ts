@@ -356,4 +356,10 @@ describe('TopicDiscussionComponent', () => {
     expect(content).toContain('Level 2 reply');
     expect(content).toContain('Level 3 reply');
   });
+
+  it('canPost should return false when discussion deadline has expired', () => {
+    mockArgumentService.items.set([{ id: 'arg-1', type: 'pro', subject: 'Pro', text: 'text', replies: { count: 0, rows: [] } } as unknown as Argument]);
+    vi.spyOn(component, 'hasDiscussionEndedExpired').mockReturnValue(true);
+    expect(component.canPost()).toBe(false);
+  });
 });
