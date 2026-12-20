@@ -202,11 +202,11 @@
 
       @if (moreInfo()) {
         <div class="line_separator"></div>
-        <button type="button" id="close_info" class="mobile_hidden tablet_hidden" (click)="moreInfo.set(false)">
+        <button type="button" id="close_info" class="tablet_hidden" (click)="moreInfo.set(false)">
           <div class="bold">{{ 'VIEWS.GROUP.LNK_CLOSE_INFO' | translate }}</div>
           <cos-icon name="chevron-up" [size]="24" color="#1168A8"></cos-icon>
         </button>
-        <div class="button_wrap mobile_show tablet_show">
+        <div class="button_wrap tablet_show">
           <button type="button" class="btn_medium_secondary" id="view_more_btn" (click)="moreInfo.set(false)">
             <cos-icon name="chevron-up" [size]="24" color="#1168A8"></cos-icon>
             <span>{{ 'VIEWS.GROUP.LNK_CLOSE_INFO' | translate }}</span>
@@ -216,7 +216,6 @@
       </div>
 
     </div>
-  </div>
 
     <!-- TABS -->
     <cos-tabs [tabs]="groupTabs()" [activeTab]="tabSelected()" (selectTab)="selectTab($event)">
@@ -435,6 +434,7 @@
         (selectPage)="onMemberPageChange($event)"
       ></cos-pagination>
     }
+  </div>
 
   @if (mobileActions()) {
     <div class="overlay" (click)="mobileActions.set(false)" role="presentation" tabindex="-1"></div>
