@@ -24,7 +24,7 @@
         </div>
         <div>
           <button type="button" class="btn_medium_submit bold"
-            [disabled]="!replyText().length"
+            [disabled]="isSubmitting() || !replyText().trim().length"
             (click)="saveReply()">
             {{ 'COMPONENTS.ARGUMENT_REPLY.BTN_POST_REPLY' | translate }}
           </button>

@@ -10,7 +10,7 @@ import { TopicArgumentService } from '../../../../../core/services/topic-argumen
 import { NotificationService } from '../../../../../core/services/notification.service';
 
 @Component({ selector: 'cos-input', standalone: true, template: '<ng-content></ng-content>' })
-class MockInputComponent { @Input() placeholder = ''; }
+class MockInputComponent { @Input() placeholder = ''; @Input() limit = ''; }
 
 @Component({ selector: 'cos-icon', standalone: true, template: '<i></i>' })
 class MockIconComponent { @Input() name = ''; @Input() size?: string | number; }

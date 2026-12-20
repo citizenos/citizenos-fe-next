@@ -361,7 +361,11 @@ export class TopicViewComponent implements OnInit {
           this.ideaDialogRef = undefined;
           this.ideationResource?.reload();
           if (this.router.url.includes(`/ideas/`) || (isPlatformBrowser(this.platformId) && window.location.pathname.includes('/ideas/'))) {
-            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', topicId], { fragment: 'ideation' });
+            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', topicId], {
+              fragment: 'ideation',
+              queryParams: { reply: null, replyId: null, ideaId: null },
+              queryParamsHandling: 'merge'
+            });
           }
         });
       },
@@ -504,22 +508,36 @@ export class TopicViewComponent implements OnInit {
     });
   }
 
+  private isOpeningInviteDialog = false;
+
   inviteEditors(topic: Topic) {
+    if (this.isOpeningInviteDialog) return;
+    this.isOpeningInviteDialog = true;
     import('./components/topic-invite-dialog/topic-invite-dialog.component').then(m => {
+      this.isOpeningInviteDialog = false;
+      if (this.dialogService.hasOpenDialog?.(m.TopicInviteDialogComponent)) return;
       this.dialogService.open(m.TopicInviteDialogComponent, {
         data: {
           topic,
           allowedLevels: [this.topicService.LEVELS.edit, this.topicService.LEVELS.admin]
         }
       });
+    }).catch(() => {
+      this.isOpeningInviteDialog = false;
     });
   }
 
   inviteMembers(topic: Topic) {
+    if (this.isOpeningInviteDialog) return;
+    this.isOpeningInviteDialog = true;
     import('./components/topic-invite-dialog/topic-invite-dialog.component').then(m => {
+      this.isOpeningInviteDialog = false;
+      if (this.dialogService.hasOpenDialog?.(m.TopicInviteDialogComponent)) return;
       this.dialogService.open(m.TopicInviteDialogComponent, {
         data: { topic }
       });
+    }).catch(() => {
+      this.isOpeningInviteDialog = false;
     });
   }
 

@@ -24,10 +24,13 @@
           <div class="search_section">
             <cos-typeahead
               [placeholder]="'COMPONENTS.GROUP_INVITE.PLACEHOLDER_SEARCH' | translate"
+              [(term)]="searchTerm"
               (search)="onSearch($event)"
+              (select)="addMember($any($event)?.user)"
+              (enterAction)="addEmail($event.text)"
             >
               @for (user of searchResults(); track user.id) {
-                <div [typeaheadItem]="{ id: user.id || '', user }" [typeaheadSelect]="{ id: user.id || '', user }" (select)="addMember(user)" class="user_search_item" role="button" tabindex="0">
+                <div [typeaheadItem]="{ id: user.id || '', user }" [typeaheadSelect]="{ id: user.id || '', user }" class="user_search_item" role="button" tabindex="0">
                   <div class="user_info">
                     <div class="user_name">{{ user.name }}</div>
                     @if (user.email) {
@@ -106,7 +109,7 @@
           }
 
           <div class="footer_actions">
-            <cos-button (click)="invite()" [isDisabled]="!pendingUsers().length">
+            <cos-button (clicked)="invite()" [isDisabled]="!pendingUsers().length || isSubmitting()">
               {{ 'COMPONENTS.GROUP_INVITE_DIALOG.BTN_SAVE' | translate }}
             </cos-button>
           </div>

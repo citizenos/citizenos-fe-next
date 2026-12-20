@@ -80,9 +80,31 @@ describe('VoteCreateComponent (business logic)', () => {
 
   it('onPublish patches topic with voting status', () => {
     component.topicModel.set({ ...mockTopic });
-    component.voteModel.set({ ...mockVote });
+    component.voteModel.set({ ...mockVote, question: 'Vote?', options: [{ value: 'Yes' }, { value: 'No' }] });
     component.onPublish();
     expect(mockTopicService.patch).toHaveBeenCalledWith(expect.objectContaining({ status: 'voting' }));
+  });
+
+  it('onPublish is blocked when vote question is empty or option exceeds 200 chars', () => {
+    component.topicModel.set({ ...mockTopic });
+    component.voteModel.set({ ...mockVote, question: '   ', options: [{ value: 'Yes' }, { value: 'No' }] });
+    component.onPublish();
+    expect(mockTopicService.patch).not.toHaveBeenCalled();
+
+    component.voteModel.set({ ...mockVote, question: 'Vote?', options: [{ value: 'a'.repeat(201) }, { value: 'No' }] });
+    component.onPublish();
+    expect(mockTopicService.patch).not.toHaveBeenCalled();
+  });
+
+  it('saveAsDraft omits empty description when vote question is blank', () => {
+    component.topicModel.set({ ...mockTopic });
+    component.voteModel.set({ ...mockVote, id: 'vote-1', question: '   ', options: [{ value: '' }] });
+    mockVoteService.update.mockReturnValue(of({ id: 'vote-1' }));
+    component.saveAsDraft();
+    expect(mockVoteService.update).toHaveBeenCalledTimes(1);
+    const payload = mockVoteService.update.mock.calls[0][0];
+    expect('description' in payload).toBe(false);
+    expect(payload.options).toEqual([]);
   });
 
   it('removeChanges deletes topic only if isEagerlyCreated is true', () => {
@@ -98,7 +120,8 @@ describe('VoteCreateComponent (business logic)', () => {
   });
 
   it('handleFooterContinue on voting step should sync description via onStepChange before showing preview', () => {
-    component.topicModel.set({ ...mockTopic, id: 'topic-1', description: '' });
+    component.topicModel.set({ ...mockTopic, id: 'topic-1', title: 'Vote topic', description: '' });
+    component.voteModel.set({ id: 'v1', question: 'Q?', type: 'regular', options: [{ value: 'Yes' }, { value: 'No' }] });
     component.currentStep.set('voting');
 
     component.handleFooterContinue();

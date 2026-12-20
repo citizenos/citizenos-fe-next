@@ -68,10 +68,10 @@ describe('PublicGroupsComponent', () => {
     expect(values).toContain('favourite');
   });
 
-  it('onSearch sets search param', () => {
+  it('onSearch sets name param', () => {
     const comp = makeComp();
     comp.onSearch('public');
-    expect(mockGroupService.setParam).toHaveBeenCalledWith('search', 'public');
+    expect(mockGroupService.setParam).toHaveBeenCalledWith('name', 'public');
   });
 
   it('onFilterChange with orderBy sets params', () => {

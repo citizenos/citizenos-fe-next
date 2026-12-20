@@ -93,6 +93,8 @@ export class GroupInviteDialogComponent implements OnInit {
   join = signal({ token: this.data.group.join?.token ?? null, level: this.data.group.join?.level ?? this.LEVELS.read });
   joinUrl = signal('');
   copySuccess = signal(false);
+  searchTerm = signal('');
+  isSubmitting = signal(false);
   canShare = computed(() => this.data.group.visibility === 'public' || true);
 
   ngOnInit() {
@@ -100,6 +102,7 @@ export class GroupInviteDialogComponent implements OnInit {
   }
 
   onSearch(str: string) {
+    this.searchTerm.set(str);
     if (str.length < 2) { this.searchResults.set([]); return; }
     this.searchService.searchUsers(str).pipe(
       switchMap(data => {
@@ -109,10 +112,15 @@ export class GroupInviteDialogComponent implements OnInit {
         if (!processedRows.length && isEmail(str)) return of([{ name: str, userId: str, email: str, id: str } as SearchResultUser]);
         return of(processedRows);
       })
-    ).subscribe((rows: SearchResultUser[]) => this.searchResults.set(rows));
+    ).subscribe((rows: SearchResultUser[]) => {
+      if (this.searchTerm() === str) {
+        this.searchResults.set(rows);
+      }
+    });
   }
 
   addMember(user?: SearchResultUser & { userId?: string }) {
+    this.searchTerm.set('');
     this.searchResults.set([]);
     if (!user) return;
     const id = user.userId ?? user.id;
@@ -123,6 +131,8 @@ export class GroupInviteDialogComponent implements OnInit {
   }
 
   addEmail(email: string) {
+    this.searchTerm.set('');
+    this.searchResults.set([]);
     const emails = email.replace(EMAIL_SEPARATOR, ',').split(',').map(e => e.trim()).filter(e => e);
     const valid: GroupInviteUser[] = [];
     const invalid: string[] = [];
@@ -157,11 +167,21 @@ export class GroupInviteDialogComponent implements OnInit {
   }
 
   invite() {
+    if (this.isSubmitting()) return;
     const users = this.pendingUsers();
     if (!users.length) { this.noUsersSelected.set(true); setTimeout(() => this.noUsersSelected.set(false), 5000); return; }
 
+    this.isSubmitting.set(true);
     const invites = users.map(u => ({ userId: u.userId ?? u.id, level: u.level, inviteMessage: this.inviteMessage() }));
-    this.inviteUserService.invite(this.group().id, invites as unknown as Parameters<typeof this.inviteUserService.invite>[1]).pipe(take(1)).subscribe(() => this.dialogRef.close(true));
+    this.inviteUserService.invite(this.group().id, invites as unknown as Parameters<typeof this.inviteUserService.invite>[1]).pipe(take(1)).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.dialogRef.close(true);
+      },
+      error: () => {
+        this.isSubmitting.set(false);
+      }
+    });
   }
 
   private generateJoinUrl() {

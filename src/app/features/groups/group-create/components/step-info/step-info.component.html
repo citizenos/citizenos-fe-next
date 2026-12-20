@@ -33,7 +33,10 @@
     <div translate="VIEWS.GROUP_CREATE.INFO_SETTINGS_INPUT_DESCRIPTION_DESC"
       [translateParams]="{descriptionLength: descriptionLength}"></div>
 
-    <cos-input [placeholder]="'VIEWS.GROUP_CREATE.INFO_SETTINGS_INPUT_DESCRIPTION' | translate">
+    <cos-input
+      [placeholder]="'VIEWS.GROUP_CREATE.INFO_SETTINGS_INPUT_DESCRIPTION' | translate"
+      [limit]="(group().description?.length || 0) + '/' + descriptionLength"
+    >
       <textarea id="groupDescription" [placeholder]="'VIEWS.GROUP_CREATE.INFO_SETTINGS_INPUT_DESCRIPTION' | translate"
         rows="5" [ngModel]="group().description" (ngModelChange)="onDescriptionChange($event)"
         [maxlength]="descriptionLength">
@@ -45,7 +48,7 @@
     @if (!group().imageUrl && !tmpImageUrl()) {
     <div id="image_input_area" (drop)="fileDropped($event)" (dragover)="onDragOver($event)">
       <div class="bold" translate="VIEWS.GROUP_CREATE.INFO_SETTINGS_LBL_DROP_IMAGE"></div>
-      <input type="file" #imageUpload (change)="fileUpload()" style="display: none" />
+      <input type="file" accept="image/jpeg,image/png" #imageUpload (change)="fileUpload()" style="display: none" />
       <cos-button variant="secondary" (clicked)="uploadImage()">{{'VIEWS.GROUP_CREATE.INFO_SETTINGS_BTN_CHOOSE_IMAGE' |
         translate}}</cos-button>
     </div>
@@ -57,7 +60,7 @@
       <cos-button variant="ghost" (clicked)="removeImage()" icon="trash">
         <span class="bold" translate="VIEWS.GROUP_CREATE.INFO_SETTINGS_BTN_REMOVE_IMAGE"></span>
       </cos-button>
-      <input type="file" #imageUpload (change)="fileUpload()" style="display: none" />
+      <input type="file" accept="image/jpeg,image/png" #imageUpload (change)="fileUpload()" style="display: none" />
     </div>
     }
   </div>

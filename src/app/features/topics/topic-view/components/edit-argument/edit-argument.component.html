@@ -19,7 +19,10 @@
         </div>
       }
       @if (argument().type !== 'reply') {
-        <cos-input [placeholder]="'COMPONENTS.EDIT_ARGUMENT.PLACEHOLDER_ADD_SUBJECT_TO_ARGUMENT' | translate">
+        <cos-input
+          [placeholder]="'COMPONENTS.EDIT_ARGUMENT.PLACEHOLDER_ADD_SUBJECT_TO_ARGUMENT' | translate"
+          [limit]="(editSubject().length || 0) + '/' + ARGUMENT_SUBJECT_MAXLENGTH"
+        >
           <input id="argument_subject" name="subject"
             [ngModel]="editSubject()" (ngModelChange)="editSubject.set($event)"
             [placeholder]="'COMPONENTS.EDIT_ARGUMENT.PLACEHOLDER_ADD_SUBJECT_TO_ARGUMENT' | translate"
@@ -52,7 +55,7 @@
       </button>
     </div>
     <div id="navigate_create">
-      <button type="button" class="btn_medium_submit" (click)="updateArgument()">
+      <button type="button" class="btn_medium_submit" [disabled]="isSubmitting()" (click)="updateArgument()">
         <span class="btn_text">{{ 'COMPONENTS.EDIT_ARGUMENT.BTN_ARGUMENT_POST' | translate }}</span>
         <cos-icon name="edit-argument-icon-2-legacy" size="24"></cos-icon>
       </button>

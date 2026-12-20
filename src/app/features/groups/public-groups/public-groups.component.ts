@@ -5,6 +5,8 @@ import {
   signal,
   computed,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PublicGroupService } from '../../../core/services/public-group.service';
 import { UserStore } from '../../../core/state/user.store';
@@ -71,7 +73,11 @@ import { languages } from '../../../core/constants/all-languages';
 export class PublicGroupsComponent {
   private groupService = inject(PublicGroupService);
   private userStore = inject(UserStore);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
+  private readonly filterKeys = ['visibility', 'orderBy', 'country', 'language'] as const;
+  private initializedFromRoute = false;
 
   isAuthenticated = this.userStore.isAuthenticated;
 
@@ -85,6 +91,56 @@ export class PublicGroupsComponent {
   totalPages = this.groupService.totalPages;
 
   private selectedFilters = signal<Record<string, string>>({});
+
+  constructor() {
+    this.hydrateFromParams(this.route.snapshot?.queryParams || {});
+    this.initializedFromRoute = true;
+
+    this.route.queryParams?.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.hydrateFromParams(params || {});
+    });
+  }
+
+  private hydrateFromParams(params: Record<string, string | undefined>) {
+    const nextFilters: Record<string, string> = {};
+    for (const key of this.filterKeys) {
+      if (params[key]) {
+        nextFilters[key] = params[key]!;
+      }
+    }
+    const nextSearch = params['search'] || params['name'] || '';
+    const nextPage = Math.max(1, parseInt(params['page'] || '1', 10) || 1);
+
+    const sameFilters =
+      JSON.stringify(nextFilters) === JSON.stringify(this.selectedFilters());
+    if (this.initializedFromRoute && sameFilters && nextSearch === this.searchValue() && nextPage === this.currentPage()) {
+      return;
+    }
+
+    this.selectedFilters.set(nextFilters);
+    this.searchValue.set(nextSearch);
+    this.currentPage.set(nextPage);
+    if (this.initializedFromRoute || Object.keys(nextFilters).length > 0 || nextSearch || nextPage > 1) {
+      this.applyFilters(nextPage);
+    }
+  }
+
+  private syncQueryParams() {
+    const f = this.selectedFilters();
+    const queryParams: Record<string, string | number | null> = {};
+    for (const key of this.filterKeys) {
+      queryParams[key] = f[key] || null;
+    }
+    const search = this.searchValue();
+    queryParams['search'] = search || null;
+    const page = this.currentPage();
+    queryParams['page'] = page > 1 ? page : null;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      replaceUrl: true,
+    });
+  }
 
   filterConfigs = computed<FilterConfig[]>(() => {
     const sel = this.selectedFilters();
@@ -137,11 +193,18 @@ export class PublicGroupsComponent {
 
   onFilterChange(event: { key: string; value: string }) {
     const val = event.value === 'all' ? '' : event.value;
-    this.selectedFilters.update(f => ({ ...f, [event.key]: val }));
-    this.applyFilters();
+    this.selectedFilters.update(f => {
+      const next = { ...f };
+      if (val) next[event.key] = val;
+      else delete next[event.key];
+      return next;
+    });
+    this.currentPage.set(1);
+    this.applyFilters(1);
+    this.syncQueryParams();
   }
 
-  private applyFilters() {
+  private applyFilters(page = 1) {
     this.groupService.reset();
     const f = this.selectedFilters();
 
@@ -156,16 +219,23 @@ export class PublicGroupsComponent {
 
     if (f['country']) this.groupService.setParam('country', f['country']);
     if (f['language']) this.groupService.setParam('language', f['language']);
-    if (this.searchValue()) this.groupService.setParam('search', this.searchValue());
+    if (this.searchValue()) this.groupService.setParam('name', this.searchValue());
+    if (page > 1) {
+      this.groupService.loadPage(page);
+    }
   }
 
   onSearch(value: string) {
+    if (value === this.searchValue()) return;
     this.searchValue.set(value);
-    this.groupService.setParam('search', value || null);
+    this.currentPage.set(1);
+    this.groupService.setParam('name', value || undefined);
+    this.syncQueryParams();
   }
 
   onPageChange(page: number) {
     this.currentPage.set(page);
     this.groupService.loadPage(page);
+    this.syncQueryParams();
   }
 }

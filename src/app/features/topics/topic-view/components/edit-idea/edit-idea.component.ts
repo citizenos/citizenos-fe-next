@@ -431,10 +431,11 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
   fileUpload(event: Event) {
     const files = (event.target as HTMLInputElement).files;
     if (!files) return;
-    const allowedTypes = ['image/gif', 'image/jpeg', 'image/png', 'image/svg+xml'];
+    const allowedTypes = ['image/jpeg', 'image/png'];
 
     if (this.images().length + this.newImages().length >= IMAGE_LIMIT) {
-      this.notificationService.error(
+      this.notificationService.showRaw(
+        'error',
         this.translate.instant('MSG_ERROR_IDEA_IMAGE_LIMIT', { limit: IMAGE_LIMIT })
       );
       return;
@@ -442,11 +443,13 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
 
     for (const file of files) {
       if (allowedTypes.indexOf(file.type) < 0) {
-        this.notificationService.error(
-          this.translate.instant('MSG_ERROR_FILE_TYPE_NOT_ALLOWED', { allowedFileTypes: allowedTypes.toString() })
+        this.notificationService.showRaw(
+          'error',
+          this.translate.instant('MSG_ERROR_FILE_TYPE_NOT_ALLOWED', { allowedFileTypes: 'JPG, PNG' })
         );
       } else if (file.size > 5000000) {
-        this.notificationService.error(
+        this.notificationService.showRaw(
+          'error',
           this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
         );
       } else if (this.images().length + this.newImages().length < IMAGE_LIMIT) {

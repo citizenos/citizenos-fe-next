@@ -50,6 +50,7 @@
                 [ngModel]="group().description"
                 (ngModelChange)="group.update(g => ({ ...g, description: $event }))"
               ></textarea>
+              <div class="character_limit">{{ 'COMPONENTS.GROUP_INVITE.CHARACTER_LIMIT' | translate }} {{ group().description?.length || 0 }}/{{ descriptionLength }}</div>
             </div>
 
             <div>{{ 'COMPONENTS.GROUP_SETTINGS.INFO_SETTINGS_CHOOSE_IMAGE_DESC' | translate }}</div>
@@ -59,7 +60,7 @@
                 <div class="bold">{{ 'COMPONENTS.GROUP_SETTINGS.INFO_SETTINGS_LBL_DROP_IMAGE' | translate }}</div>
                 <label class="btn_medium_secondary">
                   {{ 'COMPONENTS.GROUP_SETTINGS.INFO_SETTINGS_BTN_CHOOSE_IMAGE' | translate }}
-                  <input type="file" accept="image/*" (change)="onFileChange($event)" style="display:none" />
+                  <input type="file" accept="image/jpeg,image/png" (change)="onFileChange($event)" style="display:none" />
                 </label>
               </div>
             }

@@ -269,4 +269,40 @@ describe('ActivityService', () => {
     expect(service.isLoading()).toBe(false);
     sub.unsubscribe();
   });
+
+  it('should emit _NONE suffix for Update with level=none and key for reply to idea reply', () => {
+    const updateActivity = {
+      id: 'upd-none',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      data: {
+        type: 'Update',
+        actor: { type: 'User', name: 'Alice' },
+        object: { '@type': 'TopicMemberUser', id: 'u2', level: 'read' },
+        origin: { '@type': 'TopicMemberUser', id: 'u2', level: 'read' },
+        result: [{ op: 'replace', path: '/level', value: 'none' }]
+      }
+    };
+    const replyToIdeaReply = {
+      id: 'rep-1',
+      updatedAt: '2026-01-01T00:00:01.000Z',
+      data: {
+        type: 'Create',
+        actor: { type: 'User', name: 'Bob' },
+        object: { '@type': 'Comment', id: 'c2' },
+        target: { '@type': 'Idea', id: 'i1', topicId: 't1' },
+        inReplyTo: { '@type': 'Comment', id: 'c1' }
+      }
+    };
+    const svc = service as unknown as {
+      buildActivityString: (a: typeof updateActivity | typeof replyToIdeaReply) => void;
+    };
+    svc.buildActivityString(updateActivity);
+    svc.buildActivityString(replyToIdeaReply);
+    expect((updateActivity as unknown as { string: string }).string).toBe(
+      'ACTIVITY_FEED.ACTIVITY_USER_UPDATE_TOPICMEMBERUSER_NONE'
+    );
+    expect((replyToIdeaReply as unknown as { string: string }).string).toBe(
+      'ACTIVITY_FEED.ACTIVITY_USER_CREATE_COMMENT_IDEA_IN_REPLY_TO_COMMENT'
+    );
+  });
 });

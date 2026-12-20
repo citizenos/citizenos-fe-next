@@ -88,4 +88,17 @@ describe('PaginationComponent', () => {
     const buttons = fixture.nativeElement.querySelectorAll('button.btn_medium_pagination');
     expect(buttons.length).toBeGreaterThan(0);
   });
+
+  it('should hide prev button on first page and next button on last page', () => {
+    component.totalPages.set(5);
+    component.page.set(1);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button[aria-label="COMPONENTS.ACCESSIBILITY.PAGINATION_PREV"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('button[aria-label="COMPONENTS.ACCESSIBILITY.PAGINATION_NEXT"]')).toBeTruthy();
+
+    component.page.set(5);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button[aria-label="COMPONENTS.ACCESSIBILITY.PAGINATION_PREV"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('button[aria-label="COMPONENTS.ACCESSIBILITY.PAGINATION_NEXT"]')).toBeNull();
+  });
 });

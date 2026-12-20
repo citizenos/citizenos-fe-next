@@ -1,5 +1,5 @@
 <div class="vote_options">
-  @for (opt of options(); track opt.value) {
+  @for (opt of options(); track opt.id ?? $index) {
     <div class="vote_option radio_wrap" 
          [ngClass]="{
            'selected': isSelected(opt),

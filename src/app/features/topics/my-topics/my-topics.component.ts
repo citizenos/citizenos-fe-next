@@ -6,10 +6,13 @@ import {
   computed,
   debounced,
   effect,
+  untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserTopicService } from '../../../core/services/user-topic.service';
+import { UserStore } from '../../../core/state/user.store';
 import { TopicCardComponent } from '../../../shared/components/topic-card/topic-card.component';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ListFilterToolbarComponent, FilterConfig } from '../../../shared/components/list-filter-toolbar/list-filter-toolbar.component';
@@ -181,18 +184,15 @@ import { languages } from '../../../core/constants/all-languages';
 export class MyTopicsComponent {
   translate = inject(TranslateService);
   private topicService = inject(UserTopicService);
+  private userStore = inject(UserStore);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
-
+  private readonly filterKeys = ['visibility', 'engagement', 'status', 'orderBy', 'category', 'country', 'language'] as const;
   private sortedCountries = [...countries].sort((a, b) => a.name.localeCompare(b.name));
   private sortedLanguages = [...languages].sort((a, b) => a.name.localeCompare(b.name));
-
-  constructor() {
-
-    effect(() => {
-      this.debouncedSearch.value();
-      this.applyFilters();
-    });
-  }
+  private lastSearch = '';
+  private initializedFromRoute = false;
 
   searchValue = signal('');
   debouncedSearch = debounced(this.searchValue, 300);
@@ -202,6 +202,67 @@ export class MyTopicsComponent {
   totalPages = this.topicService.totalPages;
 
   private selectedFilters = signal<Record<string, string>>({});
+
+  constructor() {
+    this.hydrateFromParams(this.route.snapshot?.queryParams || {});
+    this.lastSearch = this.searchValue();
+    this.initializedFromRoute = true;
+
+    this.route.queryParams?.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.hydrateFromParams(params || {});
+    });
+
+    effect(() => {
+      const search = this.debouncedSearch.value();
+      if (!this.initializedFromRoute || search === this.lastSearch) return;
+      this.lastSearch = search;
+      untracked(() => {
+        this.currentPage.set(1);
+        this.applyFilters(1);
+        this.syncQueryParams();
+      });
+    });
+  }
+
+  private hydrateFromParams(params: Record<string, string | undefined>) {
+    const nextFilters: Record<string, string> = {};
+    for (const key of this.filterKeys) {
+      if (params[key]) {
+        nextFilters[key] = params[key]!;
+      }
+    }
+    const nextSearch = params['search'] || '';
+    const nextPage = Math.max(1, parseInt(params['page'] || '1', 10) || 1);
+
+    const sameFilters =
+      JSON.stringify(nextFilters) === JSON.stringify(this.selectedFilters());
+    if (this.initializedFromRoute && sameFilters && nextSearch === this.searchValue() && nextPage === this.currentPage()) {
+      return;
+    }
+
+    this.selectedFilters.set(nextFilters);
+    this.searchValue.set(nextSearch);
+    this.lastSearch = nextSearch;
+    this.currentPage.set(nextPage);
+    this.applyFilters(nextPage);
+  }
+
+  private syncQueryParams() {
+    const f = this.selectedFilters();
+    const queryParams: Record<string, string | number | null> = {};
+    for (const key of this.filterKeys) {
+      queryParams[key] = f[key] || null;
+    }
+    const search = this.searchValue();
+    queryParams['search'] = search || null;
+    const page = this.currentPage();
+    queryParams['page'] = page > 1 ? page : null;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      replaceUrl: true,
+    });
+  }
 
   filterConfigs = computed<FilterConfig[]>(() => {
     const sel = this.selectedFilters();
@@ -286,11 +347,18 @@ export class MyTopicsComponent {
 
   onFilterChange(event: { key: string; value: string }) {
     const val = event.value === 'all' ? '' : event.value;
-    this.selectedFilters.update(f => ({ ...f, [event.key]: val }));
-    this.applyFilters();
+    this.selectedFilters.update(f => {
+      const next = { ...f };
+      if (val) next[event.key] = val;
+      else delete next[event.key];
+      return next;
+    });
+    this.currentPage.set(1);
+    this.applyFilters(1);
+    this.syncQueryParams();
   }
 
-  private applyFilters() {
+  private applyFilters(page = 1) {
     this.topicService.reset();
     const f = this.selectedFilters();
 
@@ -301,10 +369,14 @@ export class MyTopicsComponent {
     } else if (f['visibility']) {
       this.topicService.setParam('visibility', f['visibility']);
     }
- 
+
     if (f['engagement'] === 'hasVoted') this.topicService.setParam('hasVoted', true);
     else if (f['engagement'] === 'hasNotVoted') this.topicService.setParam('hasVoted', false);
- 
+    else if (f['engagement'] === 'iCreated') {
+      const userId = this.userStore.user()?.id;
+      if (userId) this.topicService.setParam('creatorId', userId);
+    }
+
     if (f['status']) this.topicService.setParam('statuses', [f['status']]);
     if (f['orderBy']) {
       this.topicService.setParam('orderBy', f['orderBy']);
@@ -313,15 +385,20 @@ export class MyTopicsComponent {
     if (f['category']) this.topicService.setParam('categories', [f['category']]);
     if (f['country']) this.topicService.setParam('country', f['country']);
     if (f['language']) this.topicService.setParam('language', f['language']);
-    this.topicService.setParam('search', this.debouncedSearch.value() || null);
+    this.topicService.setParam('search', this.searchValue() || null);
+    if (page > 1) {
+      this.topicService.loadPage(page);
+    }
   }
 
   onSearch(value: string) {
+    if (value === this.searchValue()) return;
     this.searchValue.set(value);
   }
 
   onPageChange(page: number) {
     this.currentPage.set(page);
     this.topicService.loadPage(page);
+    this.syncQueryParams();
   }
 }

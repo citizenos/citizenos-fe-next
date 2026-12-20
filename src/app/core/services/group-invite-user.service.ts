@@ -40,10 +40,14 @@ export class GroupInviteUserService {
   };
 
   loadItems(groupId: string): Observable<GroupInvite[]> {
-    return this.http.get<ApiResponse<GroupInvite[]>>(
+    return this.http.get<ApiResponse<GroupInvite[] | { rows?: GroupInvite[] }>>(
       this.getAbsoluteUrlApi(`/groups/${groupId}/invites/users`, true),
       { withCredentials: true }
-    ).pipe(map(res => res.data ?? []));
+    ).pipe(map(res => {
+      const data = res.data;
+      if (Array.isArray(data)) return data;
+      return data?.rows ?? [];
+    }));
   }
 
   save(groupId: string, data: Partial<GroupInvite>[]): Observable<unknown> {

@@ -36,23 +36,26 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
                 <div class="time_wrap">
                   <input
                     class="time_input"
-                    type="number"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="2"
                     aria-label="Hours"
-                    [min]="minHours()"
-                    [max]="maxHours()"
-                    [ngModel]="endsAtH()"
-                    (ngModelChange)="setHours($event)"
+                    [value]="hoursInputText() ?? formatTime(endsAtH())"
+                    (input)="onHoursInput($event)"
+                    (blur)="onHoursBlur($event)"
+                    (keydown)="onTimeKeydown($event, 'hours')"
                   />
                   <span class="time_separator">:</span>
                   <input
                     class="time_input"
-                    type="number"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="2"
                     aria-label="Minutes"
-                    min="0"
-                    max="59"
-                    step="5"
-                    [ngModel]="endsAtMin()"
-                    (ngModelChange)="setMinutes($event)"
+                    [value]="minutesInputText() ?? formatTime(endsAtMin())"
+                    (input)="onMinutesInput($event)"
+                    (blur)="onMinutesBlur($event)"
+                    (keydown)="onTimeKeydown($event, 'minutes')"
                   />
                 </div>
 
@@ -293,6 +296,8 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
         justify-content: space-between;
         align-items: center;
         gap: 24px;
+        width: 100%;
+        max-width: 320px;
         min-width: 0;
 
         @media (max-width: 560px) {
@@ -308,12 +313,12 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
         }
 
         .input_wrap {
-          flex-grow: 2;
+          flex: 1;
           display: flex;
           gap: 8px;
           align-items: center;
           justify-content: flex-end;
-          width: 100%;
+          width: auto;
           min-width: 0;
           flex-wrap: wrap;
 
@@ -338,6 +343,8 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
             font-size: 14px;
             background: var(--color-surfaces);
             color: var(--color-text);
+            -moz-appearance: textfield;
+            appearance: textfield;
           }
 
           .time_separator {
@@ -552,6 +559,93 @@ export class DeadlinePickerComponent {
   onCalenderDateChange(date: Date) {
     this.dateValue.set(date);
     this.emitDeadline();
+  }
+
+  hoursInputText = signal<string | null>(null);
+  minutesInputText = signal<string | null>(null);
+
+  onHoursInput(event: Event) {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
+    if (!digits) {
+      this.hoursInputText.set('');
+      inputEl.value = '';
+      return;
+    }
+    const parsed = parseInt(digits, 10);
+    if (parsed > this.maxHours()) {
+      const clamped = this.maxHours();
+      const formatted = this.formatTime(clamped);
+      this.endsAtH.set(clamped);
+      this.hoursInputText.set(formatted);
+      inputEl.value = formatted;
+      this.emitDeadline();
+    } else if (parsed >= this.minHours()) {
+      this.endsAtH.set(parsed);
+      this.hoursInputText.set(digits);
+      inputEl.value = digits;
+      this.emitDeadline();
+    } else {
+      this.hoursInputText.set(digits);
+      inputEl.value = digits;
+    }
+  }
+
+  onHoursBlur(event: Event) {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
+    const parsed = digits ? parseInt(digits, 10) : this.minHours();
+    this.hoursInputText.set(null);
+    this.setHours(parsed);
+    inputEl.value = this.formatTime(this.endsAtH());
+  }
+
+  onMinutesInput(event: Event) {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
+    if (!digits) {
+      this.minutesInputText.set('');
+      inputEl.value = '';
+      return;
+    }
+    const parsed = parseInt(digits, 10);
+    if (parsed > 59) {
+      this.endsAtMin.set(59);
+      this.minutesInputText.set('59');
+      inputEl.value = '59';
+      this.emitDeadline();
+    } else {
+      this.endsAtMin.set(parsed);
+      this.minutesInputText.set(digits);
+      inputEl.value = digits;
+      this.emitDeadline();
+    }
+  }
+
+  onMinutesBlur(event: Event) {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
+    const parsed = digits ? parseInt(digits, 10) : 0;
+    this.minutesInputText.set(null);
+    this.setMinutes(parsed);
+    inputEl.value = this.formatTime(this.endsAtMin());
+  }
+
+  onTimeKeydown(event: KeyboardEvent, field: 'hours' | 'minutes') {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const inputEl = event.target as HTMLInputElement;
+    if (field === 'hours') {
+      const delta = event.key === 'ArrowUp' ? 1 : -1;
+      this.hoursInputText.set(null);
+      this.setHours(this.endsAtH() + delta);
+      inputEl.value = this.formatTime(this.endsAtH());
+    } else {
+      const delta = event.key === 'ArrowUp' ? 5 : -5;
+      this.minutesInputText.set(null);
+      this.setMinutes(this.endsAtMin() + delta);
+      inputEl.value = this.formatTime(this.endsAtMin());
+    }
   }
 
   setHours(h: number) {

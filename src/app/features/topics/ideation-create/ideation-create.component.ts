@@ -277,8 +277,9 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
 
   isFooterNextDisabled(): boolean {
     if (this.isLoading()) return true;
-    if (this.currentStep() === 'info' && !this.topicModel().title) return true;
+    if (this.currentStep() === 'info' && !this.topicModel().title?.trim()) return true;
     if (this.currentStep() === 'ideation' && !this.ideationModel().question?.trim()) return true;
+    if (this.currentStep() === 'preview' && (!this.topicModel().title?.trim() || !this.ideationModel().question?.trim())) return true;
     return false;
   }
 
@@ -376,6 +377,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   inviteEditors() {
     const topic = this.topicModel();
     if (topic.id) {
+      if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) return;
       this.dialog.open(TopicInviteDialogComponent, {
         data: { topic: topic as Topic, allowedLevels: ['edit', 'admin'] }
       }).afterClosed().subscribe(() => {
@@ -505,7 +507,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
 
   onPublish() {
     const t = this.topicModel();
-    if (!t.id) return;
+    if (!t.id || !t.title?.trim() || !this.ideationModel().question?.trim()) return;
     const isDraft = !t.status || t.status === 'draft';
     this.isLoading.set(true);
     const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
@@ -543,7 +545,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
         );
         const publishedTopic = this.topicModel() as Topic;
         void this.router.navigate(['/', this.currentLang, 'topics', topicId]).then(() => {
-          if (isDraft) {
+          if (isDraft && !this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) {
             this.dialog.open(TopicInviteDialogComponent, {
               data: { topic: publishedTopic }
             });
@@ -589,7 +591,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
           },
           error: () => {
             this.isLoading.set(false);
-            this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
+            this.notification.error('VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
           }
         });
       }

@@ -38,6 +38,7 @@
 
       <cos-input
         [placeholder]="'COMPONENTS.POST_ARGUMENT.PLACEHOLDER_ADD_SUBJECT_TO_ARGUMENT' | translate"
+        [limit]="(subject().length || 0) + '/' + ARGUMENT_SUBJECT_MAXLENGTH"
       >
         <input id="argument_subject" name="subject" [ngModel]="subject()" (ngModelChange)="subject.set($event)" autocomplete="off"
           [placeholder]="'COMPONENTS.POST_ARGUMENT.PLACEHOLDER_ADD_SUBJECT_TO_ARGUMENT' | translate"
@@ -53,8 +54,6 @@
         }
       </cos-input>
 
-      <div id="subject_counter">{{ 'COMPONENTS.POST_ARGUMENT.SUBJECT_CHARACTERS_LEFT' | translate:{chars: subject().length || 0, charsLeft: ARGUMENT_SUBJECT_MAXLENGTH} }}</div>
-      
       <label class="sr-only" for="argument_text">{{ 'COMPONENTS.POST_ARGUMENT.PLACEHOLDER_EXPLAIN_YOUR_ARGUMENT' | translate }}</label>
       <textarea cosMarkdown
         id="argument_text"

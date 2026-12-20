@@ -211,13 +211,16 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
 
   canNavigateTo(step: string): boolean {
     if (step === 'info') return true;
-    return !!this.topicModel().title;
+    if (!this.topicModel().title?.trim()) return false;
+    if (step === 'preview' && !this.discussion().question?.trim()) return false;
+    return true;
   }
 
   isFooterNextDisabled(): boolean {
     if (this.isLoading()) return true;
-    if (this.currentStep() === 'info' && !this.topicModel().title) return true;
-    if (this.currentStep() === 'discussion' && !this.discussion().question) return true;
+    if (this.currentStep() === 'info' && !this.topicModel().title?.trim()) return true;
+    if (this.currentStep() === 'discussion' && !this.discussion().question?.trim()) return true;
+    if (this.currentStep() === 'preview' && (!this.topicModel().title?.trim() || !this.discussion().question?.trim())) return true;
     return false;
   }
 
@@ -386,9 +389,10 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
   }
 
   publishTopic() {
-    this.isLoading.set(true);
     const t = this.topicModel();
     const disc = this.discussion();
+    if (!t.title?.trim() || !disc.question?.trim()) return;
+    this.isLoading.set(true);
     const isNewOrDraft = t.status === 'draft';
 
     const topicSave$ = t.id
@@ -429,7 +433,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
 
       this.hasChanges.set(false);
       this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topicModel().id]).then(() => {
-        if (isNewOrDraft) {
+        if (isNewOrDraft && !this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) {
           this.dialog.open(TopicInviteDialogComponent, {
             data: { topic: this.topicModel() }
           });
@@ -441,6 +445,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
   inviteEditors() {
     const topic = this.topicModel();
     if (topic.id) {
+      if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) return;
       this.dialog.open(TopicInviteDialogComponent, {
         data: { topic: topic as Topic, allowedLevels: ['edit', 'admin'] }
       }).afterClosed().subscribe(() => {
@@ -475,11 +480,11 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
           next: () => {
             this.isLoading.set(false);
             this.hasChanges.set(false);
-            this.router.navigate(['/my/topics']);
+            this.router.navigate(['/', this.translate.currentLang() || 'en', 'my', 'topics']);
           },
           error: () => {
             this.isLoading.set(false);
-            this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
+            this.notification.error('VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
           }
         });
       }

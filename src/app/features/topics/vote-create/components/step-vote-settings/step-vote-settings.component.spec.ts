@@ -77,4 +77,28 @@ describe('StepVoteSettingsComponent (business logic)', () => {
     component.onDeadlineChange(dl);
     expect(spy).toHaveBeenCalledWith(expect.objectContaining({ endsAt: dl.toISOString() }));
   });
+
+  it('keeps custom option editable when typing Neutral and rejects options over 200 chars', () => {
+    const customVote: Partial<Vote> = {
+      question: 'Pick one?',
+      type: 'multiple',
+      options: [{ value: '' }, { value: 'Option B' }],
+    };
+    vi.spyOn(component, 'vote').mockReturnValue(customVote as unknown as Vote);
+    const spy = vi.spyOn(component.voteUpdate, 'emit');
+
+    component.updateOption(0, 'Neutral');
+    const emittedOpts = (spy.mock.calls[0][0] as Partial<Vote>).options as { value: string }[];
+    vi.spyOn(component, 'vote').mockReturnValue({ ...customVote, options: emittedOpts } as unknown as Vote);
+
+    expect(component.isCustomOption(emittedOpts[0], 0)).toBe(true);
+    expect(component.isPredefinedSelected('Neutral')).toBe(false);
+
+    vi.spyOn(component, 'vote').mockReturnValue({
+      question: 'Pick one?',
+      type: 'multiple',
+      options: [{ value: 'x'.repeat(201) }, { value: 'Option B' }],
+    } as unknown as Vote);
+    expect(component.isValid()).toBe(false);
+  });
 });

@@ -13,6 +13,7 @@ import { DatePipe, UpperCasePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   switchMap,
+  of,
   catchError,
   EMPTY,
   debounceTime,
@@ -88,6 +89,7 @@ export class GroupDetailComponent {
   groupId = signal('');
   topics = signal<Topic[]>([]);
   topicsCount = signal(0);
+  isLoadingTopics = signal(false);
   topicsPage = signal(1);
   members = signal<GroupMember[]>([]);
   membersCount = signal(0);
@@ -131,6 +133,8 @@ export class GroupDetailComponent {
   get userLang() { return (this.translate.currentLang() || 'en'); }
 
   private topicFilters$ = toObservable(computed(() => ({
+    groupId: this.groupId(),
+    page: this.topicsPage(),
     visibility: this.topicVisibilityFilter(),
     status: this.topicStatusFilter(),
     orderBy: this.topicOrderFilter(),
@@ -212,6 +216,7 @@ export class GroupDetailComponent {
 
   onFilterChange(event: { key: string; value: string }) {
     const val = event.value === 'all' ? '' : event.value;
+    this.topicsPage.set(1);
     switch (event.key) {
       case 'visibility': this.topicVisibilityFilter.set(val); break;
       case 'status': this.topicStatusFilter.set(val); break;
@@ -222,6 +227,7 @@ export class GroupDetailComponent {
   }
 
   onSearch(value: string) {
+    this.topicsPage.set(1);
     this.topicSearch.set(value);
   }
 
@@ -266,10 +272,16 @@ export class GroupDetailComponent {
     this.topicFilters$.pipe(
       takeUntilDestroyed(),
       debounceTime(0),
-    ).subscribe(() => {
-      if (!this.groupId()) return;
-      this.topicsPage.set(1);
-      this.fetchTopics(0);
+      switchMap(({ groupId, page }) => {
+        if (!groupId) return EMPTY;
+        this.isLoadingTopics.set(true);
+        const offset = Math.max(0, (page - 1) * this.TOPIC_LIMIT);
+        return this.loadTopicsStream(groupId, offset);
+      }),
+    ).subscribe(result => {
+      this.topics.set(result.rows);
+      this.topicsCount.set(result.count);
+      this.isLoadingTopics.set(false);
     });
 
     this.memberFilters$.pipe(
@@ -282,13 +294,16 @@ export class GroupDetailComponent {
     });
   }
 
-  private fetchTopics(offset: number) {
+  private loadTopicsStream(groupId: string, offset: number) {
+    const vis = this.topicVisibilityFilter();
     const status = this.topicStatusFilter();
     const orderBy = this.topicOrderFilter();
-    this.groupMemberTopicService.loadTopics(this.groupId(), {
+    return this.groupMemberTopicService.loadTopics(groupId, {
       limit: this.TOPIC_LIMIT,
       offset,
-      visibility: this.topicVisibilityFilter() || undefined,
+      favourite: vis === 'favourite' ? true : undefined,
+      showModerated: vis === 'showModerated' ? true : undefined,
+      visibility: vis && vis !== 'favourite' && vis !== 'showModerated' ? vis : undefined,
       statuses: status ? [status] : undefined,
       orderBy: orderBy || undefined,
       order: orderBy ? 'desc' : undefined,
@@ -296,9 +311,19 @@ export class GroupDetailComponent {
       language: this.topicLanguageFilter() || undefined,
       search: this.topicSearch() || undefined,
       include: ['event'],
-    }).subscribe(result => {
+    }).pipe(
+      catchError(() => of({ rows: [] as Topic[], count: 0 }))
+    );
+  }
+
+  private fetchTopics(offset: number) {
+    const groupId = this.groupId();
+    if (!groupId) return;
+    this.isLoadingTopics.set(true);
+    this.loadTopicsStream(groupId, offset).pipe(take(1)).subscribe(result => {
       this.topics.set(result.rows);
       this.topicsCount.set(result.count);
+      this.isLoadingTopics.set(false);
     });
   }
 
@@ -423,6 +448,7 @@ export class GroupDetailComponent {
   openInvite() {
     const g = this.group();
     if (!g) return;
+    if (this.dialogService.hasOpenDialog?.(GroupInviteDialogComponent)) return;
     this.dialogService.open(GroupInviteDialogComponent, { data: { group: g } });
   }
 

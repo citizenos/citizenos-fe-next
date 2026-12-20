@@ -109,10 +109,21 @@ describe('TopicCreateComponent (business logic)', () => {
     expect(mockNotificationService.showRaw).toHaveBeenCalledWith('success', expect.any(String));
   });
 
-  it('publishTopic calls patch with status inProgress when topic has id', () => {
+  it('publishTopic calls patch with status inProgress when topic has id and discussion question', () => {
     component.topicModel.set({ title: 'New Topic', id: 'topic-1' });
+    component.discussion.set({ question: 'What should we do?' });
     component.publishTopic();
     expect(mockTopicService.patch).toHaveBeenCalledWith(expect.objectContaining({ status: 'inProgress' }));
+  });
+
+  it('publishTopic and preview navigation are blocked when discussion question is missing', () => {
+    component.topicModel.set({ title: 'New Topic', id: 'topic-1' });
+    component.discussion.set({ question: '   ' });
+    expect(component.canNavigateTo('preview')).toBe(false);
+    component.currentStep.set('preview');
+    expect(component.isFooterNextDisabled()).toBe(true);
+    component.publishTopic();
+    expect(mockTopicService.patch).not.toHaveBeenCalled();
   });
 
   it('inviteEditors opens dialog', () => {

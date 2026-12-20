@@ -73,10 +73,14 @@ describe('PublicTopicsComponent', () => {
     expect(mockService.loadPage).toHaveBeenCalledWith(2);
   });
 
-  it('onSearch sets search param and updates searchValue', () => {
+  it('onSearch updates searchValue and triggers debounced search', () => {
     const comp = makeComp();
+    vi.useFakeTimers();
     comp.onSearch('test query');
     expect(comp.searchValue()).toBe('test query');
+    vi.advanceTimersByTime(300);
+    TestBed.flushEffects();
     expect(mockService.setParam).toHaveBeenCalledWith('search', 'test query');
+    vi.useRealTimers();
   });
 });

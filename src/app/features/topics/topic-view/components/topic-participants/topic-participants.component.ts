@@ -103,7 +103,12 @@ export class TopicParticipantsComponent implements OnInit {
 
   filteredInvites = computed(() => {
     const q = this.inviteSearch().toLowerCase();
-    const list = q ? this.allInvites().filter(i => (i.user?.name || i.email || '').toLowerCase().includes(q)) : this.allInvites();
+    const list = q
+      ? this.allInvites().filter(i =>
+          (i.user?.name || '').toLowerCase().includes(q) ||
+          (i.user?.email || i.email || '').toLowerCase().includes(q)
+        )
+      : this.allInvites();
     const field = this.inviteOrderField();
     const dir = this.inviteOrderDir();
     return [...list].sort((a, b) => {

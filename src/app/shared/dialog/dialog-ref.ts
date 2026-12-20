@@ -23,9 +23,12 @@ export class DialogRef<_T = unknown, R = unknown> {
   private overlayRef = inject(OverlayRef);
 
   private afterClosedSubject = new Subject<R | undefined>();
+  private closed = false;
   component?: { name: string };
 
   close(result?: R) {
+    if (this.closed) return;
+    this.closed = true;
     this.overlayRef.dispose();
     this.afterClosedSubject.next(result);
     this.afterClosedSubject.complete();

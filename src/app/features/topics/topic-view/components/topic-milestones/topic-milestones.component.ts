@@ -45,6 +45,7 @@ export class TopicMilestonesComponent implements OnInit {
   };
 
   errors = signal<{ subject?: string; text?: string } | null>(null);
+  isSubmitting = signal(false);
   topicEvents = signal<TopicEvent[]>([]);
   countTotal = computed(() => this.topicEvents().length);
   
@@ -59,23 +60,32 @@ export class TopicMilestonesComponent implements OnInit {
   loadEvents() {
     this.topicEventService.query({ topicId: this.topic().id }).pipe(
       take(1),
-      map(res => res.rows || [])
+      map(res =>
+        [...(res.rows || [])].sort(
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        )
+      )
     ).subscribe(events => {
       this.topicEvents.set(events);
     });
   }
 
   submitEvent() {
+    if (this.isSubmitting()) return;
+    if (!this.event.subject.trim() || !this.event.text.trim()) return;
+    this.isSubmitting.set(true);
     this.topicEventService
       .save(this.event)
       .pipe(take(1))
       .subscribe({
         next: () => {
+          this.isSubmitting.set(false);
           this.event.subject = '';
           this.event.text = '';
           this.loadEvents();
         },
         error: (err) => {
+          this.isSubmitting.set(false);
           this.errors.set(err.error?.errors || err.error);
         }
       });
@@ -104,6 +114,8 @@ export class TopicMilestonesComponent implements OnInit {
   }
 
   editEvent(evt: TopicEvent) {
+    if (this.isSubmitting()) return;
+    this.isSubmitting.set(true);
     const updateData = {
       ...evt,
       topicId: this.topic().id,
@@ -114,10 +126,12 @@ export class TopicMilestonesComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: () => {
+          this.isSubmitting.set(false);
           evt.editMode = false;
           this.loadEvents();
         },
         error: (err) => {
+          this.isSubmitting.set(false);
           this.errors.set(err.error?.errors || err.error);
         }
       });

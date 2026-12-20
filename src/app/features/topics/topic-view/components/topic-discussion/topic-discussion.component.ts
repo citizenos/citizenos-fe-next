@@ -1,7 +1,7 @@
 import { NoFeatureYetComponent } from '../../../../../shared/components/no-feature-yet/no-feature-yet.component';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import {
-  Component, input, signal, inject, ChangeDetectionStrategy, computed, effect, PLATFORM_ID, DOCUMENT
+  Component, input, signal, inject, ChangeDetectionStrategy, computed, effect, PLATFORM_ID, DOCUMENT, untracked
 } from '@angular/core';
 import { DatePipe, TitleCasePipe, isPlatformBrowser } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -85,25 +85,33 @@ export class TopicDiscussionComponent {
   activeMobileFilter = signal<string | null>(null);
 
   discussionIdOverride = signal<string | null>(null);
+  private missingDiscussionPrompted = new Set<string>();
 
   private discussionResource = rxResource({
     params: () => ({
-      topic: this.topic(),
+      topicId: this.topic().id,
       discussionId: this.discussionIdOverride() || this.topic().discussionId
     }),
     stream: ({ params }) => {
-      const { topic, discussionId } = params;
+      const { topicId, discussionId } = params;
       if (discussionId) {
-        return this.discussionService.get(topic.id, discussionId).pipe(
+        return this.discussionService.get(topicId, discussionId).pipe(
           tap(disc => {
-            this.argumentService.setParam('topicId', topic.id);
+            const currentTopic = untracked(() => this.topic());
+            this.argumentService.setParam('topicId', topicId);
             this.argumentService.setParam('discussionId', disc.id);
             this.argumentService.setParam('limit', 5);
             this.argumentService.loadPage(1);
 
-            if (!disc.question && disc.createdAt === disc.updatedAt && this.canUpdate()) {
+            if (
+              !disc.question &&
+              disc.createdAt === disc.updatedAt &&
+              !this.missingDiscussionPrompted.has(disc.id) &&
+              untracked(() => this.canUpdate())
+            ) {
+              this.missingDiscussionPrompted.add(disc.id);
               this.dialog.open<MissingDiscussionComponent, boolean>(MissingDiscussionComponent, {
-                data: { topic: topic }
+                data: { topic: currentTopic }
               }).afterClosed().subscribe((result?: boolean) => {
                 if (result) {
                   if (this.topicService.reloadTopic) {
@@ -220,7 +228,7 @@ export class TopicDiscussionComponent {
     }
   }
   canPost() {
-    return this.userStore.isAuthenticated() && (this.arguments().length > 0 || this.hasActiveFilters());
+    return this.userStore.isAuthenticated() && !this.hasDiscussionEndedExpired() && (this.arguments().length > 0 || this.hasActiveFilters());
   }
 
   canUpdate() {

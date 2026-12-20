@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
+import { runInInjectionContext, EnvironmentInjector, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DatePipe, UpperCasePipe, NgTemplateOutlet } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { GroupDetailComponent } from './group-detail.component';
 import { GroupDetailService } from '../../../core/services/group-detail.service';
 import { GroupMemberTopicService } from '../../../core/services/group-member-topic.service';
@@ -8,8 +10,8 @@ import { GroupMemberUserService, GroupMember } from '../../../core/services/grou
 import { UserStore } from '../../../core/state/user.store';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { of, Subject, throwError } from 'rxjs';
-import { provideRouter } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideRouter, RouterLink } from '@angular/router';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ActivatedRoute, Params } from '@angular/router';
 
 const mockGroup = {
@@ -232,5 +234,71 @@ describe('GroupDetailComponent', () => {
     comp.groupId.set('group1');
     comp.confirmRemoveMember(member);
     expect(mockMemberService.removeMember).toHaveBeenCalledWith('group1', 'user-guid');
+  });
+});
+
+describe('GroupDetailComponent template', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await TestBed.configureTestingModule({
+      imports: [GroupDetailComponent],
+      providers: [
+        provideTranslateService(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: mockRoute },
+        { provide: GroupDetailService, useValue: mockGroupDetailService },
+        { provide: GroupMemberTopicService, useValue: mockTopicService },
+        { provide: GroupMemberUserService, useValue: mockMemberService },
+        { provide: UserStore, useValue: mockUserStore },
+        { provide: DialogService, useValue: mockDialogService },
+      ],
+    })
+      .overrideComponent(GroupDetailComponent, {
+        set: {
+          imports: [RouterLink, TranslatePipe, DatePipe, UpperCasePipe, NgTemplateOutlet, FormsModule],
+          schemas: [CUSTOM_ELEMENTS_SCHEMA],
+        },
+      })
+      .compileComponents();
+  });
+
+  it('renders tabs, topics area, and members table inside .page_content', () => {
+    const fixture = TestBed.createComponent(GroupDetailComponent);
+    fixture.componentInstance.group.set(mockGroup);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const pageContent = el.querySelector('.page_content');
+    expect(pageContent).toBeTruthy();
+    expect(pageContent?.querySelector('cos-tabs')).toBeTruthy();
+    expect(pageContent?.querySelector('#topics_area')).toBeTruthy();
+
+    fixture.componentInstance.tabSelected.set('members');
+    fixture.detectChanges();
+
+    expect(pageContent?.querySelector('.container')).toBeTruthy();
+  });
+
+  it('toggles expanded info classes and closes via #close_info button', () => {
+    const fixture = TestBed.createComponent(GroupDetailComponent);
+    fixture.componentInstance.group.set(mockGroup);
+    fixture.componentInstance.moreInfo.set(true);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const infoArea = el.querySelector('#group_info_area');
+    const collapse = el.querySelector('.extra-info-collapse');
+    const closeBtn = infoArea?.querySelector('#close_info') as HTMLButtonElement | null;
+
+    expect(infoArea?.classList.contains('open')).toBe(true);
+    expect(collapse?.classList.contains('open')).toBe(true);
+    expect(closeBtn).toBeTruthy();
+
+    closeBtn?.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.moreInfo()).toBe(false);
+    expect(infoArea?.classList.contains('open')).toBe(false);
+    expect(collapse?.classList.contains('open')).toBe(false);
   });
 });

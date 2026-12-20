@@ -21,6 +21,7 @@
   <form id="idea_form" [attr.disabled]="!loggedIn()">
     <cos-input
       [placeholder]="'COMPONENTS.EDIT_IDEA.PLACEHOLDER_ADD_STATEMENT_TO_IDEA' | translate"
+      [limit]="(statement().length || 0) + '/' + STATEMENT_MAXLENGTH"
       [hasError]="!!errors()['statement']"
       [errorMessage]="'COMPONENTS.ADD_IDEA.FIELD_IS_MANDATORY' | translate"
     >
@@ -230,7 +231,7 @@
       class="gray_borders"
       [class.error_input]="errors()['description']"
       placeholder="COMPONENTS.EDIT_IDEA.PLACEHOLDER_EXPLAIN_YOUR_IDEA"
-      [limit]="0"
+      [limit]="10000"
     ></textarea>
     @if (errors()['description']) {
       <label for="idea_description" class="error_label">
@@ -313,7 +314,7 @@
       multiple
       type="file"
       class="hidden"
-      accept="image/gif,image/jpeg,image/png,image/svg+xml"
+      accept="image/jpeg,image/png"
       (change)="fileUpload($event)"
     />
   </form>

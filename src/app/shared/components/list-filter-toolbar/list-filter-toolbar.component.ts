@@ -124,12 +124,14 @@ export interface FilterConfig {
         <div class="overlay" tabindex="0" (click)="activeMobileFilter.set(null)" (keydown.enter)="activeMobileFilter.set(null)"></div>
         <div class="mobile_filters_wrap filters_wrap active">
           <div class="options button_options">
-            <label class="checkbox" tabindex="0" (click)="selectFilter(activeMobileFilter()!, 'all')" (keydown.enter)="selectFilter(activeMobileFilter()!, 'all')">
-              <span>{{ 'TXT_TOPIC_STATUS_ALL' | translate | titlecase }}</span>
-              <input type="radio" [name]="activeMobileFilter()" [checked]="getActiveFilter(activeMobileFilter()!)?.selectedValue === 'all' || getActiveFilter(activeMobileFilter()!)?.selectedValue === ''">
-              <span class="checkmark"></span>
-            </label>
             @if (getActiveFilter(activeMobileFilter()!); as activeF) {
+              @if (!hasAllOption(activeF)) {
+                <label class="checkbox" tabindex="0" (click)="selectFilter(activeF.key, 'all')" (keydown.enter)="selectFilter(activeF.key, 'all')">
+                  <span>{{ 'TXT_TOPIC_STATUS_ALL' | translate | titlecase }}</span>
+                  <input type="radio" [name]="activeF.key" [checked]="activeF.selectedValue === 'all' || activeF.selectedValue === ''">
+                  <span class="checkmark"></span>
+                </label>
+              }
               @for (option of activeF.items; track option.value) {
                 <label class="checkbox" tabindex="0" (click)="selectFilter(activeF.key, option.value)" (keydown.enter)="selectFilter(activeF.key, option.value)">
                   <span>{{ option.title | translate }}</span>
@@ -585,6 +587,10 @@ export class ListFilterToolbarComponent {
 
   getActiveFilter(key: string): FilterConfig | undefined {
     return this.allFilters().find(f => f.key === key);
+  }
+
+  hasAllOption(filter: FilterConfig): boolean {
+    return filter.items.some(item => item.value === 'all');
   }
 
   selectFilter(key: string, value: string) {

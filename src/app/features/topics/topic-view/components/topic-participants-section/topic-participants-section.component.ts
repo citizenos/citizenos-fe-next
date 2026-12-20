@@ -30,6 +30,7 @@ export class TopicParticipantsSectionComponent {
   }
 
   inviteMembers(): void {
+    if (this.dialogService.hasOpenDialog?.(TopicInviteDialogComponent)) return;
     this.dialogService.open(TopicInviteDialogComponent, {
       data: { topic: this.topic() }
     });
