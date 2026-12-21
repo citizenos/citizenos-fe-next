@@ -26,6 +26,7 @@ import { GroupMemberTopicService } from '../../../core/services/group-member-top
 import { GroupMemberUserService, GroupMember } from '../../../core/services/group-member-user.service';
 import { ListFilterToolbarComponent, FilterConfig } from '../../../shared/components/list-filter-toolbar/list-filter-toolbar.component';
 import { UserStore } from '../../../core/state/user.store';
+import { AuthDialogService } from '../../../core/services/auth-dialog.service';
 import { Group } from '../../../core/interfaces/group';
 import { Topic } from '../../../core/interfaces/topic';
 import { DialogService } from '../../../shared/dialog/dialog.service';
@@ -78,8 +79,10 @@ export class GroupDetailComponent {
   private groupMemberTopicService = inject(GroupMemberTopicService);
   private groupMemberUserService = inject(GroupMemberUserService);
   userStore = inject(UserStore);
+  private authDialog = inject(AuthDialogService);
   private dialogService = inject(DialogService);
   private seoService = inject(SeoService);
+  private autoJoiningGroupId?: string;
 
   TOPIC_STATUSES = ['draft', 'ideation', 'inProgress', 'voting', 'followUp', 'closed'];
   MEMBER_LEVELS = computed(() => Object.values(this.groupMemberUserService.LEVELS));
@@ -268,6 +271,22 @@ export class GroupDetailComponent {
     ).subscribe(group => {
       this.group.set(group);
       this.seoService.setPageTitle(group.name);
+      if (
+        this.route.snapshot?.queryParams?.['join'] === 'true' &&
+        this.isLoggedIn() &&
+        group.visibility === 'public' &&
+        !group.userLevel &&
+        this.autoJoiningGroupId !== group.id
+      ) {
+        this.autoJoiningGroupId = group.id;
+        this.executeJoinGroup(group);
+        this.router.navigate([], {
+          queryParams: { join: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+          relativeTo: this.route
+        });
+      }
     });
 
     this.route.fragment.pipe(takeUntilDestroyed()).subscribe(fragment => {
@@ -433,11 +452,33 @@ export class GroupDetailComponent {
     }
   }
 
+  private buildJoinRedirectUrl(): string {
+    if (typeof window === 'undefined') {
+      return this.router.url;
+    }
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('join', 'true');
+      return url.toString();
+    } catch {
+      return window.location.href;
+    }
+  }
+
   joinGroup(group: Group) {
     if (!this.isLoggedIn()) {
-      this.router.navigate(['/', this.userLang, 'account', 'login'], { queryParams: { returnUrl: this.router.url } });
+      const dialogRef = this.authDialog.openLogin(this.buildJoinRedirectUrl());
+      dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
+        if (success || this.isLoggedIn()) {
+          this.executeJoinGroup(group);
+        }
+      });
       return;
     }
+    this.executeJoinGroup(group);
+  }
+
+  private executeJoinGroup(group: Group) {
     this.groupDetailService.joinPublic(group.id).subscribe((res: { level?: string; userLevel?: string }) => {
       this.group.update(g => g ? { ...g, userLevel: res?.level || res?.userLevel || 'read' } : g);
       this.fetchTopics(0);

@@ -205,19 +205,45 @@ export class IdeaDialogComponent implements OnInit {
       take(1),
       catchError(() => of({ count: 0, rows: [] as IdeaComment[] }))
     ).subscribe(res => {
-      this.replyCount.set(this.parseReplyCount(res.count as unknown as CommentCountResponse));
-      this.replies.set(this.buildReplyTree(res.rows || []));
+      const tree = this.buildReplyTree(res.rows || []);
+      const nextCount = Math.max(
+        this.parseReplyCount(res.count as unknown as CommentCountResponse),
+        this.countTreeReplies(tree)
+      );
+      this.replyCount.set(nextCount);
+      this.replies.set(tree);
+      this.idea.update(i => ({ ...i, replies: { ...(i.replies || {}), count: nextCount } }));
     });
   }
 
-  private parseReplyCount(count: CommentCountResponse | null | undefined): number {
+  private countTreeReplies(rows: IdeaComment[]): number {
+    let total = 0;
+    for (const row of rows) {
+      total += 1;
+      if (row.children && row.children.length > 0) {
+        total += row.children.length;
+      } else if (row.replies?.rows && row.replies.rows.length > 0) {
+        total += this.countTreeReplies(row.replies.rows);
+      }
+    }
+    return total;
+  }
+
+  private parseReplyCount(count: CommentCountResponse | string | null | undefined): number {
     if (typeof count === 'number') {
-      return count;
+      return Number.isFinite(count) ? count : 0;
+    }
+    if (typeof count === 'string') {
+      const parsed = Number(count);
+      return Number.isFinite(parsed) ? parsed : 0;
     }
     if (count && typeof count === 'object') {
-      const total = typeof count.total === 'number' ? count.total : undefined;
-      const reply = typeof count.reply === 'number' ? count.reply : undefined;
-      return total ?? reply ?? 0;
+      const rawTotal = count.total;
+      const rawReply = count.reply;
+      const total = typeof rawTotal === 'number' ? rawTotal : (typeof rawTotal === 'string' ? Number(rawTotal) : undefined);
+      const reply = typeof rawReply === 'number' ? rawReply : (typeof rawReply === 'string' ? Number(rawReply) : undefined);
+      if (total !== undefined && Number.isFinite(total)) return total;
+      if (reply !== undefined && Number.isFinite(reply)) return reply;
     }
     return 0;
   }
@@ -477,6 +503,7 @@ export class IdeaDialogComponent implements OnInit {
           ideationId: this.ideation().id,
           ideaId: this.idea().id,
         }).pipe(take(1)).subscribe(() => {
+          this.notificationService.success('COMPONENTS.IDEABOX.MSG_DELETE_SUCCESS');
           this.dialogRef.close(true);
         });
       }
@@ -527,6 +554,9 @@ export class IdeaDialogComponent implements OnInit {
 
   onReplyAdded() {
     this.hasChanges = true;
+    const optimisticCount = this.replyCount() + 1;
+    this.replyCount.set(optimisticCount);
+    this.idea.update(i => ({ ...i, replies: { ...(i.replies || {}), count: optimisticCount } }));
     this.reloadReplies();
     this.showReplies.set(true);
   }

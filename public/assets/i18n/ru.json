@@ -481,7 +481,8 @@
       "NOTIFICATION_LNK_WHY": "@:VIEWS.TOPICS_TOPICID.ARGUMENT_WHY",
       "IDEA_FOUND_INAPPRIOPRIATE_BY": "Пользователь <b>{{usersFullName}}</b> пометил эту идею, как неуместную",
       "IDEA_AUTHOR_REMOVED_IDEA": "Идея была удалена автором",
-      "NOTIFICATION_LNK_VIEW": "Все равно просмотреть"
+      "NOTIFICATION_LNK_VIEW": "Все равно просмотреть",
+      "MSG_DELETE_SUCCESS": "Идея успешно удалена"
     },
     "IDEA_DIALOG": {
       "TOOLTIP_REPLIES_DISABLED": "Ответы отключены",
@@ -820,7 +821,9 @@
       "NO_FOLDERS_HEADING": "Папки с идеями отсутствуют",
       "ITEMS_FOUND_WITH_FILTERS": "Идеи найденные с данными фильтрами: {{count}}",
       "NO_ITEMS_FOUND": "По Вашему запросу ничего не найдено. Попробуйте изменить фильтры и повторить поиск.",
-      "NO_FOLDERS_DESC": "Администраторы темы могут создавать папки для группировки идей, относящихся к одной категории."
+      "NO_FOLDERS_DESC": "Администраторы темы могут создавать папки для группировки идей, относящихся к одной категории.",
+      "ONLY_MODERATED_IDEAS_HEADING": "Все идеи в этой теме в данный момент скрыты модератором",
+      "BTN_VIEW_MODERATED_IDEAS": "Посмотреть скрытые идеи"
     },
     "TOUR": {
       "LNK_SKIP": "Пропустить",
@@ -3610,5 +3613,7 @@
   "MDEDITOR_TOOLTIP_ORDERED_LIST": "Упорядоченный список",
   "MDEDITOR_TOOLTIP_UNORDERED_LIST": "Неупорядоченный список",
   "MDEDITOR_TOOLTIP_PREVIEW": "Предварительный просмотр",
-  "MDEDITOR_TOOLTIP_WRITE": "Ввод текста"
+  "MDEDITOR_TOOLTIP_WRITE": "Ввод текста",
+  "MSG_SUCCESS_EMAIL_VERIFIED": "Ваш адрес электронной почты подтвержден!",
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Не удалось подтвердить адрес электронной почты или ссылка устарела."
 }

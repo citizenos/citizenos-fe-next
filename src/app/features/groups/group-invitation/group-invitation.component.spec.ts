@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { GroupInvitationComponent } from './group-invitation.component';
 import { GroupInviteUserService } from '../../../core/services/group-invite-user.service';
@@ -53,6 +54,7 @@ function setup(overrides: {
   TestBed.configureTestingModule({
     imports: [GroupInvitationComponent],
     providers: [
+      provideTranslateService(),
       { provide: ActivatedRoute, useValue: buildRoute({ groupId: 'group-1', inviteId: 'invite-1' }, overrides.queryParams) },
       { provide: Router, useValue: routerMock },
       { provide: GroupInviteUserService, useValue: inviteServiceMock },
@@ -86,7 +88,7 @@ describe('GroupInvitationComponent', () => {
 
   it('navigates to dashboard and opens dialog when no direct join', () => {
     const { routerMock, dialogServiceMock } = setup();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['dashboard']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'dashboard']);
     expect(dialogServiceMock.open).toHaveBeenCalled();
   });
 
@@ -115,7 +117,7 @@ describe('GroupInvitationComponent', () => {
       isAuthenticated: true,
       currentUser: { id: 'user-1' },
     });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/groups', 'group-1']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'groups', 'group-1']);
   });
 
   it('navigates to login when logged in but user ID does not match after dialog confirm', () => {
@@ -133,7 +135,7 @@ describe('GroupInvitationComponent', () => {
       currentUser: null,
     });
     expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/account/login'],
+      ['/', 'en', 'account', 'login'],
       expect.objectContaining({ queryParams: expect.objectContaining({ userId: 'user-2' }) })
     );
   });
@@ -145,7 +147,7 @@ describe('GroupInvitationComponent', () => {
       currentUser: null,
     });
     expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/account/signup'],
+      ['/', 'en', 'account', 'signup'],
       expect.objectContaining({ queryParams: expect.objectContaining({ inviteId: 'invite-1' }) })
     );
   });
@@ -155,7 +157,7 @@ describe('GroupInvitationComponent', () => {
     const calls = routerMock.navigate.mock.calls;
     const hasMeaningfulNavigation = calls.some((c: string[][]) => {
       const path = c[0] as unknown as string[];
-      return path.includes('/account/login') || path.includes('/account/signup') || path.includes('/groups');
+      return path.includes('login') || path.includes('signup') || path.includes('groups');
     });
     expect(hasMeaningfulNavigation).toBe(false);
   });
@@ -163,7 +165,7 @@ describe('GroupInvitationComponent', () => {
   it('navigates to / on error', () => {
     vi.useFakeTimers();
     const { routerMock } = setup({ inviteError: { message: 'fail' } });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en']);
     vi.useRealTimers();
   });
 

@@ -1,6 +1,8 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { ConfigStore } from '../../state/config.store';
+import { NotificationService } from '../../services/notification.service';
 import { NavComponent } from './nav/nav.component';
 import { GlobalSearchPanelComponent } from './global-search-panel/global-search-panel.component';
 import { ActivityFeedComponent } from '../activity-feed/activity-feed.component';
@@ -67,4 +69,29 @@ export class ShellComponent {
   uiState = inject(UiStateService);
   activityFeedState = inject(ActivityFeedState);
   globalSearch = inject(GlobalSearchService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private notification = inject(NotificationService);
+
+  constructor() {
+    this.route.queryParams?.pipe(takeUntilDestroyed()).subscribe(params => {
+      if (params?.['emailVerified'] === 'true') {
+        this.notification.success('MSG_SUCCESS_EMAIL_VERIFIED');
+        this.router.navigate([], {
+          queryParams: { emailVerified: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+          relativeTo: this.route
+        });
+      } else if (params?.['error'] === 'emailVerificationFailed') {
+        this.notification.error('MSG_ERROR_EMAIL_VERIFICATION_FAILED');
+        this.router.navigate([], {
+          queryParams: { error: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+          relativeTo: this.route
+        });
+      }
+    });
+  }
 }

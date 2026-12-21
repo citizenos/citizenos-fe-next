@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { TopicJoinService } from '../../../core/services/topic-join.service';
 import { UserStore } from '../../../core/state/user.store';
@@ -19,6 +20,11 @@ export class TopicTokenJoinComponent implements OnInit {
   private topicJoinService = inject(TopicJoinService);
   private userStore = inject(UserStore);
   private dialog = inject(DialogService);
+  private translate = inject(TranslateService);
+
+  private get currentLang(): string {
+    return this.translate.currentLang() || 'en';
+  }
 
   ngOnInit() {
     const token: string = this.route.snapshot.params['token'];
@@ -31,7 +37,7 @@ export class TopicTokenJoinComponent implements OnInit {
         const isInTopic = topic.permission?.level && topic.permission.level !== 'none';
 
         if (isInTopic) {
-          this.router.navigate(['/topics', topic.id]);
+          this.router.navigate(['/', this.currentLang, 'topics', topic.id]);
           return;
         }
 
@@ -39,14 +45,14 @@ export class TopicTokenJoinComponent implements OnInit {
           if (this.userStore.isAuthenticated()) {
             this.joinTopic(token);
           } else {
-            this.router.navigate(['/account/login'], {
+            this.router.navigate(['/', this.currentLang, 'account', 'login'], {
               queryParams: { redirectSuccess: currentUrl },
             });
           }
           return;
         }
 
-        this.router.navigate(['dashboard']);
+        this.router.navigate(['/', this.currentLang, 'dashboard']);
         this.showJoinDialog(topic, token, currentUrl);
       },
       error: (err) => {
@@ -57,17 +63,17 @@ export class TopicTokenJoinComponent implements OnInit {
 
   private joinTopic(token: string) {
     this.topicJoinService.join(token).pipe(take(1)).subscribe({
-      next: (topic: Topic) => this.router.navigate(['/topics', topic.id]),
+      next: (topic: Topic) => this.router.navigate(['/', this.currentLang, 'topics', topic.id]),
       error: (res) => {
         const code = res.status?.code;
         if (code === 40100) {
-          this.router.navigate(['/account/login'], {
+          this.router.navigate(['/', this.currentLang, 'account', 'login'], {
             queryParams: { redirectSuccess: window.location.href },
           });
         } else if (code === 40001) {
-          this.router.navigate(['dashboard']);
+          this.router.navigate(['/', this.currentLang, 'dashboard']);
         } else {
-          this.router.navigate(['/404']);
+          this.router.navigate(['/', this.currentLang, '404']);
         }
       },
     });
@@ -75,7 +81,7 @@ export class TopicTokenJoinComponent implements OnInit {
 
   private showJoinDialog(topic: Topic, token: string, _redirectUrl: string) {
     const publicAccess = topic.visibility === 'public'
-      ? { title: 'COMPONENTS.TOPIC_JOIN.BTN_GO_TO_TOPIC', link: ['/topics/', topic.id] }
+      ? { title: 'COMPONENTS.TOPIC_JOIN.BTN_GO_TO_TOPIC', link: ['/', this.currentLang, 'topics', topic.id] }
       : null;
 
     const data = {
@@ -96,7 +102,7 @@ export class TopicTokenJoinComponent implements OnInit {
       if (confirm === true) {
         this.joinTopic(token);
       } else if (topic.visibility !== 'public') {
-        this.router.navigate(['dashboard']);
+        this.router.navigate(['/', this.currentLang, 'dashboard']);
       }
     });
   }

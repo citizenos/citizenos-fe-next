@@ -485,13 +485,35 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
 
   private buildIdeationPayload(topicId: string, forUpdate: boolean) {
     const current = this.ideationModel();
-    return {
-      ...current,
+    const trimmedQuestion = (current.question || '').trim();
+    const payload: {
+      topicId: string;
+      id?: string;
+      ideationId?: string;
+      question?: string;
+      deadline: string | Date | null;
+      allowAnonymous: boolean;
+      disableReplies: boolean;
+      template: string;
+      demographicsConfig: Ideation['demographicsConfig'];
+    } = {
       topicId,
-      question: (current.question || '').trim(),
+      deadline: current.deadline || null,
+      allowAnonymous: !!current.allowAnonymous,
+      disableReplies: !!current.disableReplies,
       template: current.template ?? '',
       demographicsConfig: this.normalizeDemographicsConfig(current.allowAnonymous, current.demographicsConfig, forUpdate)
     };
+    if (forUpdate && current.id && current.id !== 'undefined') {
+      payload.id = current.id;
+      payload.ideationId = current.id;
+    }
+    if (trimmedQuestion) {
+      payload.question = trimmedQuestion;
+    } else if (!forUpdate) {
+      payload.question = ' ';
+    }
+    return payload;
   }
 
   saveAsDraft() {
@@ -508,7 +530,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
         if (hasId) {
           return this.ideationService.update(payload).pipe(take(1));
         }
-        if (payload.question.length > 0) {
+        if ((payload.question || '').length > 0) {
           return this.ideationService.save(payload).pipe(take(1));
         }
         return of(null);

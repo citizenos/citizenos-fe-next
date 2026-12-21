@@ -144,11 +144,11 @@ describe('TopicDiscussionComponent', () => {
     component.resetFilters();
 
     expect(component.selectedTypes()).toEqual(['pro', 'con', 'poi']);
-    expect(component.selectedOrder()).toBe('popularity');
+    expect(component.selectedOrder()).toBe('rating');
     expect(component.activeMobileFilter()).toBeNull();
     expect(component.mobileFiltersOpen()).toBe(false);
     expect(mockArgumentService.setParam).toHaveBeenCalledWith('types', null);
-    expect(mockArgumentService.setParam).toHaveBeenCalledWith('sortOrder', 'popularity');
+    expect(mockArgumentService.setParam).toHaveBeenCalledWith('orderBy', 'rating');
     expect(mockArgumentService.loadPage).toHaveBeenCalledWith(1);
     expect(component.hasActiveFilters()).toBe(false);
   });
@@ -361,5 +361,23 @@ describe('TopicDiscussionComponent', () => {
     mockArgumentService.items.set([{ id: 'arg-1', type: 'pro', subject: 'Pro', text: 'text', replies: { count: 0, rows: [] } } as unknown as Argument]);
     vi.spyOn(component, 'hasDiscussionEndedExpired').mockReturnValue(true);
     expect(component.canPost()).toBe(false);
+  });
+
+  it('onArgumentPosted navigates back to page 1 when posting from page 2', () => {
+    mockArgumentService.page.set(2);
+    mockArgumentService.loadPage.mockClear();
+    component.showPostForm.set(true);
+
+    component.onArgumentPosted();
+
+    expect(component.showPostForm()).toBe(false);
+    expect(mockArgumentService.loadPage).toHaveBeenCalledWith(1);
+  });
+
+  it('setOrder sends orderBy parameter to argument service', () => {
+    component.setOrder('date');
+    expect(component.selectedOrder()).toBe('date');
+    expect(mockArgumentService.setParam).toHaveBeenCalledWith('orderBy', 'date');
+    expect(mockArgumentService.loadPage).toHaveBeenCalledWith(1);
   });
 });

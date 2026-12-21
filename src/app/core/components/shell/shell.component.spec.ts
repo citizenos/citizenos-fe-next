@@ -1,12 +1,13 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture, DeferBlockBehavior } from '@angular/core/testing';
 import { signal, Component, NO_ERRORS_SCHEMA } from '@angular/core';
-import { provideRouter, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, provideRouter, RouterOutlet } from '@angular/router';
 import { of } from 'rxjs';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ShellComponent } from './shell.component';
 import { ConfigStore } from '../../state/config.store';
 import { UiStateService } from '../../services/ui-state.service';
+import { NotificationService } from '../../services/notification.service';
 import { ActivityFeedComponent } from '../activity-feed/activity-feed.component';
 import { ActivityFeedState } from '../../state/activity-feed.state';
 import { ActivityService } from '../../services/activity.service';
@@ -63,6 +64,28 @@ describe('ShellComponent', () => {
     const mainEl = fixture.nativeElement.querySelector('main#main-content');
     expect(mainEl).toBeTruthy();
     expect(mainEl.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('should show success notification when emailVerified=true query param is present', async () => {
+    const notificationMock = { success: vi.fn(), error: vi.fn() };
+    await TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      providers: [
+        provideTranslateService(),
+        provideRouter([{ path: '**', component: EmptyComponent }]),
+        { provide: ActivatedRoute, useValue: { queryParams: of({ emailVerified: 'true' }) } },
+        { provide: NotificationService, useValue: notificationMock },
+        { provide: ConfigStore, useValue: mockConfigStore },
+        { provide: UiStateService, useValue: mockUiState }
+      ],
+    })
+      .overrideComponent(ShellComponent, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } })
+      .compileComponents();
+
+    const f = TestBed.createComponent(ShellComponent);
+    f.detectChanges();
+    expect(notificationMock.success).toHaveBeenCalledWith('MSG_SUCCESS_EMAIL_VERIFIED');
   });
 });
 

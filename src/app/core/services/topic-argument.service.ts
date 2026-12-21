@@ -67,15 +67,46 @@ export class TopicArgumentService extends ItemsListService<TopicArgumentParams, 
     this.setDefaults({ limit: 10, offset: 0, orderBy: 'createdAt', order: 'DESC' });
   }
 
+  private normalizeCount(count?: ArgumentCount): ArgumentCount {
+    const pro = Number(count?.pro) || 0;
+    const con = Number(count?.con) || 0;
+    const poi = Number(count?.poi) || 0;
+    const reply = Number(count?.reply) || 0;
+    return {
+      pro,
+      con,
+      poi,
+      reply,
+      total: pro + con + poi + reply
+    };
+  }
+
+  private computeRootCount(count?: ArgumentCount, types?: string | string[] | null, rowsCount = 0): number {
+    const normalized = this.normalizeCount(count);
+    let rootSum = normalized.pro + normalized.con + normalized.poi;
+    if (types) {
+      const list = Array.isArray(types) ? types : [types];
+      const filtered = list.filter(t => t === 'pro' || t === 'con' || t === 'poi');
+      if (filtered.length > 0) {
+        rootSum = filtered.reduce((sum, type) => sum + (normalized[type as 'pro' | 'con' | 'poi'] || 0), 0);
+      }
+    }
+    if (rootSum === 0 && rowsCount > 0) {
+      return normalized.total || rowsCount;
+    }
+    return rootSum;
+  }
+
   override getItems(params: TopicArgumentParams): Observable<{ rows: Argument[]; countTotal: number }> {
     return this.query(params).pipe(
       map(res => {
+        const rows = res.data?.rows || [];
         if (res.data?.count) {
-          this.count.next(res.data.count);
+          this.count.next(this.normalizeCount(res.data.count));
         }
         return {
-          rows: res.data?.rows || [],
-          countTotal: res.data?.count?.total ?? 0
+          rows,
+          countTotal: this.computeRootCount(res.data?.count, params.types, rows.length)
         };
       })
     );
@@ -102,15 +133,18 @@ export class TopicArgumentService extends ItemsListService<TopicArgumentParams, 
   }
 
   getArguments(params?: TopicArgumentParams): Observable<ArgumentListResponse> {
-    return this.query(params ?? this.params()).pipe(
+    const effectiveParams = params ?? this.params();
+    return this.query(effectiveParams).pipe(
       map((res: ApiResponse<{ rows: Argument[]; count: ArgumentCount }>) => {
+        const rows = res.data?.rows || [];
+        const normalizedCount = this.normalizeCount(res.data?.count);
         if (res.data?.count) {
-          this.count.next(res.data.count);
+          this.count.next(normalizedCount);
         }
         return {
-          rows: res.data?.rows || [],
-          count: res.data?.count ?? { total: 0, pro: 0, con: 0, poi: 0, reply: 0 },
-          countTotal: res.data?.count?.total ?? 0
+          rows,
+          count: normalizedCount,
+          countTotal: this.computeRootCount(res.data?.count, effectiveParams.types, rows.length)
         };
       })
     );

@@ -490,7 +490,8 @@
       "NOTIFICATION_LNK_WHY": "@:VIEWS.TOPICS_TOPICID.ARGUMENT_WHY",
       "IDEA_FOUND_INAPPRIOPRIATE_BY": "This idea was found inappropriate by user <b>{{usersFullName}}</b>",
       "IDEA_AUTHOR_REMOVED_IDEA": "This idea was removed by its author",
-      "NOTIFICATION_LNK_VIEW": "View anyway"
+      "NOTIFICATION_LNK_VIEW": "View anyway",
+      "MSG_DELETE_SUCCESS": "Idea removed successfully"
     },
     "IDEA_DIALOG": {
       "TOOLTIP_REPLIES_DISABLED": "Replies are turned off",
@@ -835,7 +836,9 @@
       "ITEMS_FOUND_WITH_FILTERS": "Ideas found with these filters: {{count}}",
       "NO_ITEMS_FOUND": "No results found with these filters. Try adjusting your filters and search again.",
       "NO_FOLDERS_DESC": "Topic admins can create folders to group ideas that fit in the same category.",
-      "LBL_LOADING": "Loading..."
+      "LBL_LOADING": "Loading...",
+      "ONLY_MODERATED_IDEAS_HEADING": "All ideas in this topic are currently moderated",
+      "BTN_VIEW_MODERATED_IDEAS": "View moderated ideas"
     },
     "TOPIC_DISCUSSION": {
       "LBL_LOADING": "Loading..."
@@ -3635,5 +3638,7 @@
   "MDEDITOR_TOOLTIP_ORDERED_LIST": "Ordered List",
   "MDEDITOR_TOOLTIP_UNORDERED_LIST": "Unordered List",
   "MDEDITOR_TOOLTIP_PREVIEW": "Preview",
-  "MDEDITOR_TOOLTIP_WRITE": "Write"
+  "MDEDITOR_TOOLTIP_WRITE": "Write",
+  "MSG_SUCCESS_EMAIL_VERIFIED": "Your email address has been verified!",
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Email verification failed or the link has expired."
 }

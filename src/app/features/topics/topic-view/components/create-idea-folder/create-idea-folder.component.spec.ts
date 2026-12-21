@@ -166,4 +166,9 @@ describe('CreateIdeaFolderComponent', () => {
     createButton.triggerEventHandler('clicked', null);
     expect(createSpy).toHaveBeenCalled();
   });
+
+  it('should start with no ideas selected and allChecked false', () => {
+    expect(component.selectedIdeaIds().size).toBe(0);
+    expect(component.allChecked()).toBe(false);
+  });
 });

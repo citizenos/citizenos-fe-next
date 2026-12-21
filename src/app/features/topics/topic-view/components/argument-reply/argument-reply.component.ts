@@ -1,7 +1,7 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, input, output, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
 
@@ -22,11 +22,13 @@ import { MarkdownDirective } from '../../../../../shared/directives/markdown.dir
 export class ArgumentReplyComponent {
   argument = input.required<Argument>();
   topicId = input.required<string>();
+  discussionId = input<string>('');
   showReplyChange = output<boolean>();
 
   private argumentService = inject(TopicArgumentService);
   private notification = inject(NotificationService);
   private router = inject(Router);
+  private translate = inject(TranslateService);
   userStore = inject(UserStore);
 
   replyText = signal('');
@@ -53,7 +55,7 @@ export class ArgumentReplyComponent {
       parentId: arg.id,
       parentVersion,
       type: 'reply',
-      discussionId: arg.discussionId || '',
+      discussionId: this.discussionId() || arg.discussionId || '',
       subject: '',
       text,
       topicId: this.topicId()
@@ -61,7 +63,11 @@ export class ArgumentReplyComponent {
       next: (reply) => {
         this.isSubmitting.set(false);
         this.argumentService.reload();
-        this.router.navigate(['/', 'topics', this.topicId()], { queryParams: { argumentId: reply.id + '_v0' } });
+        const lang = this.translate.currentLang() || 'en';
+        this.router.navigate(['/', lang, 'topics', this.topicId()], {
+          queryParams: { argumentId: reply.id + '_v0' },
+          fragment: 'discussion'
+        });
         this.close();
       },
       error: (res) => {

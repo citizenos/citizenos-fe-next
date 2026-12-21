@@ -5,7 +5,7 @@ import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
-import { Idea } from '../../../../../core/interfaces/idea';
+import { Idea, IdeaStatus } from '../../../../../core/interfaces/idea';
 import { take } from 'rxjs';
 
 interface IdeationFolderDialogData {
@@ -85,7 +85,7 @@ interface IdeationFolderDialogData {
                         </div>
                         <div class="statement" [innerHTML]="idea.statement"></div>
                       </div>
-                      <div class="votes">{{ idea.votes.up.count || 0 }}</div>
+                      <div class="votes">{{ idea.votes?.up?.count || 0 }}</div>
                     </div>
                   }
                 </div>
@@ -138,7 +138,7 @@ export class CreateIdeaFolderComponent {
       limit: 100 // Load a reasonable amount of ideas for selection
     }).pipe(take(1)).subscribe({
       next: (res) => {
-        this.ideas.set(res.rows);
+        this.ideas.set((res.rows || []).filter((i: Idea) => i.status !== IdeaStatus.draft));
       },
       error: (err) => {
         console.error('Error loading ideas', err);

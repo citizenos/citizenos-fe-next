@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { GroupInviteUserService, GroupInvitation } from '../../../core/services/group-invite-user.service';
 import { UserStore } from '../../../core/state/user.store';
@@ -20,6 +21,11 @@ export class GroupInvitationComponent implements OnInit {
   private userStore = inject(UserStore);
   private dialog = inject(DialogService);
   private notification = inject(NotificationService);
+  private translate = inject(TranslateService);
+
+  private get currentLang(): string {
+    return this.translate.currentLang() || 'en';
+  }
 
   ngOnInit() {
     const params = this.route.snapshot.params;
@@ -41,14 +47,14 @@ export class GroupInvitationComponent implements OnInit {
           if (isLoggedIn) {
             this.acceptInvite({ groupId, inviteId });
           } else {
-            this.router.navigate(['/account/login'], {
+            this.router.navigate(['/', this.currentLang, 'account', 'login'], {
               queryParams: { redirectSuccess: redirectUrl, email: invite.user.email },
             });
           }
           return;
         }
 
-        this.router.navigate(['dashboard']);
+        this.router.navigate(['/', this.currentLang, 'dashboard']);
 
         const data = {
           imageUrl: invite.group.imageUrl,
@@ -60,7 +66,7 @@ export class GroupInvitationComponent implements OnInit {
           level: invite.level,
           visibility: invite.group.visibility,
           publicAccess: invite.group.visibility === 'public'
-            ? { title: 'COMPONENTS.GROUP_JOIN.BTN_GO_TO_GROUP', link: ['/groups/', invite.group.id] }
+            ? { title: 'COMPONENTS.GROUP_JOIN.BTN_GO_TO_GROUP', link: ['/', this.currentLang, 'groups', invite.group.id] }
             : null,
           type: 'invite',
           view: 'group',
@@ -77,7 +83,7 @@ export class GroupInvitationComponent implements OnInit {
           if (isLoggedIn) {
             if (currentUser?.id !== invite.user.id) {
               this.userStore.logout().then(() => {
-                this.router.navigate(['/account/login'], {
+                this.router.navigate(['/', this.currentLang, 'account', 'login'], {
                   queryParams: { ...queryParamsForRedirect, userId: invite.user.id },
                 });
               });
@@ -85,18 +91,18 @@ export class GroupInvitationComponent implements OnInit {
               this.acceptInvite({ groupId, inviteId });
             }
           } else if (invite.user.isRegistered) {
-            this.router.navigate(['/account/login'], {
+            this.router.navigate(['/', this.currentLang, 'account', 'login'], {
               queryParams: { ...queryParamsForRedirect, userId: invite.user.id },
             });
           } else {
-            this.router.navigate(['/account/signup'], {
+            this.router.navigate(['/', this.currentLang, 'account', 'signup'], {
               queryParams: { ...queryParamsForRedirect, inviteId: invite.id },
             });
           }
         });
       },
       error: (err: { code?: number; status?: { code?: number; message?: string }; message?: string }) => {
-        this.router.navigate(['/']);
+        this.router.navigate(['/', this.currentLang]);
         setTimeout(() => {
           if (err.code === 41002 || err.status?.code === 41002) {
             this.notification.error('MSG_ERROR_GET_API_USERS_GROUPS_INVITES_USERS_41002');
@@ -110,7 +116,7 @@ export class GroupInvitationComponent implements OnInit {
 
   private acceptInvite(params: { groupId: string; inviteId: string }) {
     this.inviteService.accept(params).pipe(take(1)).subscribe({
-      next: () => this.router.navigate(['/groups', params.groupId]),
+      next: () => this.router.navigate(['/', this.currentLang, 'groups', params.groupId]),
       error: (err) => this.notification.error(err.message || err.status?.message),
     });
   }

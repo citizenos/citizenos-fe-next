@@ -490,7 +490,8 @@
       "NOTIFICATION_LNK_WHY": "@:VIEWS.TOPICS_TOPICID.ARGUMENT_WHY",
       "IDEA_FOUND_INAPPRIOPRIATE_BY": "Kasutaja <b>{{usersFullName}}</b> leidis, et see idee on sobimatu",
       "IDEA_AUTHOR_REMOVED_IDEA": "Autor eemaldas selle idee",
-      "NOTIFICATION_LNK_VIEW": "Kuva ikkagi"
+      "NOTIFICATION_LNK_VIEW": "Kuva ikkagi",
+      "MSG_DELETE_SUCCESS": "Idee on eemaldatud"
     },
     "IDEA_DIALOG": {
       "TOOLTIP_REPLIES_DISABLED": "Vastused on keelatud",
@@ -835,7 +836,9 @@
       "ITEMS_FOUND_WITH_FILTERS": "Nende filtritega leitud ideed: {{count}}",
       "NO_ITEMS_FOUND": "Nende filtritega ei leitud tulemusi. Proovige filtreid kohandada ja otsige uuesti.",
       "NO_FOLDERS_DESC": "Teemade administraatorid saavad luua kaustu samasse kategooriasse sobivate ideede rühmitamiseks.",
-      "LBL_LOADING": "Laadimine..."
+      "LBL_LOADING": "Laadimine...",
+      "ONLY_MODERATED_IDEAS_HEADING": "Kõik selle teema ideed on praegu modereeritud",
+      "BTN_VIEW_MODERATED_IDEAS": "Vaata modereeritud ideid"
     },
     "TOPIC_DISCUSSION": {
       "LBL_LOADING": "Laadimine..."
@@ -3639,5 +3642,7 @@
   "MDEDITOR_TOOLTIP_ORDERED_LIST": "Järjestatud nimekiri",
   "MDEDITOR_TOOLTIP_UNORDERED_LIST": "Järjestamata nimekiri",
   "MDEDITOR_TOOLTIP_PREVIEW": "Eelvaade",
-  "MDEDITOR_TOOLTIP_WRITE": "Kirjuta"
+  "MDEDITOR_TOOLTIP_WRITE": "Kirjuta",
+  "MSG_SUCCESS_EMAIL_VERIFIED": "Sinu e-posti aadress on kinnitatud!",
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "E-posti kinnitamine ebaõnnestus või link on aegunud."
 }

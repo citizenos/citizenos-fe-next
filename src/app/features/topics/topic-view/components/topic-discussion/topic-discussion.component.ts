@@ -74,12 +74,12 @@ export class TopicDiscussionComponent {
   ];
   
   orderByOptions = [
-    { value: 'popularity', title: 'COMPONENTS.TOPIC_ARGUMENTS.FILTER_ARGUMENT_ORDER_BY_POPULARITY' },
+    { value: 'rating', title: 'COMPONENTS.TOPIC_ARGUMENTS.FILTER_ARGUMENT_ORDER_BY_POPULARITY' },
     { value: 'date', title: 'COMPONENTS.TOPIC_ARGUMENTS.FILTER_ARGUMENT_ORDER_BY_DATE' }
   ];
 
   selectedTypes = signal<string[]>(['pro', 'con', 'poi']);
-  selectedOrder = signal<string>('popularity');
+  selectedOrder = signal<string>('rating');
 
   mobileFiltersOpen = signal(false);
   activeMobileFilter = signal<string | null>(null);
@@ -100,6 +100,7 @@ export class TopicDiscussionComponent {
             const currentTopic = untracked(() => this.topic());
             this.argumentService.setParam('topicId', topicId);
             this.argumentService.setParam('discussionId', disc.id);
+            this.argumentService.setParam('orderBy', untracked(() => this.selectedOrder()));
             this.argumentService.setParam('limit', 5);
             this.argumentService.loadPage(1);
 
@@ -129,6 +130,7 @@ export class TopicDiscussionComponent {
   });
 
   discussion = computed(() => this.discussionResource.value());
+  discussionLoading = computed(() => this.discussionResource.isLoading());
 
   arguments = this.argumentService.items;
   loading = this.argumentService.isLoading;
@@ -261,7 +263,7 @@ export class TopicDiscussionComponent {
   }
 
   hasActiveFilters = computed(() => {
-    return this.selectedTypes().length !== 3 || this.selectedOrder() !== 'popularity';
+    return this.selectedTypes().length !== 3 || this.selectedOrder() !== 'rating';
   });
 
   toggleTypeFilter(type: string) {
@@ -278,15 +280,15 @@ export class TopicDiscussionComponent {
 
   setOrder(order: string) {
     this.selectedOrder.set(order);
-    this.argumentService.setParam('sortOrder', order);
+    this.argumentService.setParam('orderBy', order);
     this.argumentService.loadPage(1);
   }
 
   resetFilters() {
     this.selectedTypes.set(['pro', 'con', 'poi']);
-    this.selectedOrder.set('popularity');
+    this.selectedOrder.set('rating');
     this.argumentService.setParam('types', null);
-    this.argumentService.setParam('sortOrder', 'popularity');
+    this.argumentService.setParam('orderBy', 'rating');
     this.argumentService.loadPage(1);
     this.activeMobileFilter.set(null);
     this.mobileFiltersOpen.set(false);
@@ -302,7 +304,11 @@ export class TopicDiscussionComponent {
 
   onArgumentPosted() {
     this.showPostForm.set(false);
-    this.reload();
+    const wasPageOne = this.page() === 1;
+    this.argumentService.loadPage(1);
+    if (wasPageOne) {
+      this.reload();
+    }
   }
 
   loadPage(page: number) {

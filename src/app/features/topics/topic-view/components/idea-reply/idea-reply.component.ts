@@ -13,6 +13,7 @@ import { NotificationService } from '../../../../../core/services/notification.s
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { InitialsComponent } from '../../../../../shared/components/initials/initials.component';
+import { TooltipComponent } from '../../../../../shared/components/tooltip/tooltip.component';
 import { IdeaReplyFormComponent } from '../idea-reply-form/idea-reply-form.component';
 import { IdeaReplyReportComponent } from '../idea-reply-report/idea-reply-report.component';
 import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropdown.directive';
@@ -33,6 +34,7 @@ interface IdeaCommentWithParent extends IdeaComment {
     DatePipe,
     TranslatePipe,
     InitialsComponent,
+    TooltipComponent,
     IdeaReplyFormComponent,
     CosDropdownDirective,
     forwardRef(() => IdeaReplyComponent)
@@ -188,7 +190,13 @@ interface IdeaCommentWithParent extends IdeaComment {
             </button>
           }
 
-          @if (canReply() && !argument().deletedAt) {
+          @if (repliesDisabled() && !argument().deletedAt) {
+            <cos-tooltip [noIcon]="true" pos="top" [description]="'COMPONENTS.IDEA_DIALOG.TOOLTIP_REPLIES_DISABLED' | translate">
+              <button trigger type="button" class="btn_reply_argument disabled" [attr.aria-disabled]="true" (click)="$event.preventDefault()">
+                {{ 'COMPONENTS.ARGUMENT.BTN_REPLY' | translate }}
+              </button>
+            </cos-tooltip>
+          } @else if (canReply() && !argument().deletedAt) {
             <button type="button" class="btn_reply_argument" (click)="showReplyInput.set(!showReplyInput())">
               {{ 'COMPONENTS.ARGUMENT.BTN_REPLY' | translate }}
             </button>
@@ -223,6 +231,7 @@ interface IdeaCommentWithParent extends IdeaComment {
               [ideationId]="ideationId()"
               [ideaId]="ideaId()"
               [canReply]="canReply()"
+              [repliesDisabled]="repliesDisabled()"
               (repliesChanged)="repliesChanged.emit()">
             </app-idea-reply>
           </div>
@@ -302,6 +311,7 @@ export class IdeaReplyComponent {
   ideationId = model.required<string>();
   ideaId = model.required<string>();
   canReply = input<boolean>(false);
+  repliesDisabled = input<boolean>(false);
   repliesChanged = output<void>();
 
   showReplyInput = signal(false);

@@ -8,13 +8,14 @@ import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-transl
 import { UserStore } from '../../../core/state/user.store';
 import { ConfigStore } from '../../../core/state/config.store';
 import { UserService } from '../../../core/services/user.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { TopicNotificationService } from '../../../core/services/topic-notification.service';
 import { ToggleComponent } from '../../../shared/components/toggle/toggle.component';
 import { DropdownComponent } from '../../../shared/components/dropdown/dropdown.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
 import { TermsLinksComponent } from '../../../shared/components/terms-links/terms-links.component';
 import { firstValueFrom } from 'rxjs';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, PRIMARY_OUTLET, Router, RouterLink } from '@angular/router';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { InitialsComponent } from '../../../shared/components/initials/initials.component';
@@ -55,6 +56,7 @@ export class ProfileComponent implements OnInit {
   store = inject(UserStore);
   configStore = inject(ConfigStore);
   userService = inject(UserService);
+  notification = inject(NotificationService);
   topicNotificationService = inject(TopicNotificationService);
   translate = inject(TranslateService);
   route = inject(ActivatedRoute);
@@ -186,8 +188,14 @@ export class ProfileComponent implements OnInit {
       }
     }
 
+    const emailChanged = Boolean(formVal.email && formVal.email !== this.store.user()?.email);
     try {
       await this.store.updateProfile(params);
+      if (emailChanged) {
+        this.notification.info('MSG_INFO_CHECK_EMAIL_TO_VERIFY_YOUR_NEW_EMAIL_ADDRESS');
+      } else {
+        this.notification.success('MSG_SUCCESS_PUT_API_USERS_SELF');
+      }
       this.resetPasswordMode.set(false);
       this.formModel.update(m => ({
         ...m,
@@ -231,6 +239,21 @@ export class ProfileComponent implements OnInit {
   async setProfileLanguage(lang: string) {
     this.formModel.update(m => ({ ...m, language: lang }));
     this.configStore.setLanguage(lang);
+    try {
+      const parsedUrl = this.router.parseUrl(this.router.url);
+      const outlet = parsedUrl.root?.children?.[PRIMARY_OUTLET];
+      if (outlet?.segments?.length) {
+        const segments = outlet.segments.map(s => s.path);
+        segments[0] = lang;
+        this.router.navigate(segments, {
+          queryParams: parsedUrl.queryParams,
+          fragment: parsedUrl.fragment || undefined,
+          replaceUrl: true
+        });
+      }
+    } catch {
+      // ignore invalid router url in tests
+    }
     try {
       await this.store.updateProfile({ language: lang });
     } catch (err) {

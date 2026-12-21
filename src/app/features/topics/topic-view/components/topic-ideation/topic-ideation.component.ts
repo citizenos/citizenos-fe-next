@@ -225,9 +225,49 @@ export class TopicIdeationComponent {
     try {
       const res = this.ideasResource.hasValue() ? this.ideasResource.value() : null;
       if (!res?.rows) return [];
-      return [...res.rows].sort(a => a.status === IdeaStatus.draft ? -1 : 1);
+      return [...res.rows].sort((a, b) => {
+        const aDraft = a.status === IdeaStatus.draft ? 0 : 1;
+        const bDraft = b.status === IdeaStatus.draft ? 0 : 1;
+        return aDraft - bDraft;
+      });
     } catch {
       return [];
+    }
+  });
+
+  private moderatedIdeasResource = rxResource({
+    params: () => {
+      const topic = this.safeTopic();
+      const ideation = this.safeIdeation();
+      const shouldCheck =
+        Boolean(topic?.id && ideation?.id) &&
+        this.canUpdate() &&
+        this.tabSelected() === 'ideas' &&
+        !this.filtersSet() &&
+        !this.loading() &&
+        this.ideas().length === 0;
+      if (!shouldCheck) return null;
+      return { topicId: topic!.id, ideationId: ideation!.id, _v: this.refreshTrigger() };
+    },
+    stream: ({ params }) => {
+      if (!params) return of({ rows: [] as Idea[], count: 0 });
+      return this.ideationService.getIdeas({
+        topicId: params.topicId,
+        ideationId: params.ideationId,
+        showModerated: true,
+        limit: 1
+      }).pipe(
+        catchError(() => of({ rows: [] as Idea[], count: 0 }))
+      );
+    }
+  });
+
+  moderatedIdeasCount = computed(() => {
+    try {
+      const res = this.moderatedIdeasResource.hasValue() ? this.moderatedIdeasResource.value() : null;
+      return res?.count ?? 0;
+    } catch {
+      return 0;
     }
   });
 
@@ -579,19 +619,31 @@ export class TopicIdeationComponent {
     }
   }
 
-  addIdea() {
+  async addIdea() {
     if (this.hasIdeationEnded()) return;
-    
+
     if (!this.userStore.isAuthenticated()) {
-      const dialogRef = this.authDialog.openLogin(this.router.url);
-      dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
-        if (success || this.userStore.isAuthenticated()) {
-          this.showAddIdea.set(true);
+      const checkStatus = (this.userStore as { checkStatus?: () => Promise<void>; isLoading?: () => boolean }).checkStatus;
+      const isLoading = (this.userStore as { isLoading?: () => boolean }).isLoading?.() ?? false;
+      if (typeof checkStatus === 'function' && !isLoading) {
+        try {
+          await checkStatus.call(this.userStore);
+        } catch {
+          // ignore and proceed to auth dialog check
         }
-      });
-      return;
+      }
+      if (!this.userStore.isAuthenticated()) {
+        const redirectUrl = isPlatformBrowser(this.platformId) ? window.location.href : this.router.url;
+        const dialogRef = this.authDialog.openLogin(redirectUrl);
+        dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
+          if (success || this.userStore.isAuthenticated()) {
+            this.showAddIdea.set(true);
+          }
+        });
+        return;
+      }
     }
-    
+
     this.showAddIdea.set(true);
   }
 

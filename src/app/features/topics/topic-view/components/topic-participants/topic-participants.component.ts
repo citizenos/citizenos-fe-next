@@ -102,13 +102,27 @@ export class TopicParticipantsComponent implements OnInit {
   });
 
   filteredInvites = computed(() => {
+    const memberIds = new Set<string>();
+    const memberEmails = new Set<string>();
+    for (const u of this.allUsers()) {
+      if (u.id) memberIds.add(u.id);
+      if (u.userId) memberIds.add(u.userId);
+      if (u.email) memberEmails.add(u.email.toLowerCase());
+    }
+    const pending = this.allInvites().filter(i => {
+      const inviteUserId = i.user?.id || (typeof i['userId'] === 'string' ? i['userId'] : '');
+      if (inviteUserId && memberIds.has(inviteUserId)) return false;
+      const inviteEmail = (i.user?.email || i.email || '').toLowerCase();
+      if (inviteEmail && memberEmails.has(inviteEmail)) return false;
+      return true;
+    });
     const q = this.inviteSearch().toLowerCase();
     const list = q
-      ? this.allInvites().filter(i =>
+      ? pending.filter(i =>
           (i.user?.name || '').toLowerCase().includes(q) ||
           (i.user?.email || i.email || '').toLowerCase().includes(q)
         )
-      : this.allInvites();
+      : pending;
     const field = this.inviteOrderField();
     const dir = this.inviteOrderDir();
     return [...list].sort((a, b) => {

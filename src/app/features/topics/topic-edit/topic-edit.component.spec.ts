@@ -101,7 +101,7 @@ describe('TopicEditComponent', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     
     component.ngOnInit();
-    expect(navigateSpy).toHaveBeenCalledWith(['/topics', 'create', 'topic-1'], expect.any(Object));
+    expect(navigateSpy).toHaveBeenCalledWith(['/', 'en', 'topics', 'create', 'topic-1'], expect.any(Object));
   });
 
   it('should save topic on publish', () => {
@@ -168,7 +168,7 @@ describe('TopicEditComponent', () => {
 
     component.topic.set({ id: 'topic-123' } as unknown as Topic);
     component.cancelEdit();
-    expect(navigateSpy).toHaveBeenCalledWith(['/topics', 'topic-123']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/', 'en', 'topics', 'topic-123']);
   });
 
   it('should navigate to fragment step on init if fragment is present', () => {

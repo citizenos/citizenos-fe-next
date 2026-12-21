@@ -171,9 +171,9 @@ import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
           </a>
         </footer>
       } @else if (selectedMethod() === 'smartid') {
-        <app-smart-id (cancelled)="selectedMethod.set('default')"></app-smart-id>
+        <app-smart-id [isDialog]="isDialog()" [redirectSuccess]="redirectSuccess()" (loggedIn)="registered.emit()" (cancelled)="selectedMethod.set('default')"></app-smart-id>
       } @else if (selectedMethod() === 'esteid') {
-        <app-esteid (cancelled)="selectedMethod.set('default')"></app-esteid>
+        <app-esteid [isDialog]="isDialog()" [redirectSuccess]="redirectSuccess()" (loggedIn)="registered.emit()" (cancelled)="selectedMethod.set('default')"></app-esteid>
       }
     </div>
   `,
@@ -266,13 +266,25 @@ export class RegisterFormComponent {
         throw new Error('Must agree to terms');
       }
 
+      const safeRedirect = getSafeRedirectUrl(
+        this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess')
+      );
+      const absoluteRedirect = safeRedirect && safeRedirect.startsWith('/') && typeof window !== 'undefined'
+        ? `${window.location.origin}${safeRedirect}`
+        : safeRedirect;
+
       const payload: Record<string, unknown> = {
         name: data.name,
         email: data.email,
         company: data.company,
         password: data.password,
-        showInSearch: data.showInSearch
+        showInSearch: data.showInSearch,
+        language: this.translate.currentLang() || 'en'
       };
+
+      if (absoluteRedirect) {
+        payload['redirectSuccess'] = absoluteRedirect;
+      }
 
       if (this.inviteId()) {
         payload['inviteId'] = this.inviteId();
@@ -282,9 +294,6 @@ export class RegisterFormComponent {
       this.registered.emit();
 
       if (!this.isDialog()) {
-        const safeRedirect = getSafeRedirectUrl(
-          this.redirectSuccess() || this.route.snapshot.queryParamMap.get('redirectSuccess')
-        );
         if (safeRedirect) {
           window.location.href = safeRedirect;
         } else {

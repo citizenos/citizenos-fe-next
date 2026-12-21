@@ -284,13 +284,6 @@
             </div>
 
             <div class="buttons_wrap">
-              @if (isRepliesDisabled()) {
-                <cos-tooltip [noIcon]="true" pos="top" [description]="'COMPONENTS.IDEA_DIALOG.TOOLTIP_REPLIES_DISABLED' | translate">
-                  <button trigger type="button" class="btn_small_submit bold btn_reply disabled" [attr.aria-disabled]="true" (click)="$event.preventDefault()">
-                    <span translate="COMPONENTS.IDEA_DIALOG.BTN_REPLY"></span>
-                  </button>
-                </cos-tooltip>
-              }
               @if (!showReplies() && replyCount() > 0) {
                 <button type="button" class="btn_ghost_reply_idea btn_replies_toggle" [id]="idea().id + '_replies'" (click)="showReplies.set(true)">
                   {{ (wWidth() > 560 ? 'COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES' : 'COMPONENTS.ARGUMENT.LNK_SHOW_REPLIES_MOBILE') | translate:{ count: replyCount() } }}
@@ -300,6 +293,13 @@
                 <button type="button" class="btn_ghost_reply_idea btn_replies_toggle" (click)="showReplies.set(false)">
                   <span translate="COMPONENTS.ARGUMENT.LNK_HIDE_REPLIES"></span>
                 </button>
+              }
+              @if (isRepliesDisabled()) {
+                <cos-tooltip [noIcon]="true" pos="top" [description]="'COMPONENTS.IDEA_DIALOG.TOOLTIP_REPLIES_DISABLED' | translate">
+                  <button trigger type="button" class="btn_small_submit bold btn_reply disabled" [attr.aria-disabled]="true" (click)="$event.preventDefault()">
+                    <span translate="COMPONENTS.IDEA_DIALOG.BTN_REPLY"></span>
+                  </button>
+                </cos-tooltip>
               }
               @if (!showReply() && !isRepliesDisabled()) {
                 <button type="button" class="btn_small_submit bold btn_reply" [class.disabled]="!!idea().deletedAt" [disabled]="!!idea().deletedAt" (click)="replyIdea(true)">
@@ -342,6 +342,7 @@
                         [ideationId]="ideation().id"
                         [ideaId]="idea().id"
                         [canReply]="canReply()"
+                        [repliesDisabled]="isRepliesDisabled()"
                         (repliesChanged)="onReplyAdded()">
                       </app-idea-reply>
                     </div>

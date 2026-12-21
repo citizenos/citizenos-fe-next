@@ -2,7 +2,7 @@ import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@a
 import { TranslatePipe } from '@ngx-translate/core';
 import { DIALOG_DATA, DialogRef } from '../../../../../shared/dialog';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
-import { Idea } from '../../../../../core/interfaces/idea';
+import { Idea, IdeaStatus } from '../../../../../core/interfaces/idea';
 import { Observable, take, forkJoin } from 'rxjs';
 
 import { IdeationFolder } from '../../../../../core/interfaces/ideation';
@@ -97,7 +97,7 @@ interface IdeationFolderDialogData {
                           </div>
                           <div class="statement" [innerHTML]="idea.statement"></div>
                         </div>
-                        <div class="votes">{{ idea.votes.up.count || 0 }}</div>
+                        <div class="votes">{{ idea.votes?.up?.count || 0 }}</div>
                       </div>
                     }
                   </div>
@@ -317,8 +317,10 @@ export class AddIdeasToFolderComponent {
       folderIdeas: this.ideationService.getIdeas({ ...params, folderId: this.dialogData.folder.id, limit: 100 })
     }).pipe(take(1)).subscribe({
       next: (res) => {
-        this.ideas.set(res.allIdeas.rows);
-        const folderIdeaIds = res.folderIdeas.rows.map((i: Idea) => i.id);
+        this.ideas.set((res.allIdeas.rows || []).filter((i: Idea) => i.status !== IdeaStatus.draft));
+        const folderIdeaIds = (res.folderIdeas.rows || [])
+          .filter((i: Idea) => i.status !== IdeaStatus.draft)
+          .map((i: Idea) => i.id);
         this.initialIdeaIds = new Set(folderIdeaIds);
         this.selectedIdeaIds.set(new Set(folderIdeaIds));
         this.loadingData.set(false);

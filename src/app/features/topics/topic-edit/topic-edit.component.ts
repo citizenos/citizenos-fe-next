@@ -72,6 +72,10 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
   private route = inject(ActivatedRoute);
   private dialog = inject(DialogService);
 
+  private get currentLang(): string {
+    return this.translate.currentLang() || 'en';
+  }
+
   topic = signal<Partial<Topic>>({
     title: '',
     intro: '',
@@ -149,7 +153,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
       }
       this.loadExistingTopic(topicId);
     } else {
-      this.router.navigate(['/']);
+      this.router.navigate(['/', this.currentLang]);
     }
   }
 
@@ -159,11 +163,11 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
       next: (topic) => {
         if (topic.status === this.topicService.STATUSES.draft) {
           this.hasChanges.set(false);
-          let redirectUrl = ['/topics', 'create', topic.id];
+          let redirectUrl = ['/', this.currentLang, 'topics', 'create', topic.id];
           if (topic.voteId) {
-            redirectUrl = ['/topics', 'vote', 'create', topic.id];
+            redirectUrl = ['/', this.currentLang, 'topics', 'vote', 'create', topic.id];
           } else if (topic.ideationId) {
-            redirectUrl = ['/topics', 'ideation', 'create', topic.id];
+            redirectUrl = ['/', this.currentLang, 'topics', 'ideation', 'create', topic.id];
           }
           this.router.navigate(redirectUrl, { replaceUrl: true });
           return;
@@ -437,7 +441,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
         this.isLoading.set(false);
         this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
-        this.router.navigate(['/topics', savedTopic.id]);
+        this.router.navigate(['/', this.currentLang, 'topics', savedTopic.id]);
       },
       error: () => {
         this.isLoading.set(false);
@@ -498,10 +502,10 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
         this.dialog.open(TopicInviteDialogComponent, {
           data: { topic: savedTopic }
         }).afterClosed().subscribe(() => {
-          this.router.navigate(['/topics', savedTopic.id]);
+          this.router.navigate(['/', this.currentLang, 'topics', savedTopic.id]);
         });
       } else {
-        this.router.navigate(['/topics', savedTopic.id]);
+        this.router.navigate(['/', this.currentLang, 'topics', savedTopic.id]);
       }
     });
   }
@@ -577,9 +581,9 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
   cancelEdit() {
     const id = this.topic().id;
     if (id) {
-      this.router.navigate(['/topics', id]);
+      this.router.navigate(['/', this.currentLang, 'topics', id]);
     } else {
-      this.router.navigate(['/my/topics']);
+      this.router.navigate(['/', this.currentLang, 'my', 'topics']);
     }
   }
 

@@ -258,6 +258,10 @@ export class TopicViewComponent implements OnInit {
               }
 
               const fragment = this.route.snapshot.fragment;
+              const discussionTabAvailable = Boolean(
+                topic.discussionId ||
+                [this.STATUSES.draft, this.STATUSES.ideation, this.STATUSES.inProgress].includes(topic.status)
+              );
               const showIdeaReplies = _queryParams['reply'] === 'true' || !!_queryParams['replyId'];
               if (params['ideaId']) {
                 this.selectTab('ideation');
@@ -269,9 +273,9 @@ export class TopicViewComponent implements OnInit {
                 this.selectTab('ideation');
               } else if (_queryParams['argumentId']) {
                 this.selectTab('discussion');
-              } else if (fragment) {
+              } else if (fragment && !(fragment === 'discussion' && !discussionTabAvailable)) {
                 this.selectTab(fragment);
-              } else if (!this.tabSelected()) {
+              } else if (!this.tabSelected() || (this.tabSelected() === 'discussion' && !discussionTabAvailable)) {
                 if (topic.status === this.STATUSES.ideation) {
                   this.selectTab('ideation');
                 } else if (topic.status === this.STATUSES.voting) {
@@ -281,6 +285,24 @@ export class TopicViewComponent implements OnInit {
                 } else {
                   this.selectTab('discussion');
                 }
+              }
+
+              if (
+                _queryParams['join'] === 'true' &&
+                this.userStore.isAuthenticated() &&
+                topic.visibility === this.topicService.VISIBILITY.public &&
+                (!topic.permission?.level || topic.permission.level === 'none') &&
+                this.autoJoiningTopicId !== topic.id
+              ) {
+                this.autoJoiningTopicId = topic.id;
+                this.executeJoinTopic(topic);
+                this.router.navigate([], {
+                  queryParams: { join: null },
+                  queryParamsHandling: 'merge',
+                  replaceUrl: true,
+                  preserveFragment: true,
+                  relativeTo: this.route
+                });
               }
 
               if (_queryParams['notificationSettings']) {
@@ -315,6 +337,7 @@ export class TopicViewComponent implements OnInit {
 
   private ideaDialogRef?: DialogRef<IdeaDialogComponent>;
   private isOpeningIdeaDialog = false;
+  private autoJoiningTopicId?: string;
 
   private openIdeaDialog(topicId: string, ideationId: string, ideaId: string, showReplies = false) {
     if (this.ideaDialogRef || this.isOpeningIdeaDialog) {
@@ -417,9 +440,22 @@ export class TopicViewComponent implements OnInit {
     this.router.navigate([], { fragment: tab, replaceUrl: true, queryParamsHandling: 'preserve', relativeTo: this.route });
   }
 
+  private buildJoinRedirectUrl(): string {
+    if (!isPlatformBrowser(this.platformId)) {
+      return this.router.url;
+    }
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('join', 'true');
+      return url.toString();
+    } catch {
+      return window.location.href;
+    }
+  }
+
   joinTopic(topic: Topic) {
     if (!this.userStore.isAuthenticated()) {
-      const dialogRef = this.authDialog.openLogin(window.location.href);
+      const dialogRef = this.authDialog.openLogin(this.buildJoinRedirectUrl());
       dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
         if (success || this.userStore.isAuthenticated()) {
           this.executeJoinTopic(topic);

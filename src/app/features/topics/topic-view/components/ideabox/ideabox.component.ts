@@ -9,6 +9,7 @@ import { take, timer } from 'rxjs';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
+import { NotificationService } from '../../../../../core/services/notification.service';
 import { UserStore } from '../../../../../core/state/user.store';
 import { AuthDialogService } from '../../../../../core/services/auth-dialog.service';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
@@ -44,6 +45,7 @@ export class IdeaboxComponent implements OnInit {
   private ideationService = inject(TopicIdeationService);
   private topicService = inject(TopicService);
   private dialogService = inject(DialogService);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
   private translate = inject(TranslateService);
   private authDialog = inject(AuthDialogService);
@@ -171,6 +173,7 @@ export class IdeaboxComponent implements OnInit {
           ideationId: this.ideation().id,
           ideaId: this.idea().id,
         }).pipe(take(1)).subscribe(() => {
+          this.notificationService.success('COMPONENTS.IDEABOX.MSG_DELETE_SUCCESS');
           this.ideaDeleted.emit(this.idea());
         });
       }

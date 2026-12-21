@@ -125,9 +125,9 @@ import { getSafeRedirectUrl } from '../../../../core/utils/url-validation';
           </a>
         </footer>
       } @else if (selectedMethod() === 'smartid') {
-        <app-smart-id [isDialog]="isDialog()" (cancelled)="selectedMethod.set('default')"></app-smart-id>
+        <app-smart-id [isDialog]="isDialog()" [redirectSuccess]="redirectSuccess()" (loggedIn)="loggedIn.emit()" (cancelled)="selectedMethod.set('default')"></app-smart-id>
       } @else if (selectedMethod() === 'esteid') {
-        <app-esteid [isDialog]="isDialog()" (cancelled)="selectedMethod.set('default')"></app-esteid>
+        <app-esteid [isDialog]="isDialog()" [redirectSuccess]="redirectSuccess()" (loggedIn)="loggedIn.emit()" (cancelled)="selectedMethod.set('default')"></app-esteid>
       } @else if (selectedMethod() === 'forgot') {
         <app-password-forgot [isDialog]="isDialog()" (back)="onBackFromForgot()"></app-password-forgot>
       }
@@ -177,7 +177,7 @@ export class LoginFormComponent {
     if (this.isDialog()) {
       this.selectedMethod.set(method);
     } else {
-      this.router.navigate([method], { relativeTo: this.route });
+      this.router.navigate([method], { relativeTo: this.route, queryParamsHandling: 'preserve' });
     }
   }
 

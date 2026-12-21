@@ -3,6 +3,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Router, PRIMARY_OUTLET } from '@angular/router';
 import { DialogRef, DialogCloseDirective } from '../../../../shared/dialog';
 import { UserStore } from '../../../state/user.store';
+import { ConfigStore } from '../../../state/config.store';
 import { UserService } from '../../../services/user.service';
 import { firstValueFrom } from 'rxjs';
 import { SELECTED_LANGUAGES } from '../../../constants/languages';
@@ -290,12 +291,13 @@ export class LanguageSelectComponent {
   private readonly router = inject(Router);
   private readonly dialogRef = inject(DialogRef<LanguageSelectComponent>);
   private readonly userStore = inject(UserStore);
+  private readonly configStore = inject(ConfigStore);
   private readonly userService = inject(UserService);
 
   readonly languageEntries = Object.entries(SELECTED_LANGUAGES).map(([key, value]) => ({ key, value }));
 
   async switchLanguage(lang: string) {
-    this.translate.use(lang);
+    this.configStore.setLanguage(lang);
     const parsedUrl = this.router.parseUrl(this.router.url);
     const outlet = parsedUrl.root.children[PRIMARY_OUTLET];
     const segments = outlet?.segments.map(s => s.path) ?? [''];
