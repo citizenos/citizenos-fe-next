@@ -79,6 +79,11 @@
 
   &.idea_dialog {
     @include mixins.mobile {
+      position: relative;
+      top: auto;
+      left: auto;
+      min-height: auto;
+      height: auto;
       width: calc(100vw - 32px);
       max-width: calc(100vw - 32px);
       margin: 48px auto 16px;
@@ -262,8 +267,9 @@
     max-width: calc(100vw - 32px);
     border-radius: 16px;
     background-color: #FFFFFF;
-    max-height: calc(100vh - 64px);
-    max-height: calc(100dvh - 64px);
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     box-shadow: 0 4px 12px rgba(44, 59, 71, 0.12);
   }
 
@@ -374,10 +380,11 @@ app-edit-idea {
 
 .idea_content_idea {
   display: flex;
-  width: 100%;
-  min-width: unset;
-  background-color: #FFFFFF;
   flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  background-color: #FFFFFF;
   padding: 24px;
   gap: figma.$spacing-l;
   box-sizing: border-box;
@@ -390,8 +397,9 @@ app-edit-idea {
 
 .idea_content_replies {
   display: flex;
+  flex-shrink: 0;
   width: 100%;
-  min-width: unset;
+  min-width: 0;
   background-color: #FFFFFF;
   border-top: 1px solid #E5ECF2;
   border-left: none;
@@ -536,7 +544,10 @@ app-edit-idea {
 .idea_content {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 0 0 auto;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
   gap: figma.$spacing-m;
 
   .statement {
@@ -545,12 +556,18 @@ app-edit-idea {
     font-style: normal;
     font-weight: 600;
     line-height: 24px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   ::ng-deep .description {
     font-size: figma.$font-size-sm;
     line-height: 1.6;
     color: #475569;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     p, P {
       white-space: pre-line;
       margin-bottom: 12px;
@@ -854,6 +871,21 @@ app-edit-idea {
     z-index: 1000;
     padding: figma.$spacing-sm 0;
     min-width: 180px;
+    max-height: 60dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+
+    @include mixins.mobile {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      top: auto;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      max-height: 65dvh;
+      z-index: 10000;
+      border: 1px solid var(--color-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
 
     .option {
       display: flex;

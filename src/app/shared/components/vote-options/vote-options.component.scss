@@ -22,6 +22,10 @@
     justify-content: space-between;
     min-height: 48px;
 
+    @media (max-width: 600px) {
+      flex-wrap: wrap;
+    }
+
     .radio_text_wrap {
       display: flex;
       align-items: center;
@@ -56,11 +60,32 @@
 
     .checkbox,
     .radio_box {
-      gap: tokens.$spacing-m;
+      gap: 12px;
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
+      flex-direction: row-reverse;
+      flex-wrap: nowrap;
+      height: auto;
+      min-height: 24px;
+    }
+
+    .radio_box {
+      padding-left: 36px;
+
+      .radio {
+        top: 50%;
+        transform: translateY(-50%);
+      }
+    }
+
+    .option_text {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+      line-height: 20px;
+      overflow-wrap: anywhere;
     }
 
     .checkmark,
@@ -138,6 +163,13 @@
     .view_idea_wrap {
       padding-right: tokens.$spacing-m;
       flex-shrink: 0;
+
+      @media (max-width: 600px) {
+        width: 100%;
+        padding: 0 14px 12px;
+        display: flex;
+        justify-content: flex-end;
+      }
     }
   }
 }

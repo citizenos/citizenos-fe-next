@@ -120,7 +120,8 @@ export class TooltipComponent {
     const win = this.document.defaultView;
     if (!win) return;
 
-    if (win.innerWidth <= MOBILE_BREAKPOINT) {
+    const viewportWidth = win.visualViewport?.width ?? win.innerWidth;
+    if (viewportWidth <= MOBILE_BREAKPOINT) {
       this.topPx.set(null);
       this.leftPx.set(null);
       this.arrowLeftPx.set(null);
@@ -151,7 +152,7 @@ export class TooltipComponent {
     }
 
     const triggerCenterX = triggerRect.left + triggerRect.width / 2;
-    const maxLeft = Math.max(VIEWPORT_PADDING, win.innerWidth - tipWidth - VIEWPORT_PADDING);
+    const maxLeft = Math.max(VIEWPORT_PADDING, viewportWidth - tipWidth - VIEWPORT_PADDING);
     const desiredLeft = triggerCenterX - tipWidth / 2;
     const clampedLeft = Math.min(Math.max(VIEWPORT_PADDING, desiredLeft), maxLeft);
 

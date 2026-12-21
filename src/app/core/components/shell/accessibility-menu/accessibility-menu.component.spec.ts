@@ -49,4 +49,14 @@ describe('AccessibilityMenuComponent', () => {
     component.setTextSize('extra_large');
     expect(mockUiState.accessibility().text).toBe('extra_large');
   });
+
+  it('should omit broken accessibility statement link and render contact link (#321)', () => {
+    mockUiState.showAccessibility.set(true);
+    const fixture = TestBed.createComponent(AccessibilityMenuComponent);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent || '';
+    expect(text).not.toContain('COMPONENTS.ACCESSIBILITY.READ_STATEMENT');
+    expect(text).toContain('COMPONENTS.ACCESSIBILITY.CONTACT_US');
+    mockUiState.showAccessibility.set(false);
+  });
 });

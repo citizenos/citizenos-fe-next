@@ -1,6 +1,43 @@
+@use "mixins";
+
+:host {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+
+  @include mixins.mobile {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.row_cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  &:first-child {
+    flex: 5 5 0;
+  }
+
+  &:nth-child(2) {
+    flex: 3 3 0;
+    justify-content: space-between;
+  }
+
+  @include mixins.mobile {
+    width: 100%;
+    flex: initial;
+  }
+}
+
 .invite_info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 
   .via {
     font-size: 13px;
@@ -8,14 +45,116 @@
     font-weight: 600;
     line-height: 16px;
     color: var(--color-argument-info);
+    overflow-wrap: anywhere;
+  }
+}
+
+.profile_image_wrap {
+  display: flex;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.profile_image {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  border-radius: 40px;
+  object-fit: cover;
+}
+
+.profile_image_filler {
+  width: 100%;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cos-initials {
+    font-size: 14px;
+    width: 100%;
+    height: 100%;
   }
 }
 
 .dropdown {
+  position: relative;
+  min-width: 0;
+
+  &:not(.button_dropdown) {
+    flex: 1 1 auto;
+  }
+
+  &.button_dropdown {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--color-text);
+      background: transparent;
+
+      &:hover {
+        background: var(--color-background-hover);
+      }
+    }
+  }
+
+  .selection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surfaces);
+    color: var(--color-text);
+  }
+
   .options {
+    display: none;
     position: absolute;
-    margin-top: 30px;
+    right: 0;
+    top: calc(100% + 4px);
     width: max-content;
-    max-width: max-content;
+    min-width: 160px;
+    max-width: calc(100vw - 48px);
+    background: var(--color-surfaces);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(44, 59, 71, 0.14);
+    z-index: 1000;
+    padding: 4px 0;
+
+    .option {
+      padding: 10px 14px;
+      cursor: pointer;
+      color: var(--color-text);
+
+      &:hover {
+        background: var(--color-background-hover);
+      }
+    }
+  }
+
+  &.dropdown_active {
+    .options {
+      display: flex;
+      flex-direction: column;
+    }
   }
 }

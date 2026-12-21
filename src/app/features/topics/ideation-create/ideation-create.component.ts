@@ -88,6 +88,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   currentStep = signal<IdeationCreateStep>('info');
   imageFile = signal<File | null>(null);
   isLoading = signal(false);
+  isPublishing = signal(false);
   hasChanges = signal(false);
   isEagerlyCreated = signal(false);
   isNew = computed(() => !this.topicModel().status || this.topicModel().status === 'draft');
@@ -558,9 +559,11 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   }
 
   onPublish() {
+    if (this.isPublishing()) return;
     const t = this.topicModel();
     if (!t.id || !t.title?.trim() || !this.ideationModel().question?.trim()) return;
     const isDraft = !t.status || t.status === 'draft';
+    this.isPublishing.set(true);
     this.isLoading.set(true);
     const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
     const payload = this.buildIdeationPayload(t.id, hasId);
@@ -585,7 +588,8 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     ).subscribe({
       next: (savedTopic) => {
         const topicId = savedTopic?.id || t.id;
-        this.topicModel.set({ ...this.topicModel(), ...savedTopic, status: 'ideation' });
+        const publishedTopic = { ...this.topicModel(), ...savedTopic, status: 'ideation' } as Topic;
+        this.topicModel.set(publishedTopic);
         this.isLoading.set(false);
         this.hasChanges.set(false);
         this.addedGroups.set([]);
@@ -595,17 +599,20 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
           isDraft ? 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE' : 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE',
           isDraft ? 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_TITLE' : 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_TITLE'
         );
-        const publishedTopic = this.topicModel() as Topic;
         void this.router.navigate(['/', this.currentLang, 'topics', topicId]).then(() => {
+          this.isPublishing.set(false);
           if (isDraft && !this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) {
             this.dialog.open(TopicInviteDialogComponent, {
               data: { topic: publishedTopic }
             });
           }
+        }, () => {
+          this.isPublishing.set(false);
         });
       },
       error: (err: { error?: { status?: { message?: string } } }) => {
         this.isLoading.set(false);
+        this.isPublishing.set(false);
         const apiMsg = err?.error?.status?.message;
         if (typeof apiMsg === 'string' && apiMsg.trim()) {
           this.notification.showRaw('error', apiMsg);

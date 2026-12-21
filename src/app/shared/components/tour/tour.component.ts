@@ -158,9 +158,11 @@ export class TourComponent implements OnDestroy {
     }
 
     // Keep in viewport
-    if (left < 10) left = 10;
-    if (left + tourRect.width > window.innerWidth - 10) left = window.innerWidth - tourRect.width - 10;
-    if (top < 10) top = 10;
+    const maxLeft = Math.max(8, window.innerWidth - tourRect.width - 8);
+    const maxTop = Math.max(8, window.innerHeight - tourRect.height - 8);
+    left = Math.min(Math.max(8, left), maxLeft);
+    top = Math.min(Math.max(8, top), maxTop);
+    arrowLeft = Math.min(Math.max(12, arrowLeft), Math.max(12, window.innerWidth - 20));
 
     this.renderer.setStyle(tourBox, 'top', `${top + window.scrollY}px`);
     this.renderer.setStyle(tourBox, 'left', `${left + window.scrollX}px`);

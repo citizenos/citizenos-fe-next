@@ -68,6 +68,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
   currentStep = signal<VoteCreateStep>('info');
   isLoading = signal(false);
+  isPublishing = signal(false);
   hasChanges = signal(false);
   isEagerlyCreated = signal(false);
   showHelp = signal(false);
@@ -442,8 +443,10 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
   }
 
   onPublish() {
+    if (this.isPublishing()) return;
     const t = this.topicModel();
     if (!t.id || !t.title?.trim() || !this.isVoteValid()) return;
+    this.isPublishing.set(true);
     this.isLoading.set(true);
 
     const currentVote = this.voteModel();
@@ -472,17 +475,22 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
         this.notification.showRaw('success', 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
         if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) {
-          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]);
+          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]).finally(() => {
+            this.isPublishing.set(false);
+          });
           return;
         }
         this.dialog.open(TopicInviteDialogComponent, {
           data: { topic: savedTopic }
         }).afterClosed().subscribe(() => {
-          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]);
+          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]).finally(() => {
+            this.isPublishing.set(false);
+          });
         });
       },
       error: () => {
         this.isLoading.set(false);
+        this.isPublishing.set(false);
         this.notification.error('VIEWS.TOPIC_CREATE.ERROR_PUBLISH_FAILED');
       }
     });

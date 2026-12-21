@@ -63,10 +63,11 @@
     position: fixed;
     top: auto !important;
     bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 20px !important;
-    right: 20px !important;
+    left: 16px !important;
+    right: 16px !important;
     width: auto;
-    max-width: none;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
     opacity: 0;
 
     &.visible {
@@ -93,7 +94,9 @@
   position: relative;
 
   @media (max-width: 600px) {
-    max-width: none;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
   }
 }
 

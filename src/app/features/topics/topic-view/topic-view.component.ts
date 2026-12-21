@@ -190,6 +190,9 @@ export class TopicViewComponent implements OnInit {
   onResize() {
     if (isPlatformBrowser(this.platformId)) {
       this.wWidth.set(window.innerWidth);
+      if (window.innerWidth <= 1024 && this.tabSelected() && !this.tabTablet()) {
+        this.tabTablet.set(this.tabSelected()!);
+      }
     }
   }
 
@@ -213,6 +216,8 @@ export class TopicViewComponent implements OnInit {
         if (topicId) {
           if (this.topic()?.id !== topicId) {
             this.loading.set(true);
+            this.tabSelected.set(null);
+            this.tabTablet.set('');
           }
           this.topicId = topicId;
           this.navigation.set({
@@ -275,7 +280,7 @@ export class TopicViewComponent implements OnInit {
                 this.selectTab('discussion');
               } else if (fragment && !(fragment === 'discussion' && !discussionTabAvailable)) {
                 this.selectTab(fragment);
-              } else if (!this.tabSelected() || (this.tabSelected() === 'discussion' && !discussionTabAvailable)) {
+              } else if (this.tabSelected() === null || (this.tabSelected() === 'discussion' && !discussionTabAvailable)) {
                 if (topic.status === this.STATUSES.ideation) {
                   this.selectTab('ideation');
                 } else if (topic.status === this.STATUSES.voting) {

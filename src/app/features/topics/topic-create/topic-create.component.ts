@@ -79,6 +79,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
   discussion = signal<DiscussionData>({ question: '', deadline: null });
   imageFile = signal<File | null>(null);
   isLoading = signal(false);
+  isPublishing = signal(false);
   currentStep = signal<TopicCreateStep>('info');
   isCreatedFromGroup = signal(false);
   sourceGroupId = signal<string | null>(null);
@@ -401,9 +402,11 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
   }
 
   publishTopic() {
+    if (this.isPublishing()) return;
     const t = this.topicModel();
     const disc = this.discussion();
     if (!t.title?.trim() || !disc.question?.trim()) return;
+    this.isPublishing.set(true);
     this.isLoading.set(true);
     const isNewOrDraft = t.status === 'draft';
 
@@ -414,7 +417,6 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
 
     topicSave$.pipe(
       switchMap((savedTopic) => {
-        this.topicModel.set(savedTopic);
         const groupsSave$ = this.saveGroups(savedTopic.id!);
         const discId = t.discussionId || savedTopic.discussionId;
         const discSave$: Observable<Discussion | null> = disc.question
@@ -431,11 +433,14 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
       }),
       catchError(() => {
         this.isLoading.set(false);
+        this.isPublishing.set(false);
         this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_PUBLISH_FAILED');
         return of(null);
       })
     ).subscribe((result) => {
       if (!result) return;
+      const savedTopic = result.topic;
+      this.topicModel.set(savedTopic);
       this.isLoading.set(false);
       this.groupsToRemove.set([]);
 
@@ -446,12 +451,15 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
       this.notification.showRaw('success', successMessage);
 
       this.hasChanges.set(false);
-      this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topicModel().id]).then(() => {
+      this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]).then(() => {
+        this.isPublishing.set(false);
         if (isNewOrDraft && !this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) {
           this.dialog.open(TopicInviteDialogComponent, {
-            data: { topic: this.topicModel() }
+            data: { topic: savedTopic }
           });
         }
+      }, () => {
+        this.isPublishing.set(false);
       });
     });
   }

@@ -14,7 +14,7 @@ import { ToggleComponent } from '../../../shared/components/toggle/toggle.compon
 import { DropdownComponent } from '../../../shared/components/dropdown/dropdown.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
 import { TermsLinksComponent } from '../../../shared/components/terms-links/terms-links.component';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, take } from 'rxjs';
 import { ActivatedRoute, PRIMARY_OUTLET, Router, RouterLink } from '@angular/router';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -265,7 +265,23 @@ export class ProfileComponent implements OnInit {
     this.topicNotificationService.setParam('search', this.topicSearch());
   }
 
-  toggleTopicNotifications(topic: { topicId: string, allowNotifications: boolean }) {
+  openTopicNotificationSettings(topic: { topicId: string }) {
+    import('../../topics/topic-view/components/topic-notification-settings/topic-notification-settings.component').then(m => {
+      const ref = this.dialog.open(m.TopicNotificationSettingsComponent, {
+        data: { topicId: topic.topicId }
+      });
+      ref?.afterClosed?.().pipe(take(1)).subscribe((saved) => {
+        if (saved) {
+          this.topicNotificationService.reload?.();
+        }
+      });
+    });
+  }
+
+  toggleTopicNotifications(topic: { topicId: string, allowNotifications: boolean }, nextValue?: boolean) {
+    if (typeof nextValue === 'boolean') {
+      topic.allowNotifications = nextValue;
+    }
     if (!topic.allowNotifications) {
       const removeDialog = this.dialog.open(ConfirmDialogComponent, {
         data: {
@@ -279,7 +295,9 @@ export class ProfileComponent implements OnInit {
 
       removeDialog.afterClosed().subscribe((result) => {
         if (result === true) {
-          this.topicNotificationService.delete(topic.topicId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+          this.topicNotificationService.delete(topic.topicId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.topicNotificationService.reload?.();
+          });
         } else {
           topic.allowNotifications = true;
         }
@@ -287,7 +305,9 @@ export class ProfileComponent implements OnInit {
     } else {
       this.topicNotificationService.update(topic.topicId, {
         allowNotifications: true
-      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.topicNotificationService.reload?.();
+      });
     }
   }
 

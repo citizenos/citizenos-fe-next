@@ -62,7 +62,8 @@ describe('ProfileComponent', () => {
       loadPage: vi.fn(),
       doOrder: vi.fn(),
       update: vi.fn().mockReturnValue(of({})),
-      delete: vi.fn().mockReturnValue(of({}))
+      delete: vi.fn().mockReturnValue(of({})),
+      reload: vi.fn()
     };
 
     mockConfigStore = {
@@ -225,6 +226,29 @@ describe('ProfileComponent', () => {
     afterClosedSubject.next(true);
     
     expect((mockTopicNotificationService as { delete: Mock }).delete).toHaveBeenCalledWith('123');
+    expect((mockTopicNotificationService as { reload: Mock }).reload).toHaveBeenCalled();
+  });
+
+  it('should update allowNotifications from toggleClick event and reload on update (#239)', () => {
+    const mockTopic = { topicId: '123', allowNotifications: false };
+    component.toggleTopicNotifications(mockTopic, true);
+    expect(mockTopic.allowNotifications).toBe(true);
+    expect((mockTopicNotificationService as { update: Mock }).update).toHaveBeenCalledWith('123', { allowNotifications: true });
+    expect((mockTopicNotificationService as { reload: Mock }).reload).toHaveBeenCalled();
+  });
+
+  it('should open TopicNotificationSettingsComponent and reload when closed with true (#239)', async () => {
+    const afterClosed$ = of(true);
+    (mockDialogService as { open: Mock }).open.mockReturnValue({ afterClosed: () => afterClosed$ });
+
+    component.openTopicNotificationSettings({ topicId: 't-notif-1' });
+    await vi.waitFor(() => {
+      expect((mockDialogService as { open: Mock }).open).toHaveBeenCalledWith(
+        expect.any(Function),
+        { data: { topicId: 't-notif-1' } }
+      );
+    });
+    expect((mockTopicNotificationService as { reload: Mock }).reload).toHaveBeenCalled();
   });
 
   it('should call store.logout and navigate to language root when logout button is clicked', async () => {

@@ -63,7 +63,8 @@ export class TopicDiscussionComponent {
   private platformId = inject(PLATFORM_ID);
   private doc = inject(DOCUMENT);
 
-  private scrolledToArgument = false;
+  private lastScrolledArgumentId: string | null = null;
+  private queryParams = toSignal(this.route.queryParams, { initialValue: this.route.snapshot.queryParams });
 
   showPostForm = signal(false);
 
@@ -211,10 +212,10 @@ export class TopicDiscussionComponent {
   constructor() {
     effect(() => {
       const args = this.arguments();
-      const params = this.route.snapshot.queryParams;
-      const argumentId = params['argumentId'];
-      if (args.length > 0 && argumentId && !this.scrolledToArgument && isPlatformBrowser(this.platformId)) {
-        this.scrolledToArgument = true;
+      const params = this.queryParams();
+      const argumentId = params?.['argumentId'];
+      if (args.length > 0 && argumentId && argumentId !== this.lastScrolledArgumentId && isPlatformBrowser(this.platformId)) {
+        this.lastScrolledArgumentId = argumentId;
         timer(100).pipe(take(1)).subscribe(() => this.goToArgument(argumentId));
       }
     });

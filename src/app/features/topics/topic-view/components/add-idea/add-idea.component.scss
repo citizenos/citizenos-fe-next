@@ -72,8 +72,10 @@
   justify-content: space-between;
   background-color: tokens.$color-bg-surface;
   border-radius: tokens.$border-radius-lg tokens.$border-radius-lg 0 0;
-  max-width: 872px;
+  max-width: min(872px, 100vw);
   width: calc(100% - 567px);
+  box-sizing: border-box;
+  overflow-x: hidden;
   padding: tokens.$spacing-m;
   z-index: 99999;
   position: fixed;
@@ -90,13 +92,15 @@
     right: 0;
     gap: tokens.$spacing-sm;
     z-index: 9999999;
-    max-width: 100%;
+    max-width: 100vw;
     width: 100%;
-    max-height: 85vh;
+    max-height: 85dvh;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   @include mixins.mobile {
-    max-height: 85vh;
+    max-height: 85dvh;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   #buttons_row {
@@ -177,6 +181,9 @@
   flex-direction: column;
   gap: tokens.$spacing-m;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 
   .form_header {
     span {
@@ -236,6 +243,15 @@
     display: flex;
     gap: tokens.$spacing-m;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #idea_description_wrap {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   &.expanded {
@@ -260,11 +276,7 @@
 }
 
 #image_upload_input {
-  width: 1px;
-  height: 1px;
-  visibility: hidden;
-  padding: 0;
-  margin: 0;
+  display: none !important;
 }
 
 .idea_images_wrap {
@@ -312,6 +324,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
 
   .form_header_title {
     display: flex;
@@ -322,7 +336,10 @@
 #anonymous_info_wrap {
   display: flex;
   flex-direction: row;
-  width: max-content;
+  width: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  box-sizing: border-box;
   justify-content: right;
   padding: tokens.$spacing-sm 28px tokens.$spacing-sm 12px;
   gap: tokens.$spacing-sm;

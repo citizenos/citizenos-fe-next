@@ -1,5 +1,18 @@
 @use "mixins";
 
+:host {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+
+  @include mixins.mobile {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .name, .level, .actions {
   display: flex;
   @include mixins.mobile { gap: 8px; justify-content: flex-start; width: 100%; }
@@ -7,6 +20,7 @@
 
 .name {
   flex: 5 5 0;
+  min-width: 0;
   text-align: start;
   justify-content: flex-start;
   flex-direction: row;
@@ -18,17 +32,65 @@
   flex: 3 3 0;
   justify-content: center;
   align-items: center;
+  gap: 8px;
 
   .level_heading, .dropdown {
     flex: 2 2 0;
+    position: relative;
+    min-width: 0;
 
-    &.button_dropdown { align-items: flex-end; }
+    &.button_dropdown {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .selection {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      min-height: 40px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-surfaces);
+      color: var(--color-text);
+      cursor: pointer;
+    }
 
     .options {
-      position: fixed;
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
       width: max-content;
-      min-width: max-content;
-      max-width: max-content;
+      min-width: 160px;
+      max-width: calc(100vw - 48px);
+      background: var(--color-surfaces);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(44, 59, 71, 0.14);
+      z-index: 1000;
+      padding: 4px 0;
+
+      .option {
+        padding: 10px 14px;
+        cursor: pointer;
+        color: var(--color-text);
+
+        &:hover {
+          background: var(--color-background-hover);
+        }
+      }
+    }
+
+    &.dropdown_active {
+      .options {
+        display: flex;
+        flex-direction: column;
+      }
     }
   }
 
@@ -38,15 +100,41 @@
     display: flex;
   }
 
-  button { flex: 1 1 0; }
+  .button_dropdown button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--color-text);
+    background: transparent;
+
+    &:hover {
+      background: var(--color-background-hover);
+    }
+  }
 
   @include mixins.mobile {
+    display: flex;
+    flex-direction: row;
     width: 100%;
     justify-content: space-between;
+    align-items: center;
     flex: initial;
     gap: 8px;
 
-    button { flex: initial; width: 32px; }
+    .dropdown:not(.button_dropdown) {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .button_dropdown {
+      flex: 0 0 auto;
+    }
   }
 }
 
@@ -55,6 +143,7 @@
   position: relative;
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
 }
 
 .profile_image {

@@ -21,13 +21,18 @@
   gap: 16px;
   position: absolute;
   width: 560px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 24px);
+  box-sizing: border-box;
   /* Shadow/Heavy */
   box-shadow: 0px 8px 20px 0px rgba(220, 231, 240, 0.3),
     0px 12px 16px 0px rgba(50, 85, 112, 0.1);
   pointer-events: auto;
 
   @include mixins.mobile {
-    width: calc(100% - 16px);
+    width: calc(100vw - 16px);
+    padding: 12px;
+    gap: 12px;
   }
 
   &.hidden {
@@ -39,6 +44,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 8px;
     color: var(--color-blue-200);
     
     a {
@@ -83,7 +91,8 @@
     justify-content: space-between;
     text-align: left;
     gap: 8px;
-    max-height: 300px;
+    max-height: calc(100dvh - 180px);
+    min-height: 0;
     overflow-y: auto;
 
     ::ng-deep .title {

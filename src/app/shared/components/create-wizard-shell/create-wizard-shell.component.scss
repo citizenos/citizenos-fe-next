@@ -144,7 +144,7 @@
 
 @media (max-width: 1024px) {
   .wizard-body {
-    padding: 24px 24px calc(80px + env(safe-area-inset-bottom, 0px));
+    padding: 24px 24px calc(108px + env(safe-area-inset-bottom, 0px));
 
     &.has-sidebar {
       flex-direction: column;
@@ -160,7 +160,7 @@
 
   .wizard-sidebar {
     width: 100%;
-    padding-bottom: 24px;
+    padding-bottom: 32px;
   }
 
   .create-header {
@@ -188,7 +188,7 @@
 
 @media (max-width: 768px) {
   .wizard-body {
-    padding: 16px 16px calc(80px + env(safe-area-inset-bottom, 0px));
+    padding: 16px 16px calc(108px + env(safe-area-inset-bottom, 0px));
   }
 
   .create-header {
@@ -202,7 +202,7 @@
 
 @media (max-width: 560px) {
   .wizard-body {
-    padding: 12px 12px calc(80px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 12px calc(108px + env(safe-area-inset-bottom, 0px));
   }
 
   .create-header {

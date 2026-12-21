@@ -85,7 +85,10 @@ import { DIALOG_DATA, DialogCloseDirective } from '../../../../../shared/dialog'
   styles: [`
     .modals-base {
       padding: 0;
-      max-width: 600px;
+      width: 100%;
+      max-width: min(600px, calc(100vw - 32px));
+      box-sizing: border-box;
+      overflow-x: hidden;
       background: white;
       border-radius: 4px;
     }
@@ -132,6 +135,8 @@ import { DIALOG_DATA, DialogCloseDirective } from '../../../../../shared/dialog'
           display: flex;
           flex-direction: column;
           gap: 16px;
+          min-width: 0;
+          overflow-wrap: anywhere;
 
           .bold-text {
             font-size: 16px;

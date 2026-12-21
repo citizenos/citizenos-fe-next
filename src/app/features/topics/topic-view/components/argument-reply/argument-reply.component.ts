@@ -1,8 +1,7 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { Component, input, output, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take } from 'rxjs';
 
 import { Argument } from '../../../../../core/interfaces/discussion';
@@ -24,11 +23,10 @@ export class ArgumentReplyComponent {
   topicId = input.required<string>();
   discussionId = input<string>('');
   showReplyChange = output<boolean>();
+  replyAdded = output<string>();
 
   private argumentService = inject(TopicArgumentService);
   private notification = inject(NotificationService);
-  private router = inject(Router);
-  private translate = inject(TranslateService);
   userStore = inject(UserStore);
 
   replyText = signal('');
@@ -63,11 +61,7 @@ export class ArgumentReplyComponent {
       next: (reply) => {
         this.isSubmitting.set(false);
         this.argumentService.reload();
-        const lang = this.translate.currentLang() || 'en';
-        this.router.navigate(['/', lang, 'topics', this.topicId()], {
-          queryParams: { argumentId: reply.id + '_v0' },
-          fragment: 'discussion'
-        });
+        this.replyAdded.emit(`${reply.id}_v0`);
         this.close();
       },
       error: (res) => {

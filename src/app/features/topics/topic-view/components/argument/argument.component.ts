@@ -200,6 +200,25 @@ export class ArgumentComponent {
     }
   }
 
+  onReplyAdded(replyElementId: string) {
+    this.showReplies.set(true);
+    if (!isPlatformBrowser(this.platformId) || !replyElementId) return;
+
+    const tryScroll = (attempt: number) => {
+      const replyEl = this.doc.getElementById(replyElementId);
+      if (replyEl) {
+        replyEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        replyEl.classList.add('highlight');
+        timer(2000).pipe(take(1)).subscribe(() => replyEl.classList.remove('highlight'));
+        return;
+      }
+      if (attempt < 8) {
+        timer(150).pipe(take(1)).subscribe(() => tryScroll(attempt + 1));
+      }
+    };
+    timer(150).pipe(take(1)).subscribe(() => tryScroll(1));
+  }
+
   private scrollTo(argumentEl: HTMLElement) {
     const bodyEl = argumentEl.querySelector('.argument_body');
     if (bodyEl) {

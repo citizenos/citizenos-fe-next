@@ -5,7 +5,7 @@ import { TopicArgumentService } from '../../../../../core/services/topic-argumen
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { UserStore } from '../../../../../core/state/user.store';
 import { provideTranslateService } from '@ngx-translate/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { Component, signal } from '@angular/core';
 
@@ -79,6 +79,11 @@ describe('ArgumentReplyComponent', () => {
   });
 
   it('should call save with correct data when text is provided', () => {
+    const router = TestBed.inject(Router);
+    const navSpy = vi.spyOn(router, 'navigate');
+    const replyAddedSpy = vi.fn();
+    component.replyAdded.subscribe(replyAddedSpy);
+
     component.replyText.set('This is my reply');
     component.saveReply();
     expect(mockArgumentService.save).toHaveBeenCalledWith(expect.objectContaining({
@@ -88,6 +93,8 @@ describe('ArgumentReplyComponent', () => {
       text: 'This is my reply',
       topicId: 'topic1'
     }));
+    expect(replyAddedSpy).toHaveBeenCalledWith('new-reply-id_v0');
+    expect(navSpy).not.toHaveBeenCalled();
   });
 
   it('should compute parentVersion from edits keys', () => {
