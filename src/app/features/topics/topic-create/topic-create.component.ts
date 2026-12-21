@@ -81,6 +81,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
   isLoading = signal(false);
   currentStep = signal<TopicCreateStep>('info');
   isCreatedFromGroup = signal(false);
+  sourceGroupId = signal<string | null>(null);
   showHelp = signal(false);
   hasChanges = signal(false);
   isEagerlyCreated = signal(false);
@@ -118,6 +119,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
       next: (params) => {
         const grId = params['groupId'];
         if (grId) {
+          this.sourceGroupId.set(grId);
           this.isCreatedFromGroup.set(true);
           this.groupDetailService.loadGroup(grId).subscribe({
             next: (group) => {
@@ -180,7 +182,11 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
         this.isLoading.set(false);
         this.isEagerlyCreated.set(true);
         this.hasChanges.set(true);
-        this.router.navigate([savedTopic.id], { relativeTo: this.route, replaceUrl: true, state: { eagerlyCreated: true } });
+        const grId = this.sourceGroupId();
+        if (grId && savedTopic.id) {
+          this.groupMemberTopicService.addTopic(grId, savedTopic.id, 'read').pipe(take(1), catchError(() => of(null))).subscribe();
+        }
+        this.router.navigate([savedTopic.id], { relativeTo: this.route, replaceUrl: true, queryParamsHandling: 'preserve', state: { eagerlyCreated: true } });
       },
       error: () => {
         this.isLoading.set(false);
@@ -333,7 +339,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     const disc = this.discussion();
 
     if (!t.id || !disc.question) {
-      this.currentStep.set('preview');
+      this.onStepChange('preview');
       return;
     }
 
@@ -345,7 +351,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     save$.pipe(catchError(() => of(null))).subscribe((d) => {
       if (d) this.topicModel.update(current => ({ ...current, discussionId: d.id }));
       this.isLoading.set(false);
-      this.currentStep.set('preview');
+      this.onStepChange('preview');
     });
   }
 
@@ -379,7 +385,13 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
         this.groupsToRemove.set([]);
         this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
-        this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topicModel().id]);
+        const lang = this.translate.currentLang() || 'en';
+        const grId = this.sourceGroupId();
+        if (grId) {
+          this.router.navigate(['/', lang, 'groups', grId]);
+        } else {
+          this.router.navigate(['/', lang, 'topics', this.topicModel().id]);
+        }
       },
       error: () => {
         this.isLoading.set(false);
@@ -395,17 +407,19 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     this.isLoading.set(true);
     const isNewOrDraft = t.status === 'draft';
 
+    const visibility = t.visibility || 'public';
     const topicSave$ = t.id
-      ? this.topicService.patch({ ...t, status: 'inProgress', visibility: 'public' })
-      : this.topicService.save({ ...t, status: 'inProgress', visibility: 'public' });
+      ? this.topicService.patch({ ...t, status: 'inProgress', visibility })
+      : this.topicService.save({ ...t, status: 'inProgress', visibility });
 
     topicSave$.pipe(
       switchMap((savedTopic) => {
         this.topicModel.set(savedTopic);
         const groupsSave$ = this.saveGroups(savedTopic.id!);
+        const discId = t.discussionId || savedTopic.discussionId;
         const discSave$: Observable<Discussion | null> = disc.question
-          ? (savedTopic.discussionId
-              ? this.discussionService.update(savedTopic.id!, savedTopic.discussionId, disc)
+          ? (discId
+              ? this.discussionService.update(savedTopic.id!, discId, disc)
               : this.discussionService.create(savedTopic.id!, disc))
           : of(null);
 

@@ -8,7 +8,7 @@ import { toObservable, rxResource, takeUntilDestroyed } from '@angular/core/rxjs
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { of, switchMap, take, map, catchError, BehaviorSubject, combineLatest, tap, shareReplay } from 'rxjs';
+import { of, switchMap, take, map, catchError, BehaviorSubject, combineLatest, tap, shareReplay, interval } from 'rxjs';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -132,6 +132,19 @@ export class TopicIdeationComponent {
     }
   }
 
+  @HostListener('document:visibilitychange')
+  onVisibilityChange() {
+    this.refreshLiveActivity();
+  }
+
+  private refreshLiveActivity() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (document.visibilityState !== 'visible') return;
+    if (this.safeTopic()?.status !== 'ideation') return;
+    if (this.showAddIdea() || this.dialogService.hasOpenDialog?.()) return;
+    this.refreshTrigger.update(v => v + 1);
+  }
+
   showSearch = signal(false);
   mobileFiltersOpen = signal(false);
   activeMobileFilter = signal<'type' | 'order' | 'participants' | 'age' | 'gender' | 'residence' | null>(null);
@@ -148,7 +161,11 @@ export class TopicIdeationComponent {
   });
   mobileAges = signal<string[]>([]);
 
-  participants$ = toObservable(computed(() => ({ topicId: this.topic?.()?.id, ideationId: this.ideation?.()?.id }))).pipe(
+  participants$ = toObservable(computed(() => ({
+    topicId: this.topic?.()?.id,
+    ideationId: this.ideation?.()?.id,
+    _v: this.refreshTrigger()
+  }))).pipe(
     switchMap(({ topicId, ideationId }) => {
       if (!topicId || !ideationId || !this.ideationService?.participants) return of([] as IdeaVoter[]);
       return this.ideationService.participants({ topicId, ideationId }).pipe(
@@ -279,6 +296,9 @@ export class TopicIdeationComponent {
 
   constructor() {
     this.folders$.pipe(takeUntilDestroyed()).subscribe();
+    if (isPlatformBrowser(this.platformId)) {
+      interval(30000).pipe(takeUntilDestroyed()).subscribe(() => this.refreshLiveActivity());
+    }
 
     combineLatest([
       toObservable(this.safeTopic),

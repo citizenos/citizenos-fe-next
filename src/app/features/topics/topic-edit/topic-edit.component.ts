@@ -203,7 +203,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
           const step = fragment === 'ideation_system' ? 'ideation' : fragment;
           this.onStepChange(step);
         } else if (!this.topicService.canEditDescription(topic) && this.currentStep() === 'info') {
-          this.onStepChange('info');
+          this.currentStep.set(this.topicService.canDelete(topic) ? 'settings' : 'preview');
         }
       },
       error: () => {
@@ -286,7 +286,9 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     ).subscribe(() => {
       this.isLoading.set(false);
       this.groupsToRemove.set([]);
-      this.onStepChange(this.steps()[2].key);
+      const steps = this.steps();
+      const idx = steps.findIndex(s => s.key === 'settings');
+      this.onStepChange(steps[idx + 1]?.key || 'preview');
     });
   }
 
@@ -318,6 +320,11 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
       this.steps.set([
         ...baseSteps,
         { key: 'voting', label: 'VIEWS.VOTE_CREATE.CREATE_TAB_3', icon: 'check' },
+        previewStep
+      ]);
+    } else if (status === this.topicService.STATUSES.followUp || status === this.topicService.STATUSES.closed) {
+      this.steps.set([
+        ...baseSteps,
         previewStep
       ]);
     } else {
@@ -372,7 +379,16 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
         this.topic.set(updated);
         if (this.imageFile()) {
           const path = `/api/users/self/topics/${updated.id}/upload`;
-          return this.uploadService.upload(path, this.imageFile()!);
+          return this.uploadService.upload<{ imageUrl?: string; link?: string; id?: string }>(path, this.imageFile()!).pipe(
+            switchMap((uploaded) => {
+              const imageUrl = uploaded?.imageUrl || uploaded?.link;
+              if (imageUrl) {
+                this.topic.update(current => ({ ...current, imageUrl }));
+              }
+              this.imageFile.set(null);
+              return of(uploaded);
+            })
+          );
         }
         return of(null);
       }),
@@ -394,7 +410,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     const disc = this.discussion();
 
     if (!t.id || !disc.question) {
-      this.currentStep.set('preview');
+      this.onStepChange('preview');
       return;
     }
 
@@ -406,7 +422,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     save$.pipe(catchError(() => of(null))).subscribe((d) => {
       if (d) this.topic.update(current => ({ ...current, discussionId: d.id }));
       this.isLoading.set(false);
-      this.currentStep.set('preview');
+      this.onStepChange('preview');
     });
   }
 
@@ -457,7 +473,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
           sideOps['vote'] = this.voteService.update(voteData).pipe(catchError(() => of(null)));
         } else if (savedTopic.ideationId && idea && Object.keys(idea).length > 0) {
           sideOps['ideation'] = this.ideationService.update(this.buildIdeationUpdatePayload(savedTopic.id)).pipe(catchError(() => of(null)));
-        } else if (disc.question && (!savedTopic.status || [this.topicService.STATUSES.draft, this.topicService.STATUSES.inProgress].includes(savedTopic.status))) {
+        } else if (disc.question && savedTopic.status !== this.topicService.STATUSES.followUp && savedTopic.status !== this.topicService.STATUSES.closed && (!savedTopic.status || [this.topicService.STATUSES.draft, this.topicService.STATUSES.inProgress].includes(savedTopic.status))) {
           const discSave$ = savedTopic.discussionId
             ? this.discussionService.update(savedTopic.id, savedTopic.discussionId, disc)
             : this.discussionService.create(savedTopic.id, disc);
@@ -541,7 +557,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     const t = this.topic();
     const v = this.vote();
     if (!t.id || !t.voteId) {
-      this.currentStep.set('preview');
+      this.onStepChange('preview');
       return;
     }
     this.isLoading.set(true);
@@ -549,11 +565,11 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     this.voteService.update(voteData).pipe(take(1)).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.currentStep.set('preview');
+        this.onStepChange('preview');
       },
       error: () => {
         this.isLoading.set(false);
-        this.currentStep.set('preview');
+        this.onStepChange('preview');
       }
     });
   }

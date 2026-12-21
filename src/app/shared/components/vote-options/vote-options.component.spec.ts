@@ -58,4 +58,13 @@ describe('VoteOptionsComponent', () => {
 
     expect(ideaSpy).toHaveBeenCalledWith(mockOptions[2]);
   });
+
+  it('should emit selectionChange exactly once when inner label is clicked', () => {
+    const emitSpy = vi.spyOn(component.selectionChange, 'emit');
+    const label = fixture.nativeElement.querySelector('.vote_option label') as HTMLElement;
+    label.click();
+
+    expect(emitSpy).toHaveBeenCalledTimes(1);
+    expect(emitSpy).toHaveBeenCalledWith(mockOptions[0]);
+  });
 });

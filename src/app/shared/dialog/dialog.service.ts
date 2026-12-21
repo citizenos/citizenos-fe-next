@@ -91,7 +91,8 @@ export class DialogService {
     return dialogRef;
   }
 
-  hasOpenDialog<T>(component: ComponentType<T>): boolean {
+  hasOpenDialog<T>(component?: ComponentType<T>): boolean {
+    if (!component) return this.openDialogs.length > 0;
     const targetName = (component as unknown as { name: string }).name;
     return this.openDialogs.some((d) => d.component?.name === targetName);
   }

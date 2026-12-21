@@ -45,6 +45,7 @@ import { ActivitiesButtonComponent } from '../../../shared/components/activities
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { CosTabsComponent, TabItem } from '../../../shared/components/tabs/tabs.component';
 import { SeoService } from '../../../core/services/seo.service';
+import { withImageCacheBust } from '../../../core/utils/image-url';
 
 @Component({
   selector: 'cos-group-detail',
@@ -122,6 +123,10 @@ export class GroupDetailComponent {
   sortedLanguages = [...languages].sort((a, b) => a.name.localeCompare(b.name));
 
   isLoggedIn = computed(() => this.userStore.isAuthenticated());
+  groupImageUrl = computed(() => {
+    const g = this.group();
+    return g ? withImageCacheBust(g.imageUrl, g.updatedAt) : '';
+  });
   isAdmin = computed(() => this.group() ? this.groupDetailService.canUpdate(this.group()!) : false);
   canShare = computed(() => {
     const g = this.group();
@@ -393,6 +398,22 @@ export class GroupDetailComponent {
     this.fetchMembers((page - 1) * this.MEMBER_LIMIT);
   }
 
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.showCreateInContent()) {
+      this.showCreateInContent.set(false);
+    }
+  }
+
+  createTopicInGroup(type: 'discussion' | 'ideation' | 'vote') {
+    const groupId = this.groupId();
+    this.showCreateInContent.set(false);
+    const path = type === 'discussion'
+      ? ['/', this.userLang, 'topics', 'create']
+      : ['/', this.userLang, 'topics', type, 'create'];
+    void this.router.navigate(path, { queryParams: { groupId } });
+  }
 
   viewPublicTopics() {
     this.router.navigate(['/', this.userLang, 'public', 'topics']);

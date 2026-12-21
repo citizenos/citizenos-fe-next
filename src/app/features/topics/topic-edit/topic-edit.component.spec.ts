@@ -30,7 +30,7 @@ const mockTopicService = {
   readDescription: vi.fn(),
   canEditDescription: vi.fn().mockReturnValue(true),
   canDelete: vi.fn().mockReturnValue(true),
-  STATUSES: { draft: 'draft', inProgress: 'inProgress', ideation: 'ideation', voting: 'voting' }
+  STATUSES: { draft: 'draft', inProgress: 'inProgress', ideation: 'ideation', voting: 'voting', followUp: 'followUp', closed: 'closed' }
 };
 const mockDialogRef = { afterClosed: () => of(undefined) };
 const mockDialogService = { open: vi.fn().mockReturnValue(mockDialogRef) };
@@ -238,5 +238,28 @@ describe('TopicEditComponent', () => {
       template: '',
       demographicsConfig: {}
     }));
+  });
+
+  it('excludes discussion step for followUp topics and never overwrites status', () => {
+    const followUpTopic = { ...mockTopic, id: 'topic-fu', status: 'followUp', discussionId: 'disc-1' };
+    mockTopicService.get.mockReturnValue(of(followUpTopic));
+    mockTopicService.canEditDescription.mockReturnValue(false);
+    mockTopicService.canDelete.mockReturnValue(true);
+
+    component.ngOnInit();
+
+    expect(component.steps().some(s => s.key === 'discussion')).toBe(false);
+    expect(component.currentStep()).toBe('settings');
+  });
+
+  it('transitionToPreview loads latest description via readDescription', () => {
+    mockTopicService.readDescription.mockReturnValue(of({ description: '<p>Updated</p>' }));
+    component.topic.set({ ...mockTopic, id: 'topic-1' } as unknown as Topic);
+    component.discussion.set({ question: '', deadline: null });
+
+    component.transitionToPreview();
+
+    expect(mockTopicService.readDescription).toHaveBeenCalledWith('topic-1');
+    expect(component.currentStep()).toBe('preview');
   });
 });

@@ -1,4 +1,4 @@
-import { Component, signal, ViewChild, ElementRef, AfterViewInit, OnDestroy, inject, ChangeDetectionStrategy, model } from '@angular/core';
+import { Component, signal, ViewChild, ElementRef, AfterViewInit, OnDestroy, inject, ChangeDetectionStrategy, model, effect } from '@angular/core';
 import { NgClass, UpperCasePipe } from '@angular/common';
 import { TranslateDirective } from '@ngx-translate/core';
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -6,6 +6,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { timer, take } from 'rxjs';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { sanitizeHtml } from '../../../../../core/utils/sanitize-html';
+import { withImageCacheBust } from '../../../../../core/utils/image-url';
 
 @Component({
   selector: 'app-topic-content',
@@ -28,22 +29,30 @@ export class TopicContentComponent implements AfterViewInit, OnDestroy {
 
   private resizeObserver?: ResizeObserver;
 
+  constructor() {
+    effect(() => {
+      this.topic();
+      queueMicrotask(() => this.checkReadMore());
+    });
+  }
+
+  private checkReadMore() {
+    const el = this.topicTextEl?.nativeElement;
+    if (!el) return;
+    this.readMoreButton.set(el.scrollHeight > 384);
+  }
+
   ngAfterViewInit() {
     if (this.topicTextEl?.nativeElement) {
-      this.resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.target.scrollHeight >= 320) {
-            this.readMoreButton.set(true);
-          }
-        }
-      });
+      this.resizeObserver = new ResizeObserver(() => this.checkReadMore());
       this.resizeObserver.observe(this.topicTextEl.nativeElement);
-      
-      // Initial check just in case
-      if (this.topicTextEl.nativeElement.scrollHeight >= 320) {
-        this.readMoreButton.set(true);
-      }
+      this.checkReadMore();
     }
+  }
+
+  getTopicImageUrl(): string {
+    const t = this.topic();
+    return withImageCacheBust(t.imageUrl, t.updatedAt);
   }
 
   ngOnDestroy() {

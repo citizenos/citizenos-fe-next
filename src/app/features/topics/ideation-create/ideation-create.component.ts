@@ -22,6 +22,7 @@ import { TopicInvite, TopicInviteUserService } from '../../../core/services/topi
 import { TopicAttachmentService } from '../../../core/services/topic-attachment.service';
 import { TopicMemberGroupService, TopicMemberGroup as TopicServiceMemberGroup } from '../../../core/services/topic-member-group.service';
 import { GroupMemberTopicService } from '../../../core/services/group-member-topic.service';
+import { GroupDetailService } from '../../../core/services/group-detail.service';
 import { TopicMemberGroup } from '../../../shared/components/topic-settings-panel/topic-settings-panel.component';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { TopicInviteDialogComponent } from '../topic-view/components/topic-invite-dialog/topic-invite-dialog.component';
@@ -68,6 +69,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   private topicAttachmentService = inject(TopicAttachmentService);
   private topicMemberGroupService = inject(TopicMemberGroupService);
   private groupMemberTopicService = inject(GroupMemberTopicService);
+  private groupDetailService = inject(GroupDetailService);
   private dialog = inject(DialogService);
   private location = inject(Location);
   private translate = inject(TranslateService);
@@ -117,6 +119,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
 
   addedGroups = signal<TopicMemberGroup[]>([]);
   groupsToRemove = signal<TopicMemberGroup[]>([]);
+  sourceGroupId = signal<string | null>(null);
 
   private membersResource = rxResource<TopicMemberUser[], string | undefined>({
     params: () => this.topicModel().id,
@@ -171,6 +174,22 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
 
   ngOnInit() {
     const topicId = this.route.snapshot.params['topicId'];
+    this.route.queryParams?.pipe(take(1)).subscribe({
+      next: (params) => {
+        const grId = params['groupId'];
+        if (grId) {
+          this.sourceGroupId.set(grId);
+          this.groupDetailService.loadGroup(grId).pipe(take(1), catchError(() => of(null))).subscribe({
+            next: (group) => {
+              if (group) {
+                this.onGroupsAdded([{ ...group, level: 'read' }]);
+                this.onTopicUpdate({ visibility: 'private' });
+              }
+            }
+          });
+        }
+      }
+    });
     if (topicId) {
       const isEager = history.state?.eagerlyCreated === true;
       this.isEagerlyCreated.set(isEager);
@@ -237,7 +256,12 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
         this.isLoading.set(false);
         this.isEagerlyCreated.set(true);
         this.hasChanges.set(true);
-        this.router.navigate([this.topicModel().id], { relativeTo: this.route, replaceUrl: true, state: { eagerlyCreated: true } });
+        const createdId = this.topicModel().id;
+        const grId = this.sourceGroupId();
+        if (grId && createdId) {
+          this.groupMemberTopicService.addTopic(grId, createdId, 'read').pipe(take(1), catchError(() => of(null))).subscribe();
+        }
+        this.router.navigate([createdId], { relativeTo: this.route, replaceUrl: true, queryParamsHandling: 'preserve', state: { eagerlyCreated: true } });
       },
       error: () => {
         this.isLoading.set(false);
@@ -477,6 +501,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     this.topicService.patch(this.buildTopicPatchPayload()).pipe(
       take(1),
       switchMap((updated) => this.uploadPendingImage(updated?.id || t.id || '')),
+      switchMap(() => this.savePendingGroups(t.id || '')),
       switchMap(() => {
         const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
         const payload = this.buildIdeationPayload(t.id || '', hasId);
@@ -496,7 +521,12 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
           'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_TITLE'
         );
         this.hasChanges.set(false);
-        void this.router.navigate(['/', this.currentLang, 'topics', t.id]);
+        const grId = this.sourceGroupId();
+        if (grId) {
+          void this.router.navigate(['/', this.currentLang, 'groups', grId]);
+        } else {
+          void this.router.navigate(['/', this.currentLang, 'topics', t.id]);
+        }
       },
       error: () => {
         this.isLoading.set(false);

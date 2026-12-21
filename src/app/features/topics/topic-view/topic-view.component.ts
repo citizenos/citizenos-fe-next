@@ -193,6 +193,15 @@ export class TopicViewComponent implements OnInit {
     }
   }
 
+  @HostListener('document:visibilitychange')
+  onVisibilityChange() {
+    if (!isPlatformBrowser(this.platformId) || document.visibilityState !== 'visible') return;
+    if (this.topic()?.status === this.STATUSES.ideation && this.tabSelected() === 'ideation') {
+      this.membersResource?.reload();
+      this.ideationResource?.reload();
+    }
+  }
+
   private topicResource = toSignal(
     combineLatest([
       this.route.params,
@@ -360,6 +369,7 @@ export class TopicViewComponent implements OnInit {
         this.ideaDialogRef.afterClosed().pipe(take(1)).subscribe(() => {
           this.ideaDialogRef = undefined;
           this.ideationResource?.reload();
+          this.membersResource?.reload();
           if (this.router.url.includes(`/ideas/`) || (isPlatformBrowser(this.platformId) && window.location.pathname.includes('/ideas/'))) {
             this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'topics', topicId], {
               fragment: 'ideation',

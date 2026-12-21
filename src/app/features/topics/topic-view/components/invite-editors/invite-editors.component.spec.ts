@@ -188,6 +188,13 @@ describe('InviteEditorsComponent', () => {
     expect(component.invalid()).toHaveLength(1);
   });
 
+  it('flushes corrected valid email from invalid list when calling inviteEditors', () => {
+    component.invalid.set(['fixed@example.com']);
+    component.inviteEditors();
+    expect(component.members().some(m => m.id === 'fixed@example.com')).toBe(true);
+    expect(component.invalid()).toHaveLength(0);
+  });
+
   it('totalPages computed from members length', () => {
     expect(component.totalPages()).toBe(0);
     for (let i = 0; i < 11; i++) {

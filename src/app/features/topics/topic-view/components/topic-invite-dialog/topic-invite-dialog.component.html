@@ -60,6 +60,34 @@
               }
             </div>
 
+            @if (invalidEmails().length > 0) {
+              <div class="error_section">
+                <div class="section_header">
+                  <cos-icon name="warning" size="16"></cos-icon>
+                  <span>{{ 'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAILS_HEADER' | translate }}</span>
+                </div>
+                <div class="invalid_emails_list">
+                  @for (email of invalidEmails(); track $index; let i = $index) {
+                    <div class="invalid_email_row">
+                      <input type="text" [value]="email"
+                        [attr.aria-label]="'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAIL' | translate"
+                        (input)="updateInvalidEmail($any($event.target).value, i)"
+                        (blur)="addCorrectedEmail($any($event.target).value, i)"
+                        (keyup.enter)="addCorrectedEmail($any($event.target).value, i)" />
+                      @if (isEmailValid(email)) {
+                        <button type="button" class="confirm_btn" (click)="addCorrectedEmail(email, i)" [attr.aria-label]="'COMPONENTS.TOPIC_INVITE_DIALOG.BTN_SAVE' | translate">
+                          <cos-icon name="check" size="16"></cos-icon>
+                        </button>
+                      }
+                      <button type="button" class="remove_btn" (click)="removeInvalidEmail(i)" [attr.aria-label]="'CONTROL.DELETE' | translate">
+                        <cos-icon name="nav-close" size="16"></cos-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
             @if (selectedMembers().length > 0) {
               <div class="selected_members_wrap">
                 <div class="global_level_select">

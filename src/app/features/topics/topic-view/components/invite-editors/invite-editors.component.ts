@@ -67,6 +67,7 @@ export class InviteEditorsComponent {
   searchResults = signal<EditorMember[]>([]);
   members = signal<EditorMember[]>([]);
   invalid = signal<string[]>([]);
+  isSubmitting = signal(false);
   topicLevel = signal<string>(this.LEVELS[0]);
 
   membersPage = signal(1);
@@ -147,12 +148,23 @@ export class InviteEditorsComponent {
     this.searchResults.set([]);
   }
 
+  isEmailValid(email: string): boolean {
+    return isEmail((email || '').trim());
+  }
+
+  updateInvalidEmail(email: string, index: number) {
+    this.invalid.update(list => list.map((item, i) => i === index ? email : item));
+  }
+
   addCorrectedEmail(email: string, index: number) {
-    if (isEmail(email.trim())) {
-      if (!this.members().find(m => m.id === email.trim())) {
-        this.members.update(list => [...list, { id: email.trim(), name: email.trim(), level: this.topicLevel() }]);
+    const trimmed = (email || '').trim();
+    if (isEmail(trimmed)) {
+      if (!this.members().find(m => m.id === trimmed)) {
+        this.members.update(list => [...list, { id: trimmed, name: trimmed, level: this.topicLevel() }]);
       }
       this.invalid.update(list => list.filter((_, i) => i !== index));
+    } else {
+      this.updateInvalidEmail(email, index);
     }
   }
 
@@ -188,9 +200,34 @@ export class InviteEditorsComponent {
   }
 
   inviteEditors() {
-    const members = this.members();
-    if (!members.length) return;
+    if (this.isSubmitting()) return;
 
+    // Flush valid emails sitting in invalid list or search box
+    const remainingInvalid: string[] = [];
+    this.invalid().forEach(raw => {
+      const trimmed = (raw || '').trim();
+      if (isEmail(trimmed)) {
+        if (!this.members().find(m => m.id === trimmed)) {
+          this.members.update(list => [...list, { id: trimmed, name: trimmed, level: this.topicLevel() }]);
+        }
+      } else if (trimmed) {
+        remainingInvalid.push(raw);
+      }
+    });
+    this.invalid.set(remainingInvalid);
+    if (this.searchString().trim()) {
+      this.addFromInput();
+    }
+
+    const members = this.members();
+    if (!members.length) {
+      if (this.invalid().length) {
+        this.notificationService.error('COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAILS_HEADER');
+      }
+      return;
+    }
+
+    this.isSubmitting.set(true);
     const invites = members.map(m => ({
       userId: m.id,
       inviteMessage: this.inviteMessage() || null,
@@ -199,10 +236,18 @@ export class InviteEditorsComponent {
 
     this.topicInviteUserService.save(this.topic.id, invites).pipe(take(1)).subscribe({
       next: (res) => {
+        this.isSubmitting.set(false);
         this.notificationService.success('COMPONENTS.TOPIC_INVITE_EDITORS.MSG_INVITES_SENT');
         this.dialogRef.close(res);
       },
-      error: (err) => console.error(err)
+      error: (err) => {
+        this.isSubmitting.set(false);
+        console.error(err);
+        const msg = err?.status === 429
+          ? 'MSG_ERROR_TOO_MANY_REQUESTS'
+          : (err?.error?.errors?.[0]?.message || 'MSG_ERROR_INVITE_SEND_FAILED');
+        this.notificationService.error(msg);
+      }
     });
   }
 }

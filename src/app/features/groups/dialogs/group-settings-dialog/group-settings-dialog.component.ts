@@ -88,7 +88,14 @@ export class GroupSettingsDialogComponent {
         if (this.imageFile()) {
           this.groupDetailService.uploadGroupImage(updated.id, this.imageFile()!).pipe(
             take(1)
-          ).subscribe(() => this.dialogRef.close(updated));
+          ).subscribe({
+            next: (res) => {
+              const uploaded = res as { link?: string; imageUrl?: string } | null | undefined;
+              const uploadedUrl = uploaded?.link || uploaded?.imageUrl;
+              this.dialogRef.close({ ...updated, imageUrl: uploadedUrl || updated.imageUrl });
+            },
+            error: (err) => this.errors.set(err?.error?.errors ?? err),
+          });
         } else {
           this.dialogRef.close(updated);
         }
@@ -108,10 +115,14 @@ export class GroupSettingsDialogComponent {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          canvas.width = 320;
-          canvas.height = 320;
-          canvas.getContext('2d')!.drawImage(img, 0, 0, img.width, img.height, 0, 0, 320, 320);
-          const imageUrl = canvas.toDataURL('image/jpeg', 1);
+          const size = 320;
+          canvas.width = size;
+          canvas.height = size;
+          const srcSide = Math.min(img.width, img.height);
+          const sx = (img.width - srcSide) / 2;
+          const sy = (img.height - srcSide) / 2;
+          canvas.getContext('2d')!.drawImage(img, sx, sy, srcSide, srcSide, 0, 0, size, size);
+          const imageUrl = canvas.toDataURL('image/jpeg', 0.92);
           canvas.toBlob(blob => {
             const resized = new File([blob!], 'profileimage.jpg', { type: 'image/jpeg' });
             canvas.remove();

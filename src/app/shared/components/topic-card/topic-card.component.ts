@@ -12,6 +12,7 @@ import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-transl
 import { Topic } from '../../../core/interfaces/topic';
 import { TimeAgoPipe } from '../../pipes/time-ago.pipe';
 import { IconComponent } from '../icon/icon.component';
+import { withImageCacheBust } from '../../../core/utils/image-url';
 
 @Component({
   selector: 'cos-topic-card',
@@ -93,7 +94,7 @@ import { IconComponent } from '../icon/icon.component';
       <div class="image">
         <div class="image_overlay"></div>
         @if (topic().imageUrl) {
-          <img [src]="topic().imageUrl" [alt]="topic().title || ''" loading="lazy">
+          <img [src]="topicImageUrl()" [alt]="topic().title || ''" loading="lazy">
         } @else {
           @if (['inProgress', 'voting', 'ideation', 'followUp'].includes(topic().status)) {
             <div class="no_image" [class.discussion]="topic().status === 'inProgress'" [class.voting]="topic().status === 'voting'" [class.ideation]="topic().status === 'ideation'" [class.follow_up]="topic().status === 'followUp'"></div>
@@ -429,6 +430,8 @@ export class TopicCardComponent {
   remove = output<string>();
 
   private translate = inject(TranslateService);
+
+  topicImageUrl = computed(() => withImageCacheBust(this.topic().imageUrl, this.topic().updatedAt));
 
   topicLink = computed(() => {
     const t = this.topic();

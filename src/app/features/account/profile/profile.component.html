@@ -51,7 +51,7 @@
             </div>
           }
         </div>
-        <input type="file" #imageUpload id="profile_image_input" hidden (change)="fileUpload($event)" />
+        <input type="file" #imageUpload id="profile_image_input" accept="image/jpeg,image/png,image/webp" hidden (change)="fileUpload($event)" />
         <button type="button" class="btn_link blue_link" (click)="triggerUploadImage()">{{ 'VIEWS.ACCOUNT.UPLOAD_AVATAR'
           | translate }}</button>
       </div>

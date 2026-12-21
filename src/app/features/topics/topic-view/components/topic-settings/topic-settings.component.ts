@@ -278,8 +278,9 @@ export class TopicSettingsComponent implements OnInit {
     const t = this.topic();
     const topicUpdate: Partial<Topic> & { endsAt?: string | null } = { ...t };
     
-    // Cleanup as in legacy
+    // Cleanup as in legacy; never send status from settings dialog (#109)
     if (topicUpdate.endsAt) delete topicUpdate.endsAt;
+    delete topicUpdate.status;
 
     let update$ = this.topicService.update(topicUpdate as Topic).pipe(take(1));
 

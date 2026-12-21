@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { map, Observable, from, concatMap, toArray } from 'rxjs';
 import { ConfigStore } from '../state/config.store';
 import { UserStore } from '../state/user.store';
 import { ApiResponse } from '../interfaces/api-response';
@@ -45,11 +45,22 @@ export class TopicInviteUserService {
     }));
   }
 
+  private readonly MAX_INVITES_PER_BATCH = 50;
+
   save(topicId: string, data: Partial<TopicInvite>[]): Observable<unknown> {
-    return this.http.post<ApiResponse<unknown>>(
-      this.getAbsoluteUrlApi(`/topics/${topicId}/invites/users`, true),
-      data, { withCredentials: true }
-    ).pipe(map(res => res.data));
+    const url = this.getAbsoluteUrlApi(`/topics/${topicId}/invites/users`, true);
+    if (data.length <= this.MAX_INVITES_PER_BATCH) {
+      return this.http.post<ApiResponse<unknown>>(url, data, { withCredentials: true })
+        .pipe(map(res => res.data));
+    }
+    const chunks: Partial<TopicInvite>[][] = [];
+    for (let i = 0; i < data.length; i += this.MAX_INVITES_PER_BATCH) {
+      chunks.push(data.slice(i, i + this.MAX_INVITES_PER_BATCH));
+    }
+    return from(chunks).pipe(
+      concatMap(chunk => this.http.post<ApiResponse<unknown>>(url, chunk, { withCredentials: true }).pipe(map(res => res.data))),
+      toArray()
+    );
   }
 
   delete(topicId: string, inviteId: string): Observable<unknown> {

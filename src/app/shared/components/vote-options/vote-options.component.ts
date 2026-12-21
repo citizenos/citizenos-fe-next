@@ -26,6 +26,11 @@ export class VoteOptionsComponent {
     return !!opt.selected;
   }
 
+  onOptionClick(event: Event, opt: VoteOption) {
+    event.preventDefault();
+    this.toggleOption(opt);
+  }
+
   toggleOption(opt: VoteOption) {
     if (!this.disabled() && this.canVote()) {
       this.selectionChange.emit(opt);

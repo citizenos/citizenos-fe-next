@@ -2,7 +2,8 @@ import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy, P
 import { DatePipe, AsyncPipe, Location, isPlatformBrowser } from '@angular/common';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
-import { take, Observable, map, of, catchError } from 'rxjs';
+import { take, Observable, map, of, catchError, interval } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
@@ -109,6 +110,31 @@ export class IdeaDialogComponent implements OnInit {
     }
   }
 
+  @HostListener('document:visibilitychange')
+  onVisibilityChange() {
+    this.refreshLiveDialogActivity();
+  }
+
+  private refreshLiveDialogActivity() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (document.visibilityState !== 'visible') return;
+    if (this.topic().status !== 'ideation') return;
+    if (this.showEdit() || this.showReply()) return;
+    this.loadReplies();
+    this.ideationService.getIdea({
+      topicId: this.topic().id,
+      ideationId: this.ideation().id,
+      ideaId: this.idea().id
+    }).pipe(
+      take(1),
+      catchError(() => of(null))
+    ).subscribe(updated => {
+      if (updated) {
+        this.idea.update(cur => ({ ...cur, ...updated }));
+      }
+    });
+  }
+
   private viewedImageIds = signal(new Set<string>());
   ideas = signal<Idea[]>([]);
   currentIndex = signal(-1);
@@ -123,6 +149,9 @@ export class IdeaDialogComponent implements OnInit {
     }
     this.loadIdeaData(this.data.idea);
     this.loadIdeationIdeas();
+    if (isPlatformBrowser(this.platformId)) {
+      interval(30000).pipe(takeUntilDestroyed()).subscribe(() => this.refreshLiveDialogActivity());
+    }
   }
 
   ngOnInit() {

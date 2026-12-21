@@ -171,10 +171,18 @@ export class ProfileComponent implements OnInit {
     const currentImageFile = this.imageFile();
     if (currentImageFile) {
       try {
-        const res = await firstValueFrom(this.userService.uploadUserImage(currentImageFile)) as { imageUrl: string };
-        params['imageUrl'] = res.imageUrl;
+        const res = await firstValueFrom(this.userService.uploadUserImage(currentImageFile)) as { link?: string; imageUrl?: string };
+        const uploadedUrl = res?.link || res?.imageUrl;
+        if (!uploadedUrl) {
+          this.errors.general = 'ERRORS.GENERAL';
+          return;
+        }
+        params['imageUrl'] = uploadedUrl;
+        this.formModel.update(m => ({ ...m, imageUrl: uploadedUrl }));
       } catch (err) {
         console.error('Image upload failed', err);
+        this.errors.general = 'ERRORS.GENERAL';
+        return;
       }
     }
 
@@ -267,9 +275,16 @@ export class ProfileComponent implements OnInit {
   fileUpload(event: Event) {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0];
-    if (file) {
-      this.uploadedImage.set(file);
+    target.value = '';
+    if (!file) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const maxBytes = 5 * 1024 * 1024;
+    if (!allowedTypes.includes(file.type) || file.size > maxBytes) {
+      this.errors.general = 'ERRORS.GENERAL';
+      return;
     }
+    this.errors.general = undefined;
+    this.uploadedImage.set(file);
   }
 
   updateUserImage(file: File) {

@@ -19,6 +19,7 @@ import { switchMap, take, of, forkJoin, catchError } from 'rxjs';
 import { TopicMemberUser, TopicMemberUserService } from '../../../core/services/topic-member-user.service';
 import { TopicInvite, TopicInviteUserService } from '../../../core/services/topic-invite-user.service';
 import { GroupMemberTopicService } from '../../../core/services/group-member-topic.service';
+import { GroupDetailService } from '../../../core/services/group-detail.service';
 import { TopicMemberGroup } from '../../../shared/components/topic-settings-panel/topic-settings-panel.component';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { TopicInviteDialogComponent } from '../topic-view/components/topic-invite-dialog/topic-invite-dialog.component';
@@ -53,6 +54,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
   private memberUserService = inject(TopicMemberUserService);
   private inviteUserService = inject(TopicInviteUserService);
   private groupMemberTopicService = inject(GroupMemberTopicService);
+  private groupDetailService = inject(GroupDetailService);
   private dialog = inject(DialogService);
   private translate = inject(TranslateService);
   private location = inject(Location);
@@ -104,6 +106,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
   addedGroups = signal<TopicMemberGroup[]>([]);
   groupsToRemove = signal<TopicMemberGroup[]>([]);
+  sourceGroupId = signal<string | null>(null);
 
   private membersResource = rxResource<TopicMemberUser[], string | undefined>({
     params: () => this.topicModel().id,
@@ -125,6 +128,22 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
   ngOnInit() {
     const topicId = this.route.snapshot.params['topicId'];
+    this.route.queryParams?.pipe(take(1)).subscribe({
+      next: (params) => {
+        const grId = params['groupId'];
+        if (grId) {
+          this.sourceGroupId.set(grId);
+          this.groupDetailService.loadGroup(grId).pipe(take(1), catchError(() => of(null))).subscribe({
+            next: (group) => {
+              if (group) {
+                this.onGroupsAdded([{ ...group, level: 'read' }]);
+                this.onTopicUpdate({ visibility: 'private' });
+              }
+            }
+          });
+        }
+      }
+    });
     if (topicId) {
       const isEager = history.state?.eagerlyCreated === true;
       this.isEagerlyCreated.set(isEager);
@@ -199,7 +218,12 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
         this.isLoading.set(false);
         this.isEagerlyCreated.set(true);
         this.hasChanges.set(true);
-        this.router.navigate([savedVote.topicId || this.topicModel().id], { relativeTo: this.route, replaceUrl: true, state: { eagerlyCreated: true } });
+        const createdId = savedVote.topicId || this.topicModel().id;
+        const grId = this.sourceGroupId();
+        if (grId && createdId) {
+          this.groupMemberTopicService.addTopic(grId, createdId, 'read').pipe(take(1), catchError(() => of(null))).subscribe();
+        }
+        this.router.navigate([createdId], { relativeTo: this.route, replaceUrl: true, queryParamsHandling: 'preserve', state: { eagerlyCreated: true } });
       },
       error: () => {
         this.isLoading.set(false);
@@ -354,6 +378,17 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     });
   }
 
+  private savePendingGroups(topicId: string) {
+    const addOps = this.addedGroups().map(g => this.groupMemberTopicService.addTopic(g.id, topicId, g.level || 'read'));
+    const removeOps = this.groupsToRemove().map(g => this.groupMemberTopicService.removeTopicFromGroup(g.id, topicId));
+    if (addOps.length === 0 && removeOps.length === 0) {
+      return of(null);
+    }
+    return forkJoin([...addOps, ...removeOps]).pipe(
+      catchError(() => of(null))
+    );
+  }
+
   saveAsDraft() {
     const t = this.topicModel();
     if (!t.id) return;
@@ -364,6 +399,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
     this.topicService.patch(t).pipe(
       take(1),
+      switchMap(() => this.savePendingGroups(t.id!)),
       switchMap(() => {
         if (!currentVote.id && !trimmedQuestion) {
           return of(null);
@@ -387,9 +423,16 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
           this.voteModel.update(v => ({ ...v, id: savedVote.id }));
         }
         this.isLoading.set(false);
+        this.groupsToRemove.set([]);
         this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
-        this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', t.id]);
+        const lang = this.translate.currentLang() || 'en';
+        const grId = this.sourceGroupId();
+        if (grId) {
+          this.router.navigate(['/', lang, 'groups', grId]);
+        } else {
+          this.router.navigate(['/', lang, 'topics', t.id]);
+        }
       },
       error: () => {
         this.isLoading.set(false);
@@ -419,7 +462,9 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
       take(1),
       switchMap((savedVote) => {
         this.voteModel.update(v => ({ ...v, id: savedVote.id }));
-        return this.topicService.patch({ ...t, status: 'voting' }).pipe(take(1));
+        return this.savePendingGroups(t.id!).pipe(
+          switchMap(() => this.topicService.patch({ ...t, status: 'voting' }).pipe(take(1)))
+        );
       })
     ).subscribe({
       next: (savedTopic) => {

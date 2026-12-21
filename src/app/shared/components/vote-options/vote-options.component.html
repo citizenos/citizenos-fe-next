@@ -8,15 +8,20 @@
            'unchosen': showLockIcon()
          }"
          [attr.disabled]="(!canVote() && !disabled()) ? '' : null"
-         (click)="toggleOption(opt)" (keydown.enter)="toggleOption(opt)" tabindex="0" role="button">
+         (click)="onOptionClick($event, opt)"
+         (keydown.enter)="toggleOption(opt)"
+         (keydown.space)="$event.preventDefault(); toggleOption(opt)"
+         tabindex="0"
+         [attr.role]="maxChoices() === 1 ? 'radio' : 'checkbox'"
+         [attr.aria-checked]="isSelected(opt)">
       <div class="radio_text_wrap">
         <div class="radio_lable_wrap">
           <label [ngClass]="(maxChoices() === 1 && !disabled()) ? 'radio_box' : 'checkbox'">
             <span class="option_text">{{ 'COMPONENTS.TOPIC_VOTE_CAST.LBL_OPTION_' + (opt.value | uppercase) | translate: {default: opt.value} }}</span>
             <input [type]="maxChoices() === 1 ? 'radio' : 'checkbox'" 
+                   tabindex="-1"
                    [disabled]="disabled() || !canVote()" 
-                   [checked]="isSelected(opt)" 
-                   (change)="toggleOption(opt)" />
+                   [checked]="isSelected(opt)" />
             @if (showLockIcon()) {
               <cos-icon name="topic-vote-cast-icon-11-legacy" size="24" class="unchosen_icon"></cos-icon>
             } @else {

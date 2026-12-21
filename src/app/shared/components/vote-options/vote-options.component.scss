@@ -42,13 +42,15 @@
       }
     }
 
-    &.voting:hover {
-      background-color: var(--color-dialog-voting);
-      border-color: var(--color-voting-disabled);
+    @media (hover: hover) and (pointer: fine) {
+      &.voting:hover {
+        background-color: var(--color-dialog-voting);
+        border-color: var(--color-voting-disabled);
 
-      .checkmark,
-      .radio {
-        border-color: var(--color-voting);
+        .checkmark,
+        .radio {
+          border-color: var(--color-voting);
+        }
       }
     }
 
