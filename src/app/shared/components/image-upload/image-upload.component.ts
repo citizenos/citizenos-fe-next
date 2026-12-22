@@ -186,7 +186,7 @@ export class ImageUploadComponent {
         allowedFileTypes: this.allowedTypeLabels
       });
       this.error.set(msg);
-      this.notification.showRaw('error', msg);
+      this.notification.showRaw('error', msg, 0);
       if (this.fileInput) this.fileInput.nativeElement.value = '';
       return;
     }
@@ -196,7 +196,7 @@ export class ImageUploadComponent {
         allowedFileSize: '5MB'
       });
       this.error.set(msg);
-      this.notification.showRaw('error', msg);
+      this.notification.showRaw('error', msg, 0);
       if (this.fileInput) this.fileInput.nativeElement.value = '';
       return;
     }

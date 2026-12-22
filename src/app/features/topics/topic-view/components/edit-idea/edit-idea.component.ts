@@ -451,7 +451,8 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
       } else if (file.size > 5000000) {
         this.notificationService.showRaw(
           'error',
-          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
+          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' }),
+          0
         );
       } else if (this.images().length + this.newImages().length < IMAGE_LIMIT) {
         const reader = new FileReader();

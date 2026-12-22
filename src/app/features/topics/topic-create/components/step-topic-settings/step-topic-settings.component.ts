@@ -16,6 +16,7 @@ import { UserGroupService } from '../../../../../core/services/user-group.servic
         [topic]="topic() | any"
         [groups]="groups() | any"
         [isCreatedFromGroup]="isCreatedFromGroup()"
+        [lockedVisibility]="lockedVisibility()"
         (visibilityChange)="onUpdate({visibility: $event})"
         (categoriesChange)="onUpdate({categories: $event})"
         (countryChange)="onUpdate({country: $event})"
@@ -43,6 +44,7 @@ export class StepTopicSettingsComponent {
     language: null
   });
   isCreatedFromGroup = input<boolean>(false);
+  lockedVisibility = input<'public' | 'private' | null>(null);
   topicUpdate = output<Partial<Topic>>();
   groupsAdded = output<TopicMemberGroup[]>();
   groupRemoved = output<TopicMemberGroup>();

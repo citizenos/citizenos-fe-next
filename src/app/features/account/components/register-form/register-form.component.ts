@@ -1,8 +1,11 @@
 import { Component, inject, signal, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { form, FormRoot, FormField, required, email, minLength, validate } from '@angular/forms/signals';
 import { Router, ActivatedRoute } from '@angular/router';
+import { take } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../../core/state/user.store';
+import { DialogService } from '../../../../shared/dialog';
+import { VerifyEmailDialogComponent } from '../verify-email-dialog/verify-email-dialog.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
@@ -183,6 +186,7 @@ export class RegisterFormComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private userService = inject(UserService);
+  private dialog = inject(DialogService);
   public translate = inject(TranslateService);
   userStore = inject(UserStore);
 
@@ -293,12 +297,22 @@ export class RegisterFormComponent {
       await this.userStore.signup(payload);
       this.registered.emit();
 
-      if (!this.isDialog()) {
-        if (safeRedirect) {
-          window.location.href = safeRedirect;
-        } else {
-          this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'dashboard']);
+      const navigateAfter = () => {
+        if (!this.isDialog()) {
+          if (safeRedirect) {
+            window.location.href = safeRedirect;
+          } else {
+            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'dashboard']);
+          }
         }
+      };
+
+      if (!this.userStore.isAuthenticated() && !this.inviteId()) {
+        this.dialog.open(VerifyEmailDialogComponent, {
+          data: { email: data.email }
+        }).afterClosed().pipe(take(1)).subscribe(() => navigateAfter());
+      } else {
+        navigateAfter();
       }
     } catch {
       this.error.set('Registration failed. Please verify your details and try again.');

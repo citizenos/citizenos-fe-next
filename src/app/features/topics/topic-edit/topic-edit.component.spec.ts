@@ -35,7 +35,7 @@ const mockTopicService = {
 const mockDialogRef = { afterClosed: () => of(undefined) };
 const mockDialogService = { open: vi.fn().mockReturnValue(mockDialogRef) };
 const mockUploadService = { upload: vi.fn() };
-const mockNotificationService = { showRaw: vi.fn() };
+const mockNotificationService = { showRaw: vi.fn(), success: vi.fn(), error: vi.fn() };
 const mockMemberUserService = { loadItems: vi.fn() };
 const mockInviteUserService = { loadItems: vi.fn() };
 const mockDiscussionService = { get: vi.fn(), create: vi.fn(), update: vi.fn() };

@@ -19,7 +19,7 @@
       </svg>
       <div>1</div>
     </div>
-    <div class="section_content_wrap" [class.disabled]="isCreatedFromGroup()">
+    <div class="section_content_wrap">
       <div class="header_wrap">
         <div class="number_wrap mobile_show">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -47,6 +47,7 @@
         <div
           class="radio_wrap"
           [class.active]="visibility() === 'private'"
+          [class.disabled]="isVisibilityOptionDisabled('private')"
           (click)="setVisibility('private')"
           (keydown.enter)="setVisibility('private')"
           tabindex="0"
@@ -55,7 +56,7 @@
           <div class="radio_text_wrap">
             <div class="radio_lable_wrap">
               <label class="radio_box">
-                <input type="radio" [checked]="visibility() === 'private'" name="visibility" value="private" [disabled]="isCreatedFromGroup()">
+                <input type="radio" [checked]="visibility() === 'private'" name="visibility" value="private" [disabled]="isVisibilityOptionDisabled('private')">
                 <span class="radio"></span>
                 <div class="radio_lable" translate="VIEWS.TOPIC_CREATE.SETTINGS_VISIBILITY_PRIVATE"></div>
               </label>
@@ -66,6 +67,7 @@
         <div
           class="radio_wrap"
           [class.active]="visibility() === 'public'"
+          [class.disabled]="isVisibilityOptionDisabled('public')"
           (click)="setVisibility('public')"
           (keydown.enter)="setVisibility('public')"
           tabindex="0"
@@ -74,7 +76,7 @@
           <div class="radio_text_wrap">
             <div class="radio_lable_wrap">
               <label class="radio_box">
-                <input type="radio" [checked]="visibility() === 'public'" name="visibility" value="public" [disabled]="isCreatedFromGroup()">
+                <input type="radio" [checked]="visibility() === 'public'" name="visibility" value="public" [disabled]="isVisibilityOptionDisabled('public')">
                 <span class="radio"></span>
                 <div class="radio_lable" translate="VIEWS.TOPIC_CREATE.SETTINGS_VISIBILITY_PUBLIC"></div>
               </label>
@@ -214,7 +216,9 @@
                 <cos-tooltip
                   [title]="'VIEWS.TOPIC_CREATE.TOOLTIP_GROUP_PERMISSIONS_TITLE' | translate"
                   [description]="'VIEWS.TOPIC_CREATE.TOOLTIP_GROUP_PERMISSIONS_CONTENT' | translate"
-                ></cos-tooltip>
+                >
+                  <div class="content_description" [innerHTML]="'VIEWS.TOPIC_CREATE.TOOLTIP_GROUP_PERMISSIONS_CONTENT_PERMISSIONS_DESC' | translate"></div>
+                </cos-tooltip>
               </div>
               <div class="row_cell mobile_hide" translate="VIEWS.TOPIC_CREATE.HEADING_ACTIONS"></div>
             </div>
@@ -234,7 +238,9 @@
                     <cos-tooltip
                       [title]="'VIEWS.TOPIC_CREATE.TOOLTIP_GROUP_PERMISSIONS_TITLE' | translate"
                       [description]="'VIEWS.TOPIC_CREATE.TOOLTIP_GROUP_PERMISSIONS_CONTENT' | translate"
-                    ></cos-tooltip>
+                    >
+                      <div class="content_description" [innerHTML]="'VIEWS.TOPIC_CREATE.TOOLTIP_GROUP_PERMISSIONS_CONTENT_PERMISSIONS_DESC' | translate"></div>
+                    </cos-tooltip>
                   </div>
 
                   <cos-dropdown class="permission-dropdown">

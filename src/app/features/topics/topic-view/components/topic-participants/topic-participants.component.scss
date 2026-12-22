@@ -201,3 +201,30 @@ app-topic-member-invite {
     gap: 12px;
   }
 }
+
+#footer_buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .bulk_actions_dropdown {
+    position: relative;
+
+    .options {
+      top: auto;
+      bottom: calc(100% + 4px);
+      left: 0;
+      right: auto;
+    }
+
+    .option.remove {
+      color: var(--color-error, #b42318);
+    }
+  }
+
+  .pagination {
+    margin-left: auto;
+  }
+}

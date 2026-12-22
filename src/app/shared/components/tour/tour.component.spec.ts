@@ -61,4 +61,10 @@ describe('TourComponent', () => {
     component.prevItem(new MouseEvent('click'));
     expect(mockTourService.previous).toHaveBeenCalled();
   });
+
+  it('does not include topic search in mobile topic tour step 2 (#26)', () => {
+    const html: string = fixture.nativeElement.innerHTML;
+    expect(html).not.toContain('TOPIC_MOBILE_STEP_2_LBL_SEARCH');
+    expect(html).not.toContain('TOPIC_MOBILE_STEP_2_DESC_SEARCH');
+  });
 });

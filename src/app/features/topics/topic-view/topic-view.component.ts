@@ -256,7 +256,7 @@ export class TopicViewComponent implements OnInit {
               }
 
               // Tour logic
-              if (isPlatformBrowser(this.platformId) && !localStorage.getItem('show-topic-tour')) {
+              if (isPlatformBrowser(this.platformId) && !localStorage.getItem('show-topic-tour') && !this.dialogService.hasOpenDialog()) {
                 this.uiState.onboardingContext.set('topic');
                 this.uiState.showOnboarding.set(true);
                 localStorage.setItem('show-topic-tour', 'true');
@@ -641,8 +641,10 @@ export class TopicViewComponent implements OnInit {
       this.dialogService.open(m.TopicReportReasonComponent, {
         data: {
           report: {
-            moderatedReasonText: topic.report?.moderatedReasonText,
-            moderatedReasonType: topic.report?.moderatedReasonType
+            type: topic.report?.type ?? null,
+            text: topic.report?.text ?? null,
+            moderatedReasonText: topic.report?.moderatedReasonText ?? null,
+            moderatedReasonType: topic.report?.moderatedReasonType ?? null
           }
         }
       });

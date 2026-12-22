@@ -45,16 +45,30 @@ describe('TooltipComponent', () => {
     expect(fixture.nativeElement.querySelector('.tooltip_container').classList.contains('visible')).toBe(false);
   });
 
-  it('should show on mouseenter and hide on mouseleave', () => {
+  it('should show on mouse pointerenter and hide on mouse pointerleave', () => {
     const wrapper: HTMLElement = fixture.nativeElement.querySelector('.tooltip_wrapper');
-    wrapper.dispatchEvent(new MouseEvent('mouseenter'));
+    const enterEvent = new Event('pointerenter');
+    Object.defineProperty(enterEvent, 'pointerType', { value: 'mouse' });
+    wrapper.dispatchEvent(enterEvent);
     fixture.detectChanges();
     expect(component.visible()).toBe(true);
     expect(fixture.nativeElement.querySelector('.tooltip_container').classList.contains('visible')).toBe(true);
 
-    wrapper.dispatchEvent(new MouseEvent('mouseleave'));
+    const leaveEvent = new Event('pointerleave');
+    Object.defineProperty(leaveEvent, 'pointerType', { value: 'mouse' });
+    wrapper.dispatchEvent(leaveEvent);
     fixture.detectChanges();
     expect(component.visible()).toBe(false);
+  });
+
+  it('should stay open on touch tap (touch pointerenter + click) (#229)', () => {
+    const wrapper: HTMLElement = fixture.nativeElement.querySelector('.tooltip_wrapper');
+    const touchEnter = new Event('pointerenter');
+    Object.defineProperty(touchEnter, 'pointerType', { value: 'touch' });
+    wrapper.dispatchEvent(touchEnter);
+    wrapper.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(component.visible()).toBe(true);
   });
 
   it('should show info icon by default', () => {

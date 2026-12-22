@@ -95,12 +95,31 @@
               </div>
               @for (user of pagedUsers(); track user.id) {
                 <div class="row_list">
-                  <app-topic-member-user [member]="user" [topic]="topic" [withEmail]="false"></app-topic-member-user>
+                  <app-topic-member-user [member]="user" [topic]="topic" [withEmail]="false" (memberChanged)="reloadUsers()"></app-topic-member-user>
                 </div>
               }
             </div>
             <div class="line_separator"></div>
             <div id="footer_buttons">
+              @if (canUpdate() && filteredUsers().length) {
+                <div class="dropdown bulk_actions_dropdown" cosDropdown>
+                  <div class="selection" role="button" tabindex="0" [attr.aria-label]="'MODALS.TOPIC_MEMBERS_BTN_BULK_ACTIONS' | translate">
+                    <span>{{ 'MODALS.TOPIC_MEMBERS_BTN_BULK_ACTIONS' | translate }}</span>
+                    <cos-icon name="argument-report-moderate-icon-legacy" size="24"></cos-icon>
+                  </div>
+                  <div class="options">
+                    @for (level of LEVELS; track level) {
+                      <div class="option" (click)="updateAllMemberLevels(level)" (keydown.enter)="updateAllMemberLevels(level)" tabindex="0" role="button">
+                        {{ 'COMPONENTS.TOPIC_INVITE.BULK_OPT_SET_ALL_RIGHTS' | translate:{level: ('TXT_TOPIC_LEVELS_' + level | uppercase | translate)} }}
+                      </div>
+                    }
+                    <div class="line_separator"></div>
+                    <div class="option remove" (click)="removeAllMembers()" (keydown.enter)="removeAllMembers()" tabindex="0" role="button">
+                      {{ 'COMPONENTS.TOPIC_INVITE.BULK_OPT_REMOVE_ALL' | translate }}
+                    </div>
+                  </div>
+                </div>
+              }
               <cos-pagination class="pagination"
                 [totalPages]="userTotalPages()"
                 [page]="userPage()"
@@ -172,6 +191,25 @@
               <div class="line_separator"></div>
             }
             <div id="footer_buttons">
+              @if (canUpdate() && filteredGroups().length) {
+                <div class="dropdown bulk_actions_dropdown" cosDropdown>
+                  <div class="selection" role="button" tabindex="0" [attr.aria-label]="'MODALS.TOPIC_MEMBERS_BTN_BULK_ACTIONS' | translate">
+                    <span>{{ 'MODALS.TOPIC_MEMBERS_BTN_BULK_ACTIONS' | translate }}</span>
+                    <cos-icon name="argument-report-moderate-icon-legacy" size="24"></cos-icon>
+                  </div>
+                  <div class="options">
+                    @for (level of LEVELS; track level) {
+                      <div class="option" (click)="updateAllGroupLevels(level)" (keydown.enter)="updateAllGroupLevels(level)" tabindex="0" role="button">
+                        {{ 'COMPONENTS.TOPIC_INVITE.BULK_OPT_SET_ALL_RIGHTS' | translate:{level: ('TXT_TOPIC_LEVELS_' + level | uppercase | translate)} }}
+                      </div>
+                    }
+                    <div class="line_separator"></div>
+                    <div class="option remove" (click)="removeAllGroups()" (keydown.enter)="removeAllGroups()" tabindex="0" role="button">
+                      {{ 'COMPONENTS.TOPIC_INVITE.BULK_OPT_REMOVE_ALL' | translate }}
+                    </div>
+                  </div>
+                </div>
+              }
               <cos-pagination class="pagination"
                 [totalPages]="groupTotalPages()"
                 [page]="groupPage()"
@@ -225,6 +263,19 @@
             }
             <div class="line_separator"></div>
             <div id="footer_buttons">
+              @if (canUpdate() && filteredInvites().length) {
+                <div class="dropdown bulk_actions_dropdown" cosDropdown>
+                  <div class="selection" role="button" tabindex="0" [attr.aria-label]="'MODALS.TOPIC_MEMBERS_BTN_BULK_ACTIONS' | translate">
+                    <span>{{ 'MODALS.TOPIC_MEMBERS_BTN_BULK_ACTIONS' | translate }}</span>
+                    <cos-icon name="argument-report-moderate-icon-legacy" size="24"></cos-icon>
+                  </div>
+                  <div class="options">
+                    <div class="option remove" (click)="removeAllInvites()" (keydown.enter)="removeAllInvites()" tabindex="0" role="button">
+                      {{ 'COMPONENTS.TOPIC_INVITE.BULK_OPT_REMOVE_ALL' | translate }}
+                    </div>
+                  </div>
+                </div>
+              }
               <cos-pagination class="pagination"
                 [totalPages]="inviteTotalPages()"
                 [page]="invitePage()"

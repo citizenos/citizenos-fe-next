@@ -119,8 +119,19 @@
           .milestone_date {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             color: var(--color-text-muted);
+            font-size: 13px;
+            line-height: 16px;
+            white-space: nowrap;
+
+            cos-icon {
+              flex-shrink: 0;
+            }
+
+            @include mixins.mobile {
+              font-size: 12px;
+            }
           }
 
           .button_dropdown {

@@ -186,10 +186,11 @@ export class TopicSettingsComponent implements OnInit {
   onReminderToggle(enabled: boolean) {
     this.reminder.set(enabled);
     const t = this.topic();
-    if (t.vote && !enabled && t.vote.reminderTime && !t.vote.reminderSent) {
+    const voteId = t.voteId || t.vote?.id;
+    if (voteId && t.vote && !enabled && t.vote.reminderTime && !t.vote.reminderSent) {
       const voteUpdate = {
         topicId: t.id,
-        voteId: t.voteId!,
+        voteId,
         reminderTime: null
       };
 
@@ -204,7 +205,8 @@ export class TopicSettingsComponent implements OnInit {
 
   setVoteReminder(time: { value: number; unit: string }) {
     const t = this.topic();
-    if (t.vote) {
+    const voteId = t.voteId || t.vote?.id;
+    if (voteId && t.vote) {
       const deadline = t.vote.endsAt || new Date();
       const reminderTime = new Date(deadline);
       switch (time.unit) {
@@ -220,7 +222,7 @@ export class TopicSettingsComponent implements OnInit {
       
       const voteUpdate = { 
         topicId: t.id, 
-        voteId: t.voteId!, 
+        voteId, 
         reminderTime 
       };
       
@@ -284,8 +286,9 @@ export class TopicSettingsComponent implements OnInit {
 
     let update$ = this.topicService.update(topicUpdate as Topic).pipe(take(1));
 
-    if (t.vote?.reminderTime && !t.vote.reminderSent && !this.reminder()) {
-      const voteUpdate = { topicId: t.id, voteId: t.voteId!, reminderTime: null };
+    const voteId = t.voteId || t.vote?.id;
+    if (voteId && t.vote?.reminderTime && !t.vote.reminderSent && !this.reminder()) {
+      const voteUpdate = { topicId: t.id, voteId, reminderTime: null };
       update$ = this.topicVoteService.update(voteUpdate).pipe(
         take(1),
         switchMap(() => this.topicService.update(topicUpdate as Topic).pipe(take(1)))

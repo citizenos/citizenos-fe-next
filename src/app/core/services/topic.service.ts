@@ -294,7 +294,7 @@ export class TopicService {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          if (state === 'voting' && !topic.voteId && !topic.vote) {
+          if (state === 'voting' && !topic.voteId && !topic.vote?.id) {
             this.router.navigate(['/topics', topic.id, 'votes', 'create']);
           }
           this.reloadTopic();

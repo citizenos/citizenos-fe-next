@@ -102,6 +102,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
 
   hasChanges = signal(false);
   discussion = signal<DiscussionData>({ question: '', deadline: null });
+  private initialDiscussion = signal<DiscussionData | null>(null);
   ideation = signal<Partial<Ideation>>({});
   vote = signal<Partial<VoteWithOptions>>({});
   imageFile = signal<File | null>(null);
@@ -177,7 +178,11 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
 
         if (topic.discussionId) {
           this.discussionService.get(topicId, topic.discussionId).subscribe({
-            next: (d) => this.discussion.set({ question: d.question, deadline: d.deadline }),
+            next: (d) => {
+              const disc = { question: d.question, deadline: d.deadline };
+              this.discussion.set(disc);
+              this.initialDiscussion.set({ ...disc });
+            },
             error: () => { /* intentionally empty */ }
           });
         }
@@ -409,6 +414,22 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     });
   }
 
+  private getDiscussionUpdatePayload(disc: DiscussionData): DiscussionData | null {
+    const initial = this.initialDiscussion();
+    if (!initial) return disc;
+    const questionChanged = (disc.question ?? '') !== (initial.question ?? '');
+    const currentTime = disc.deadline ? new Date(disc.deadline).getTime() : null;
+    const initialTime = initial.deadline ? new Date(initial.deadline).getTime() : null;
+    const deadlineChanged = currentTime !== initialTime;
+    if (!questionChanged && !deadlineChanged) {
+      return null;
+    }
+    if (questionChanged && !deadlineChanged) {
+      return { question: disc.question };
+    }
+    return disc;
+  }
+
   transitionToPreview() {
     const t = this.topic();
     const disc = this.discussion();
@@ -418,13 +439,30 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
       return;
     }
 
-    this.isLoading.set(true);
-    const save$ = t.discussionId
-      ? this.discussionService.update(t.id, t.discussionId, disc)
-      : this.discussionService.create(t.id, disc);
+    if (t.discussionId) {
+      const payload = this.getDiscussionUpdatePayload(disc);
+      if (!payload) {
+        this.onStepChange('preview');
+        return;
+      }
+      this.isLoading.set(true);
+      this.discussionService.update(t.id, t.discussionId, payload).pipe(catchError(() => of(null))).subscribe((d) => {
+        if (d) {
+          this.topic.update(current => ({ ...current, discussionId: d.id }));
+          this.initialDiscussion.set({ question: d.question, deadline: d.deadline });
+        }
+        this.isLoading.set(false);
+        this.onStepChange('preview');
+      });
+      return;
+    }
 
-    save$.pipe(catchError(() => of(null))).subscribe((d) => {
-      if (d) this.topic.update(current => ({ ...current, discussionId: d.id }));
+    this.isLoading.set(true);
+    this.discussionService.create(t.id, disc).pipe(catchError(() => of(null))).subscribe((d) => {
+      if (d) {
+        this.topic.update(current => ({ ...current, discussionId: d.id }));
+        this.initialDiscussion.set({ question: d.question, deadline: d.deadline });
+      }
       this.isLoading.set(false);
       this.onStepChange('preview');
     });
@@ -439,7 +477,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
       next: (savedTopic) => {
         this.topic.set(savedTopic);
         this.isLoading.set(false);
-        this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
+        this.notification.success('VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
         this.router.navigate(['/', this.currentLang, 'topics', savedTopic.id]);
       },
@@ -478,10 +516,14 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
         } else if (savedTopic.ideationId && idea && Object.keys(idea).length > 0) {
           sideOps['ideation'] = this.ideationService.update(this.buildIdeationUpdatePayload(savedTopic.id)).pipe(catchError(() => of(null)));
         } else if (disc.question && savedTopic.status !== this.topicService.STATUSES.followUp && savedTopic.status !== this.topicService.STATUSES.closed && (!savedTopic.status || [this.topicService.STATUSES.draft, this.topicService.STATUSES.inProgress].includes(savedTopic.status))) {
-          const discSave$ = savedTopic.discussionId
-            ? this.discussionService.update(savedTopic.id, savedTopic.discussionId, disc)
-            : this.discussionService.create(savedTopic.id, disc);
-          sideOps['discussion'] = discSave$.pipe(catchError(() => of(null)));
+          if (savedTopic.discussionId) {
+            const payload = this.getDiscussionUpdatePayload(disc);
+            if (payload) {
+              sideOps['discussion'] = this.discussionService.update(savedTopic.id, savedTopic.discussionId, payload).pipe(catchError(() => of(null)));
+            }
+          } else {
+            sideOps['discussion'] = this.discussionService.create(savedTopic.id, disc).pipe(catchError(() => of(null)));
+          }
         }
 
         return forkJoin(sideOps);
@@ -496,7 +538,7 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
       const savedTopic = (result as { topic?: Topic }).topic ?? result as unknown as Topic;
       this.groupsToRemove.set([]);
       this.isLoading.set(false);
-      this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
+      this.notification.success('VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
       this.hasChanges.set(false);
       if (wasDraft) {
         this.dialog.open(TopicInviteDialogComponent, {

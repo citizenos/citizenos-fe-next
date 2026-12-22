@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { map, Observable, catchError, throwError } from 'rxjs';
 import { UploadService } from './upload.service';
 import { ConfigStore } from '../state/config.store';
 import { UserStore } from '../state/user.store';
@@ -30,9 +30,23 @@ export class GroupDetailService {
   VISIBILITY = { public: 'public', private: 'private' };
 
   loadGroup(groupId: string): Observable<Group> {
+    const isAuth = this.userStore.isAuthenticated();
     const url = this.getAbsoluteUrlApi(`/groups/${groupId}`);
-    return this.http.get<ApiResponse<Group>>(url, { withCredentials: true })
-      .pipe(map(res => res.data!));
+    return this.http.get<ApiResponse<Group>>(url, { withCredentials: true }).pipe(
+      map(res => res.data!),
+      catchError(err => {
+        if (isAuth && (err?.status === 401 || err?.status === 403)) {
+          if (err?.status === 401) {
+            this.userStore.clearAuth();
+          }
+          const publicUrl = `${this.baseUrl}/api/groups/${groupId}`;
+          return this.http.get<ApiResponse<Group>>(publicUrl, { withCredentials: true }).pipe(
+            map(res => res.data!)
+          );
+        }
+        return throwError(() => err);
+      })
+    );
   }
 
   addFavourite(groupId: string): Observable<unknown> {

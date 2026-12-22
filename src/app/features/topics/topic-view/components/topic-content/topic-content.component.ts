@@ -73,6 +73,6 @@ export class TopicContentComponent implements AfterViewInit, OnDestroy {
   }
 
   getSafeHtml(html: string | null): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(html));
+    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(html, { openLinksInNewTab: true }));
   }
 }

@@ -258,7 +258,8 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
       } else if (files[i].size > 5000000) {
         this.notification.showRaw(
           'error',
-          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
+          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' }),
+          0
         );
       } else if (this.images().length + i < this.IMAGE_LIMIT) {
         const file = files[i];

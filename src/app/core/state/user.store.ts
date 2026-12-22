@@ -145,6 +145,10 @@ export const UserStore = signalStore(
         }
       },
 
+      clearAuth() {
+        patchState(store, { user: null, isAuthenticated: false, isLoading: false });
+      },
+
       async deleteAccount() {
         patchState(store, { isLoading: true });
         try {

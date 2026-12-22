@@ -322,8 +322,8 @@
     </div>
   </div>
 
-  <!-- Section 3: Min/Max Choices (only for multiple) -->
-  @if (vote().type === 'multiple') {
+  <!-- Section 3: Min/Max Choices (for multiple and ideation) -->
+  @if (vote().type === 'multiple' || vote().type === 'ideation') {
     <div class="create_content_section">
       <div class="number_wrap mobile_hidden">
         <div>3</div>
@@ -385,7 +385,7 @@
         <path d="M8.71627 12.3388V7.50873C8.71627 6.62723 7.30257 6.62723 7.30257 7.50873V12.3388C7.30257 13.2204 8.71627 13.2204 8.71627 12.3388Z" fill="#EF4025" />
         <path d="M4.06051 10.5208C6.92563 8.90464 9.7907 7.28856 12.6558 5.69076C13.4475 5.24996 12.7311 4.05625 11.9395 4.49708C9.07435 6.11326 6.20929 7.72933 3.3442 9.32714C2.55253 9.76783 3.26886 10.9615 4.06051 10.5208Z" fill="#EF4025" />
       </svg>
-      <div>{{(vote().type === 'multiple') ? 4 : 3}}</div>
+      <div>{{(vote().type === 'multiple' || vote().type === 'ideation') ? 4 : 3}}</div>
     </div>
     <div class="section_content_wrap">
       <div class="header_wrap">
@@ -397,7 +397,7 @@
             <path d="M8.71627 12.3388V7.50873C8.71627 6.62723 7.30257 6.62723 7.30257 7.50873V12.3388C7.30257 13.2204 8.71627 13.2204 8.71627 12.3388Z" fill="#EF4025" />
             <path d="M4.06051 10.5208C6.92563 8.90464 9.7907 7.28856 12.6558 5.69076C13.4475 5.24996 12.7311 4.05625 11.9395 4.49708C9.07435 6.11326 6.20929 7.72933 3.3442 9.32714C2.55253 9.76783 3.26886 10.9615 4.06051 10.5208Z" fill="#EF4025" />
           </svg>
-          <div>{{(vote().type === 'multiple') ? 4 : 3}}</div>
+          <div>{{(vote().type === 'multiple' || vote().type === 'ideation') ? 4 : 3}}</div>
         </div>
         <div class="small_heading" translate="COMPONENTS.TOPIC_VOTE_CREATE.LBL_SET_UP_VOTING_RIGHTS"></div>
         <div class="mobile_hidden" translate="COMPONENTS.TOPIC_VOTE_CREATE.LBL_SET_UP_VOTING_RIGHTS_DESC"></div>
@@ -506,12 +506,12 @@
   <!-- Section 5: Delegation -->
   <div class="create_content_section">
     <div class="number_wrap mobile_hidden">
-      <div>{{(vote().type === 'multiple') ? 5 : 4}}</div>
+      <div>{{(vote().type === 'multiple' || vote().type === 'ideation') ? 5 : 4}}</div>
     </div>
     <div class="section_content_wrap">
       <div class="header_wrap">
         <div class="number_wrap mobile_show">
-          <div>{{(vote().type === 'multiple') ? 5 : 4}}</div>
+          <div>{{(vote().type === 'multiple' || vote().type === 'ideation') ? 5 : 4}}</div>
         </div>
         <div class="small_heading" translate="COMPONENTS.TOPIC_VOTE_CREATE.LBL_VOTE_DELEGATION"></div>
         <div class="mobile_hidden" translate="COMPONENTS.TOPIC_VOTE_CREATE.LBL_VOTE_DELEGATION_DESC"></div>
@@ -538,12 +538,12 @@
   <!-- Section 6: Deadline -->
   <div class="create_content_section">
     <div class="number_wrap mobile_hidden">
-      <div>{{(vote().type === 'multiple') ? 6 : 5}}</div>
+      <div>{{(vote().type === 'multiple' || vote().type === 'ideation') ? 6 : 5}}</div>
     </div>
     <div class="section_content_wrap">
       <div class="header_wrap">
         <div class="number_wrap mobile_show">
-          <div>{{(vote().type === 'multiple') ? 6 : 5}}</div>
+          <div>{{(vote().type === 'multiple' || vote().type === 'ideation') ? 6 : 5}}</div>
         </div>
         <div class="small_heading" translate="COMPONENTS.TOPIC_VOTE_CREATE.LBL_DEADLINE"></div>
         <div class="mobile_hidden" translate="COMPONENTS.TOPIC_VOTE_CREATE.LBL_DEADLINE_DESC"></div>

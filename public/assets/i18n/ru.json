@@ -1533,6 +1533,8 @@
     "TOPIC_REPORT_REPORTID_RESOLVE_BTN_YES": "Да, пометить как разрешеннoе",
     "TOPIC_REPORT_REASON_HEADING": "Почему эта тема скрыта?",
     "TOPIC_REPORT_REASON_DESCRIPTION": "Модератор решил скрыть этот контент. Вы можете просмотреть причину ниже.",
+    "TOPIC_REPORT_DETAILS_HEADING": "Почему на эту тему поступила жалоба?",
+    "TOPIC_REPORT_DETAILS_DESCRIPTION": "Пользователь пожаловался на эту тему. Она ещё не скрыта. Вы можете ознакомиться с причиной ниже.",
     "TOPIC_ARGUMENT_REPORT_HEADING": "Сообщить о неуместном аргументе",
     "TOPIC_ARGUMENT_REPORT_DESCRIPTION": "Аргумент от участника {{usersFullName}}",
     "TOPIC_ARGUMENT_REPORT_LABEL_REASON": "Причина жалобы",
@@ -3615,5 +3617,7 @@
   "MDEDITOR_TOOLTIP_PREVIEW": "Предварительный просмотр",
   "MDEDITOR_TOOLTIP_WRITE": "Ввод текста",
   "MSG_SUCCESS_EMAIL_VERIFIED": "Ваш адрес электронной почты подтвержден!",
-  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Не удалось подтвердить адрес электронной почты или ссылка устарела."
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Не удалось подтвердить адрес электронной почты или ссылка устарела.",
+  "MSG_ERROR_MODERATION_FAILED": "Не удалось модерировать контент. Пожалуйста, попробуйте ещё раз.",
+  "MSG_ERROR_MODERATION_WRONG_ACCOUNT": "Вы вошли в другую учётную запись, отличную от той, которой разрешено модерировать этот контент. Пожалуйста, переключите учётную запись и попробуйте снова."
 }

@@ -13,6 +13,8 @@ import { TopicService } from '../../../core/services/topic.service';
 import { ButtonComponent } from '../button/button.component';
 import { VoteOptionsComponent } from '../vote-options/vote-options.component';
 import { withImageCacheBust } from '../../../core/utils/image-url';
+import { DialogService } from '../../dialog/dialog.service';
+import { VoteOption } from '../../../core/interfaces/vote';
 
 @Component({
   selector: 'cos-topic-preview',
@@ -62,7 +64,7 @@ import { withImageCacheBust } from '../../../core/utils/image-url';
           }
           
           @if (t.description) {
-            <div class="topic_content" [innerHTML]="t.description | safeHtml"></div>
+            <div class="topic_content" [innerHTML]="t.description | safeHtml: true"></div>
           }
 
           @if (readMoreButton()) {
@@ -245,7 +247,7 @@ import { withImageCacheBust } from '../../../core/utils/image-url';
             </div>
           </div>
           <div class="vote_content">
-            @if (v.maxChoices === 1) {
+            @if ((v.maxChoices ?? 1) === 1) {
               <div class="vote_info">
                 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="24" cy="24" r="24" fill="#98DAA2" />
@@ -271,7 +273,13 @@ import { withImageCacheBust } from '../../../core/utils/image-url';
                 <span>{{ 'VIEWS.VOTE_CREATE.TXT_YOU_CAN_CHOOSE_OPTIONS' | translate: {range: (v.maxChoices !== v.minChoices) ? (v.minChoices + '-' + v.maxChoices) : v.maxChoices} }}</span>
               </div>
             }
-            <cos-vote-options [options]="v.options || []" [maxChoices]="v.maxChoices || 1" [disabled]="true"></cos-vote-options>
+            <cos-vote-options
+              [options]="v.options || []"
+              [maxChoices]="v.maxChoices || 1"
+              [disabled]="true"
+              [isPreview]="true"
+              (viewIdea)="viewIdea($event)"
+            ></cos-vote-options>
             <div class="line_separator vote"></div>
             <div class="vote_buttons_wrap">
               @if (v.delegationIsAllowed) {
@@ -677,6 +685,7 @@ import { withImageCacheBust } from '../../../core/utils/image-url';
 })
 export class TopicPreviewComponent implements OnDestroy {
   topicService = inject(TopicService);
+  private dialogService = inject(DialogService);
 
   topic = model.required<Partial<Topic>>();
   topicGroups = model<TopicMemberGroup[]>([]);
@@ -741,5 +750,19 @@ export class TopicPreviewComponent implements OnDestroy {
 
   toggleReadMore() {
     this.readMore.update(val => !val);
+  }
+
+  viewIdea(option: VoteOption) {
+    const t = this.topic();
+    if (!t.id || !t.ideationId || !option.ideaId) return;
+    import('../../../features/topics/topic-view/components/idea-dialog/idea-dialog.component').then(m => {
+      this.dialogService.open(m.IdeaDialogComponent, {
+        data: {
+          topicId: t.id,
+          ideationId: t.ideationId,
+          ideaId: option.ideaId
+        }
+      });
+    });
   }
 }

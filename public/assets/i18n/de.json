@@ -1533,6 +1533,8 @@
     "TOPIC_REPORT_REPORTID_RESOLVE_BTN_YES": "Ja, als gelöst markieren",
     "TOPIC_REPORT_REASON_HEADING": "Warum ist dieses Thema ausgeblendet?",
     "TOPIC_REPORT_REASON_DESCRIPTION": "Ein Moderator hat diesen Inhalt ausgeblendet. Sie können den Grund unten überprüfen.",
+    "TOPIC_REPORT_DETAILS_HEADING": "Warum wurde dieses Thema gemeldet?",
+    "TOPIC_REPORT_DETAILS_DESCRIPTION": "Ein Benutzer hat dieses Thema gemeldet. Es wurde noch nicht ausgeblendet. Sie können den Grund unten überprüfen.",
     "TOPIC_ARGUMENT_REPORT_HEADING": "Argument melden",
     "TOPIC_ARGUMENT_REPORT_DESCRIPTION": "Argument von Teilnehmer {{usersFullName}}",
     "TOPIC_ARGUMENT_REPORT_LABEL_REASON": "Grund für die Meldung",
@@ -3612,5 +3614,7 @@
   "MDEDITOR_TOOLTIP_PREVIEW": "Vorschau",
   "MDEDITOR_TOOLTIP_WRITE": "Schreiben",
   "MSG_SUCCESS_EMAIL_VERIFIED": "Ihre E-Mail-Adresse wurde bestätigt!",
-  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Die E-Mail-Bestätigung ist fehlgeschlagen oder der Link ist abgelaufen."
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Die E-Mail-Bestätigung ist fehlgeschlagen oder der Link ist abgelaufen.",
+  "MSG_ERROR_MODERATION_FAILED": "Moderation fehlgeschlagen. Bitte versuchen Sie es erneut.",
+  "MSG_ERROR_MODERATION_WRONG_ACCOUNT": "Sie sind mit einem anderen Konto angemeldet als dem, das zur Moderation dieses Inhalts berechtigt ist. Bitte wechseln Sie das Konto und versuchen Sie es erneut."
 }

@@ -3,12 +3,14 @@ import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/cor
 import { UpperCasePipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
-import { take, combineLatest, switchMap } from 'rxjs';
+import { take, combineLatest, switchMap, catchError, EMPTY, from } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Argument, ArgumentReport } from '../../../../../core/interfaces/discussion';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
+import { UserStore } from '../../../../../core/state/user.store';
+import { getJwtUserId } from '../../../../../core/utils/jwt';
 import { DIALOG_DATA, DialogCloseDirective, DialogService } from '../../../../../shared/dialog';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
@@ -115,6 +117,8 @@ export class ArgumentReportModerateDialogComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(DialogService);
   private argumentService = inject(TopicArgumentService);
+  private userStore = inject(UserStore);
+  private notificationService = inject(NotificationService);
 
   ngOnInit() {
     combineLatest([this.route.params, this.route.queryParams]).pipe(
@@ -125,6 +129,13 @@ export class ArgumentReportModerateDialogComponent implements OnInit {
         const discussionId = params['discussionId'] || topicId;
         const token = queryParams['token'];
         const reportId = params['reportId'];
+        const lang = this.router.url.split('/')[1] || 'en';
+        const tokenUserId = getJwtUserId(token);
+
+        if (this.userStore.isAuthenticated() && tokenUserId && this.userStore.user()?.id !== tokenUserId) {
+          this.notificationService.error('MSG_ERROR_MODERATION_WRONG_ACCOUNT');
+          return from(this.router.navigate([lang, 'topics', topicId]));
+        }
 
         return this.argumentService.getReport({
           topicId,
@@ -133,6 +144,13 @@ export class ArgumentReportModerateDialogComponent implements OnInit {
           token
         }).pipe(
           take(1),
+          catchError((err) => {
+            this.notificationService.error(
+              err?.status === 403 ? 'MSG_ERROR_MODERATION_WRONG_ACCOUNT' : 'MSG_ERROR_MODERATION_FAILED'
+            );
+            this.router.navigate([lang, 'topics', topicId]);
+            return EMPTY;
+          }),
           switchMap((report) => {
             const dialogRef = this.dialog.open(ArgumentReportModerateComponent, {
               data: {
@@ -146,7 +164,6 @@ export class ArgumentReportModerateDialogComponent implements OnInit {
             return dialogRef.afterClosed().pipe(
               take(1),
               switchMap(() => {
-                const lang = this.router.url.split('/')[1] || 'en';
                 return this.router.navigate([lang, 'topics', topicId]);
               })
             );

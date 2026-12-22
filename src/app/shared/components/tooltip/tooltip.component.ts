@@ -95,6 +95,18 @@ export class TooltipComponent {
     });
   }
 
+  onPointerEnter(event: PointerEvent) {
+    if (event.pointerType === 'mouse') {
+      this.show();
+    }
+  }
+
+  onPointerLeave(event: PointerEvent) {
+    if (event.pointerType === 'mouse') {
+      this.hide();
+    }
+  }
+
   toggle(event?: Event) {
     event?.stopPropagation();
     if (this.visible()) {

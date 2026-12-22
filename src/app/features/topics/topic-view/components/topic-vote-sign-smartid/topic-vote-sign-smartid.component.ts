@@ -53,9 +53,11 @@ export class TopicVoteSignSmartidComponent {
 
   doSignWithSmartId() {
     if (this.signForm.invalid || this.isLoading() || this.challengeID()) return;
+    const voteId = this.data.topic.voteId || this.data.topic.vote?.id;
+    if (!voteId) return;
     this.isLoading.set(true);
     const userVote = {
-      voteId: this.data.topic.voteId || undefined,
+      voteId,
       topicId: this.data.topic.id,
       options: this.data.options,
       pid: this.signForm.value.pid,
@@ -80,10 +82,12 @@ export class TopicVoteSignSmartidComponent {
   }
 
   private pollSmartIdStatus(token: string) {
+    const voteId = this.data.topic.voteId || this.data.topic.vote?.id;
+    if (!voteId) return;
     this.pollSubscription?.unsubscribe();
     this.isLoading.set(true);
     this.pollSubscription = timer(500, 1000).pipe(
-      exhaustMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
+      exhaustMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId, token })),
       takeWhile((res) => res?.status?.code === 20001, true),
       filter((res) => res?.status?.code !== 20001),
       map((res) => res?.data || {}),

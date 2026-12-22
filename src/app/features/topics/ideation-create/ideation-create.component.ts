@@ -121,6 +121,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
   addedGroups = signal<TopicMemberGroup[]>([]);
   groupsToRemove = signal<TopicMemberGroup[]>([]);
   sourceGroupId = signal<string | null>(null);
+  lockedVisibility = signal<'public' | 'private' | null>(null);
 
   private membersResource = rxResource<TopicMemberUser[], string | undefined>({
     params: () => this.topicModel().id,
@@ -183,8 +184,10 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
           this.groupDetailService.loadGroup(grId).pipe(take(1), catchError(() => of(null))).subscribe({
             next: (group) => {
               if (group) {
+                const vis = group.visibility === 'public' ? 'public' : 'private';
+                this.lockedVisibility.set(vis);
                 this.onGroupsAdded([{ ...group, level: 'read' }]);
-                this.onTopicUpdate({ visibility: 'private' });
+                this.onTopicUpdate({ visibility: vis });
               }
             }
           });
@@ -205,7 +208,10 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     this.isLoading.set(true);
     this.topicService.get(topicId).subscribe({
       next: (topic) => {
-        this.topicModel.set(topic);
+        this.topicModel.set({
+          ...topic,
+          visibility: this.lockedVisibility() ?? topic.visibility
+        });
         this.membersResource.reload();
         this.invitesResource.reload();
         if (topic.ideationId && topic.ideationId !== 'undefined') {
@@ -241,7 +247,8 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
         this.topicModel.update(current => ({
           ...savedTopic,
           title: current.title || savedTopic.title,
-          intro: current.intro || savedTopic.intro
+          intro: current.intro || savedTopic.intro,
+          visibility: this.lockedVisibility() ?? savedTopic.visibility
         }));
         this.membersResource.reload();
         this.invitesResource.reload();
@@ -271,15 +278,86 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     });
   }
 
-  onStepChange(step: string) {
+  onStepChange(step: string, skipPersist = false) {
     if (this.canNavigateTo(step)) {
-      this.currentStep.set(step as IdeationCreateStep);
+      const prevStep = this.currentStep();
+      const targetStep = step as IdeationCreateStep;
+      if (!skipPersist && prevStep !== targetStep) {
+        this.persistStepChanges(prevStep);
+      }
+      this.currentStep.set(targetStep);
       if (step === 'preview') {
         this.loadDescription();
         this.attachmentsResource.reload();
         this.topicGroupsResource.reload();
       }
     }
+  }
+
+  private persistStepChanges(step: IdeationCreateStep) {
+    const t = this.topicModel();
+    if (!t.id) return;
+    if (step === 'info') {
+      this.topicService.patch(this.buildTopicPatchPayload()).pipe(
+        take(1),
+        switchMap((updated) => {
+          if (updated) {
+            this.topicModel.update(current => ({
+              ...updated,
+              visibility: this.lockedVisibility() ?? current.visibility ?? updated.visibility
+            }));
+          }
+          return this.uploadPendingImage(updated?.id || t.id!);
+        }),
+        catchError(() => of(null))
+      ).subscribe();
+    } else if (step === 'settings') {
+      forkJoin([
+        this.savePendingGroups(t.id),
+        this.topicService.patch(this.buildTopicPatchPayload() as Topic)
+      ]).pipe(take(1), catchError(() => of(null))).subscribe(() => {
+        this.addedGroups.set([]);
+        this.groupsToRemove.set([]);
+      });
+    } else if (step === 'ideation') {
+      this.saveIdeation().pipe(take(1), catchError(() => of(null))).subscribe();
+    }
+  }
+
+  private saveIdeation(): Observable<Ideation | null> {
+    const t = this.topicModel();
+    if (!t.id) return of(null);
+    const hasId = Boolean(this.ideationModel().id && this.ideationModel().id !== 'undefined');
+    const payload = this.buildIdeationPayload(t.id, hasId);
+    if (!hasId && !(payload.question || '').trim()) {
+      return of(null);
+    }
+    const req$ = hasId
+      ? this.ideationService.update(payload)
+      : this.ideationService.save(payload);
+    return req$.pipe(
+      map((saved) => {
+        if (saved) {
+          this.ideationModel.set({
+            ...this.ideationModel(),
+            ...saved,
+            question: (saved.question || '').trim()
+          });
+        }
+        return saved;
+      })
+    );
+  }
+
+  private transitionToPreview() {
+    this.isLoading.set(true);
+    this.saveIdeation().pipe(
+      take(1),
+      catchError(() => of(null))
+    ).subscribe(() => {
+      this.isLoading.set(false);
+      this.onStepChange('preview', true);
+    });
   }
 
   private loadDescription() {
@@ -312,7 +390,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     switch (this.currentStep()) {
       case 'info': this.saveToSettings(); break;
       case 'settings': this.saveGroupsAndContinue(); break;
-      case 'ideation': this.onStepChange('preview'); break;
+      case 'ideation': this.transitionToPreview(); break;
       case 'preview': this.onPublish(); break;
     }
   }
@@ -350,7 +428,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
       this.isLoading.set(false);
       this.addedGroups.set([]);
       this.groupsToRemove.set([]);
-      this.onStepChange('ideation');
+      this.onStepChange('ideation', true);
     });
   }
 
@@ -452,7 +530,7 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     ).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.onStepChange('settings');
+        this.onStepChange('settings', true);
       },
       error: () => {
         this.isLoading.set(false);

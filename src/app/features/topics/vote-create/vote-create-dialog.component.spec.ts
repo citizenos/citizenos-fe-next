@@ -254,7 +254,7 @@ describe('VoteCreateDialogComponent', () => {
     expect(component.deadline).toBeNull();
   });
 
-  it('should render Tab 4 (Preview) with radio_wrap and label.checkbox cards', () => {
+  it('should render Tab 4 (Preview) with cos-vote-options radio_box cards for single choice (#201)', () => {
     component.vote.description = 'Final question?';
     component.filterOptions();
     component.setTab(4);
@@ -262,7 +262,7 @@ describe('VoteCreateDialogComponent', () => {
 
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.dialog_info_header')).toBeTruthy();
-    expect(el.querySelectorAll('.dialog_info_content .radio_wrap label.checkbox').length).toBe(2);
+    expect(el.querySelectorAll('.dialog_info_content cos-vote-options .radio_wrap label.radio_box').length).toBe(2);
   });
 
   it('should submit createVote successfully and close dialog', () => {

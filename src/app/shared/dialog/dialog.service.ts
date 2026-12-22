@@ -1,8 +1,10 @@
-import { Overlay, OverlayRef, ComponentType } from '@angular/cdk/overlay';
+import { Overlay, OverlayRef, ComponentType, ScrollStrategy } from '@angular/cdk/overlay';
 import { ConfigurableFocusTrapFactory } from '@angular/cdk/a11y';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { inject, Service, Injector, DOCUMENT } from '@angular/core';
-import { take } from 'rxjs';
+import { Router, NavigationStart } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, take } from 'rxjs';
 import { DialogRef } from './dialog-ref';
 import { DIALOG_DATA } from './dialog-tokens';
 
@@ -17,11 +19,25 @@ export class DialogService {
   private injector = inject(Injector);
   private focusTrapFactory = inject(ConfigurableFocusTrapFactory);
   private document = inject(DOCUMENT);
+  private router = inject(Router, { optional: true });
 
   private openDialogs: DialogRef<unknown>[] = [];
+  private rootScrollStrategy: ScrollStrategy | null = null;
+  private savedScrollY: number | null = null;
+
+  constructor() {
+    this.router?.events.pipe(
+      filter((e): e is NavigationStart => e instanceof NavigationStart && e.navigationTrigger === 'popstate'),
+      takeUntilDestroyed()
+    ).subscribe(() => this.closeAll());
+  }
 
   open<T, R = unknown>(component: ComponentType<T>, config?: DialogConfig): DialogRef<T, R> {
-    const previousScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+    if (this.openDialogs.length === 0) {
+      this.savedScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+      this.rootScrollStrategy = this.overlay.scrollStrategies.block();
+      this.rootScrollStrategy.enable();
+    }
     const previousActiveElement = this.document.activeElement as HTMLElement | null;
 
     const positionStrategy = this.overlay
@@ -39,7 +55,7 @@ export class DialogService {
       hasBackdrop: true,
       backdropClass: 'cos-dialog-backdrop',
       panelClass,
-      scrollStrategy: this.overlay.scrollStrategies.block(),
+      scrollStrategy: this.overlay.scrollStrategies.noop(),
     });
 
     overlayRef.overlayElement.setAttribute('role', 'dialog');
@@ -79,13 +95,17 @@ export class DialogService {
         const idx = this.openDialogs.indexOf(dialogRef as DialogRef<unknown>);
         if (idx >= 0) this.openDialogs.splice(idx, 1);
         if (previousActiveElement && previousActiveElement.isConnected && typeof previousActiveElement.focus === 'function') {
-          previousActiveElement.focus();
+          previousActiveElement.focus({ preventScroll: true });
         }
-        setTimeout(() => {
-          if (typeof window !== 'undefined') {
-            window.scrollTo(0, previousScrollY);
+        if (this.openDialogs.length === 0) {
+          const targetScrollY = this.savedScrollY;
+          this.rootScrollStrategy?.disable();
+          this.rootScrollStrategy = null;
+          this.savedScrollY = null;
+          if (typeof window !== 'undefined' && targetScrollY !== null && window.scrollY !== targetScrollY) {
+            window.scrollTo(0, targetScrollY);
           }
-        });
+        }
       });
 
     return dialogRef;

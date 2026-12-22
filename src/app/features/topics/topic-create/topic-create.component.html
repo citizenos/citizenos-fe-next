@@ -31,6 +31,7 @@
       <cos-step-topic-settings
         [topic]="topicModel()"
         [isCreatedFromGroup]="isCreatedFromGroup()"
+        [lockedVisibility]="lockedVisibility()"
         (topicUpdate)="onTopicUpdate($event)"
         (groupsAdded)="onGroupsAdded($event)"
         (groupRemoved)="onGroupRemoved($event)"

@@ -57,6 +57,7 @@ const MOCK_MEMBER = {
   email: 'test@example.com',
   imageUrl: null,
   level: 'read',
+  levelUser: 'read',
   groups: { rows: [] },
 };
 
@@ -185,6 +186,13 @@ describe('TopicMemberUserComponent', () => {
     expect(topicMemberUserServiceMock.delete).not.toHaveBeenCalled();
   });
 
+  it('shows error notification when trying to remove group-inherited member (#280)', () => {
+    fixture.componentRef.setInput('member', { ...MOCK_MEMBER, levelUser: null });
+    fixture.detectChanges();
+    component.doDeleteMemberUser();
+    expect(topicMemberUserServiceMock.delete).not.toHaveBeenCalled();
+  });
+
   it('calls doLeaveTopic when member is current user', () => {
     userStoreMock.user.mockReturnValue({ id: 'user-1', name: 'Test User' });
     const leaveSpy = vi.spyOn(component, 'doLeaveTopic').mockImplementation(() => { return; });
@@ -195,6 +203,7 @@ describe('TopicMemberUserComponent', () => {
   it('shows via groups when member has groups', () => {
     fixture.componentRef.setInput('member', {
       ...MOCK_MEMBER,
+      levelUser: null,
       groups: { rows: [{ id: 'g-1', name: 'Group 1', level: 'read' }] },
     });
     fixture.detectChanges();

@@ -16,18 +16,41 @@ export function escapeHtml(value: string): string {
 }
 
 /**
+ * Adds target="_blank" and rel="noopener noreferrer" to external links in sanitized HTML.
+ */
+function applyExternalLinkTargets(html: string): string {
+  if (typeof document === 'undefined') return html;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  const anchors = tpl.content.querySelectorAll('a[href]');
+  anchors.forEach((anchor) => {
+    const href = (anchor.getAttribute('href') || '').trim();
+    if (!href || href.startsWith('#') || /^mailto:/i.test(href) || /^tel:/i.test(href)) {
+      return;
+    }
+    anchor.setAttribute('target', '_blank');
+    anchor.setAttribute('rel', 'noopener noreferrer');
+  });
+  return tpl.innerHTML;
+}
+
+/**
  * Sanitizes HTML using DOMPurify to prevent XSS while preserving safe markup
  * (including safe link `target` and `rel` attributes).
  */
-export function sanitizeHtml(html: string | null | undefined): string {
+export function sanitizeHtml(
+  html: string | null | undefined,
+  options?: { openLinksInNewTab?: boolean }
+): string {
   if (!html) return '';
   if (typeof window === 'undefined') {
     return escapeHtml(html);
   }
-  return DOMPurify.sanitize(html, {
+  const clean = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     ADD_ATTR: ['target', 'rel'],
   });
+  return options?.openLinksInNewTab ? applyExternalLinkTargets(clean) : clean;
 }
 
 /**

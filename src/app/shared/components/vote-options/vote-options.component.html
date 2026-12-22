@@ -16,7 +16,7 @@
          [attr.aria-checked]="isSelected(opt)">
       <div class="radio_text_wrap">
         <div class="radio_lable_wrap">
-          <label [ngClass]="(maxChoices() === 1 && !disabled()) ? 'radio_box' : 'checkbox'">
+          <label [ngClass]="(maxChoices() === 1 && (!disabled() || isPreview())) ? 'radio_box' : 'checkbox'">
             <span class="option_text">{{ 'COMPONENTS.TOPIC_VOTE_CAST.LBL_OPTION_' + (opt.value | uppercase) | translate: {default: opt.value} }}</span>
             <input [type]="maxChoices() === 1 ? 'radio' : 'checkbox'" 
                    tabindex="-1"
@@ -25,7 +25,7 @@
             @if (showLockIcon()) {
               <cos-icon name="topic-vote-cast-icon-11-legacy" size="24" class="unchosen_icon"></cos-icon>
             } @else {
-              <span [ngClass]="(maxChoices() === 1 && !disabled()) ? 'radio' : 'checkmark'"></span>
+              <span [ngClass]="(maxChoices() === 1 && (!disabled() || isPreview())) ? 'radio' : 'checkmark'"></span>
             }
           </label>
         </div>

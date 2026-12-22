@@ -78,11 +78,13 @@ export class TopicVoteSignEsteidComponent {
 
   doSignWithMobile() {
     if (this.mobiilIdForm.invalid || this.isLoading() || this.isLoadingIdCard() || this.challengeID()) return;
+    const voteId = this.data.topic.voteId || this.data.topic.vote?.id;
+    if (!voteId) return;
     this.isLoading.set(true);
     let phone = this.mobiilIdForm.value.phoneNumber || '';
     if (!phone.startsWith('+')) phone = '+' + phone;
     const userVote = {
-      voteId: this.data.topic.voteId || undefined,
+      voteId,
       topicId: this.data.topic.id,
       options: this.data.options,
       pid: this.mobiilIdForm.value.pid,
@@ -113,12 +115,17 @@ export class TopicVoteSignEsteidComponent {
   }
 
   private async executeSignWithCard() {
+    const voteId = this.data.topic.voteId || this.data.topic.vote?.id;
+    if (!voteId) {
+      this.isLoadingIdCard.set(false);
+      return;
+    }
     const lang = this.translate.currentLang() || 'en';
     try {
       const { getSigningCertificate, sign } = await import('@web-eid/web-eid-library/web-eid');
       const { certificate } = await getSigningCertificate({ lang });
       const userVote = {
-        voteId: this.data.topic.voteId || undefined,
+        voteId,
         topicId: this.data.topic.id,
         options: this.data.options,
         certificate: base64ToHex(certificate)
@@ -135,7 +142,7 @@ export class TopicVoteSignEsteidComponent {
                 { lang }
               );
               this.topicVoteService.sign({
-                id: this.data.topic.voteId || undefined,
+                id: voteId,
                 topicId: this.data.topic.id,
                 signatureValue: base64ToHex(signature),
                 token: voteResponse.token
@@ -174,10 +181,12 @@ export class TopicVoteSignEsteidComponent {
   }
 
   private pollMobileStatus(token: string) {
+    const voteId = this.data.topic.voteId || this.data.topic.vote?.id;
+    if (!voteId) return;
     this.pollSubscription?.unsubscribe();
     this.isLoading.set(true);
     this.pollSubscription = timer(500, 1000).pipe(
-      exhaustMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId: this.data.topic.voteId!, token })),
+      exhaustMap(() => this.topicVoteService.status({ topicId: this.data.topic.id, voteId, token })),
       takeWhile((res) => res?.status?.code === 20001, true),
       filter((res) => res?.status?.code !== 20001),
       map((res) => res?.data || {}),

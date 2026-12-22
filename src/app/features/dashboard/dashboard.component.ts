@@ -10,6 +10,7 @@ import { UserGroupService } from '../../core/services/user-group.service';
 import { PublicGroupService } from '../../core/services/public-group.service';
 import { NewsService } from '../../core/services/news.service';
 import { UiStateService } from '../../core/services/ui-state.service';
+import { DialogService } from '../../shared/dialog';
 import { TopicCardComponent } from '../../shared/components/topic-card/topic-card.component';
 import { GroupCardComponent } from '../../shared/components/group-card/group-card.component';
 import { TourItemDirective } from '../../shared/directives/tour-item.directive';
@@ -37,6 +38,7 @@ export class DashboardComponent implements OnInit {
   private publicGroupService = inject(PublicGroupService);
   private newsService = inject(NewsService);
   private uiState = inject(UiStateService);
+  private dialog = inject(DialogService);
 
 
     private platformId = inject(PLATFORM_ID);
@@ -58,7 +60,8 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
 
-    if (isPlatformBrowser(this.platformId) && !localStorage.getItem('show-dashboard-tour')) {
+    if (isPlatformBrowser(this.platformId) && !localStorage.getItem('show-dashboard-tour') && !this.dialog.hasOpenDialog()) {
+      this.uiState.onboardingContext.set('dashboard');
       this.uiState.showOnboarding.set(true);
       localStorage.setItem('show-dashboard-tour', 'true');
     }

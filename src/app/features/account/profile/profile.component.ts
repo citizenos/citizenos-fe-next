@@ -320,7 +320,7 @@ export class ProfileComponent implements OnInit {
     const file = target.files?.[0];
     target.value = '';
     if (!file) return;
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const allowedTypes = ['image/jpeg', 'image/png'];
     const maxBytes = 5 * 1024 * 1024;
     if (!allowedTypes.includes(file.type) || file.size > maxBytes) {
       this.errors.general = 'ERRORS.GENERAL';

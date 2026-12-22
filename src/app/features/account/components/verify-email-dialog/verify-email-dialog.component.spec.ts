@@ -48,4 +48,13 @@ describe('VerifyEmailDialogComponent', () => {
     const btn = fixture.nativeElement.querySelector('.btn_big_submit');
     expect(btn).toBeTruthy();
   });
+
+  it('omits redundant legacy overlay and notification wrappers (#63)', () => {
+    const fixture = createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.overlay')).toBeNull();
+    expect(root.querySelector('#notification_wrap_dialog')).toBeNull();
+    expect(root.querySelector('clipPath')?.getAttribute('id')).toBe('clip0_verify_email_dialog');
+    expect(root.querySelector('.btn_dialog_close')?.tagName).toBe('BUTTON');
+  });
 });

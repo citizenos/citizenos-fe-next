@@ -82,6 +82,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
   isPublishing = signal(false);
   currentStep = signal<TopicCreateStep>('info');
   isCreatedFromGroup = signal(false);
+  lockedVisibility = signal<'public' | 'private' | null>(null);
   sourceGroupId = signal<string | null>(null);
   showHelp = signal(false);
   hasChanges = signal(false);
@@ -124,8 +125,10 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
           this.isCreatedFromGroup.set(true);
           this.groupDetailService.loadGroup(grId).subscribe({
             next: (group) => {
+              const vis = group.visibility === 'public' ? 'public' : 'private';
+              this.lockedVisibility.set(vis);
               this.onGroupsAdded([{ ...group, level: 'read' }]);
-              this.onTopicUpdate({ visibility: 'private' });
+              this.onTopicUpdate({ visibility: vis });
             }
           });
         }
@@ -146,7 +149,10 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     this.isLoading.set(true);
     this.topicService.get(topicId).subscribe({
       next: (topic) => {
-        this.topicModel.set(topic);
+        this.topicModel.set({
+          ...topic,
+          visibility: this.lockedVisibility() ?? topic.visibility
+        });
         this.membersResource.reload();
         this.invitesResource.reload();
         if (topic.discussionId) {
@@ -176,7 +182,8 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
         this.topicModel.update(current => ({
           ...savedTopic,
           title: current.title || savedTopic.title,
-          intro: current.intro || savedTopic.intro
+          intro: current.intro || savedTopic.intro,
+          visibility: this.lockedVisibility() ?? savedTopic.visibility
         }));
         this.membersResource.reload();
         this.invitesResource.reload();
@@ -196,13 +203,80 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     });
   }
 
-  onStepChange(step: string) {
+  onStepChange(step: string, skipPersist = false) {
     if (this.canNavigateTo(step)) {
-      this.currentStep.set(step as TopicCreateStep);
+      const prevStep = this.currentStep();
+      const targetStep = step as TopicCreateStep;
+      if (!skipPersist && prevStep !== targetStep) {
+        this.persistStepChanges(prevStep);
+      }
+      this.currentStep.set(targetStep);
       if (step === 'preview') {
         this.loadDescription();
       }
     }
+  }
+
+  private persistStepChanges(step: TopicCreateStep) {
+    const t = this.topicModel();
+    if (!t.id) return;
+    if (step === 'info') {
+      this.topicService.patch(t).pipe(
+        take(1),
+        switchMap((updated) => {
+          this.topicModel.update(current => ({
+            ...updated,
+            visibility: this.lockedVisibility() ?? current.visibility ?? updated.visibility
+          }));
+          return this.uploadPendingImage(updated.id || t.id!);
+        }),
+        catchError(() => of(null))
+      ).subscribe();
+    } else if (step === 'settings') {
+      this.topicService.patch(t).pipe(
+        take(1),
+        switchMap((updated) => {
+          this.topicModel.update(current => ({
+            ...updated,
+            visibility: this.lockedVisibility() ?? current.visibility ?? updated.visibility
+          }));
+          return this.saveGroups(updated.id || t.id!);
+        }),
+        catchError(() => of(null))
+      ).subscribe();
+    } else if (step === 'discussion') {
+      const disc = this.discussion();
+      if (!disc.question?.trim()) return;
+      const discSave$ = t.discussionId
+        ? this.discussionService.update(t.id, t.discussionId, disc)
+        : this.discussionService.create(t.id, disc);
+      discSave$.pipe(take(1), catchError(() => of(null))).subscribe((d) => {
+        if (d?.id) {
+          this.topicModel.update(current => ({ ...current, discussionId: d.id }));
+        }
+      });
+    }
+  }
+
+  private uploadPendingImage(topicId: string): Observable<unknown> {
+    const file = this.imageFile();
+    if (!file) return of(null);
+    const path = `/api/users/self/topics/${topicId}/upload`;
+    return this.uploadService.upload<{ imageUrl?: string; link?: string; id?: string }>(path, file).pipe(
+      map((uploaded) => {
+        if (uploaded) {
+          const imageUrl = uploaded.imageUrl || uploaded.link;
+          if (imageUrl) {
+            this.topicModel.update(current => ({ ...current, imageUrl }));
+          } else if (uploaded.id) {
+            this.topicModel.set(uploaded);
+          }
+        }
+        this.imageFile.set(null);
+        return uploaded;
+      }),
+      catchError(() => of(null))
+    );
   }
 
   private loadDescription() {
@@ -304,23 +378,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     const patchAndUpload$ = this.topicService.patch(t).pipe(
       switchMap((updated) => {
         this.topicModel.set(updated);
-        if (this.imageFile()) {
-          const path = `/api/users/self/topics/${updated.id}/upload`;
-          return this.uploadService.upload<{ imageUrl?: string; link?: string; id?: string }>(path, this.imageFile()!).pipe(
-            map((uploaded) => {
-              if (uploaded) {
-                const imageUrl = uploaded.imageUrl || uploaded.link;
-                if (imageUrl) {
-                  this.topicModel.update(current => ({ ...current, imageUrl }));
-                } else if (uploaded.id) {
-                  this.topicModel.set(uploaded);
-                }
-              }
-              return uploaded;
-            })
-          );
-        }
-        return of(null);
+        return this.uploadPendingImage(updated.id!);
       }),
       catchError(() => {
         this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
@@ -331,7 +389,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     this.isLoading.set(true);
     patchAndUpload$.subscribe(() => {
       this.isLoading.set(false);
-      this.onStepChange('settings');
+      this.onStepChange('settings', true);
     });
   }
 
@@ -352,7 +410,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     save$.pipe(catchError(() => of(null))).subscribe((d) => {
       if (d) this.topicModel.update(current => ({ ...current, discussionId: d.id }));
       this.isLoading.set(false);
-      this.onStepChange('preview');
+      this.onStepChange('preview', true);
     });
   }
 
@@ -378,13 +436,27 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
     this.topicService.patch(t).pipe(
       switchMap((savedTopic) => {
         this.topicModel.set(savedTopic);
-        return this.saveGroups(savedTopic.id!);
+        const disc = this.discussion();
+        const discId = t.discussionId || savedTopic.discussionId;
+        const discSave$: Observable<Discussion | null> = disc.question?.trim()
+          ? (discId
+              ? this.discussionService.update(savedTopic.id!, discId, disc)
+              : this.discussionService.create(savedTopic.id!, disc))
+          : of(null);
+        return forkJoin({
+          image: this.uploadPendingImage(savedTopic.id!),
+          groups: this.saveGroups(savedTopic.id!),
+          discussion: discSave$.pipe(catchError(() => of(null)))
+        });
       })
     ).subscribe({
       next: () => {
         this.isLoading.set(false);
         this.groupsToRemove.set([]);
-        this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
+        this.notification.success(
+          'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_MESSAGE',
+          'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_TITLE'
+        );
         this.hasChanges.set(false);
         const lang = this.translate.currentLang() || 'en';
         const grId = this.sourceGroupId();
@@ -427,6 +499,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
 
         return forkJoin({
           topic: of(savedTopic),
+          image: this.uploadPendingImage(savedTopic.id!),
           groups: groupsSave$,
           discussion: discSave$.pipe(catchError(() => of(null)))
         });
@@ -448,7 +521,7 @@ export class TopicCreateComponent implements OnInit, PendingChangesComponent {
         ? 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE'
         : 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE';
 
-      this.notification.showRaw('success', successMessage);
+      this.notification.success(successMessage);
 
       this.hasChanges.set(false);
       this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]).then(() => {

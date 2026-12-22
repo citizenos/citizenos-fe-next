@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/cor
 import { UpperCasePipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { take, combineLatest, switchMap } from 'rxjs';
+import { take, combineLatest, switchMap, catchError, EMPTY, from } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { IdeaReport } from '../../../../../core/interfaces/ideation';
@@ -10,6 +10,7 @@ import { Idea } from '../../../../../core/interfaces/idea';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { UserStore } from '../../../../../core/state/user.store';
+import { getJwtUserId } from '../../../../../core/utils/jwt';
 import { DIALOG_DATA, DialogCloseDirective, DialogRef, DialogService } from '../../../../../shared/dialog';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
@@ -114,6 +115,8 @@ export class IdeaReportModerateDialogComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(DialogService);
   private ideationService = inject(TopicIdeationService);
+  private userStore = inject(UserStore);
+  private notificationService = inject(NotificationService);
 
   ngOnInit() {
     combineLatest([this.route.params, this.route.queryParams]).pipe(
@@ -124,6 +127,13 @@ export class IdeaReportModerateDialogComponent implements OnInit {
         const ideaId = params['ideaId'];
         const token = queryParams['token'];
         const reportId = params['reportId'];
+        const lang = this.router.url.split('/')[1] || 'en';
+        const tokenUserId = getJwtUserId(token);
+
+        if (this.userStore.isAuthenticated() && tokenUserId && this.userStore.user()?.id !== tokenUserId) {
+          this.notificationService.error('MSG_ERROR_MODERATION_WRONG_ACCOUNT');
+          return from(this.router.navigate([lang, 'topics', topicId]));
+        }
 
         return this.ideationService.getIdeaReport({
           topicId,
@@ -133,6 +143,13 @@ export class IdeaReportModerateDialogComponent implements OnInit {
           token
         }).pipe(
           take(1),
+          catchError((err) => {
+            this.notificationService.error(
+              err?.status === 403 ? 'MSG_ERROR_MODERATION_WRONG_ACCOUNT' : 'MSG_ERROR_MODERATION_FAILED'
+            );
+            this.router.navigate([lang, 'topics', topicId]);
+            return EMPTY;
+          }),
           switchMap((report) => {
             const dialogRef = this.dialog.open(IdeaReportModerateComponent, {
               data: {
@@ -146,7 +163,6 @@ export class IdeaReportModerateDialogComponent implements OnInit {
             return dialogRef.afterClosed().pipe(
               take(1),
               switchMap(() => {
-                const lang = this.router.url.split('/')[1] || 'en';
                 return this.router.navigate([lang, 'topics', topicId]);
               })
             );

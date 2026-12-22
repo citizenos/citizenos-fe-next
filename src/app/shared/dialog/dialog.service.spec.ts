@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DialogService } from './dialog.service';
 import { DialogRef } from './dialog-ref';
 import { DIALOG_DATA } from './dialog-tokens';
@@ -64,5 +64,29 @@ describe('DialogService', () => {
     service.closeAll();
     expect(closed1).toBe(true);
     expect(closed2).toBe(true);
+  });
+
+  it('restores focus with preventScroll and keeps initial scrollY across nested dialogs (#290)', () => {
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    const focusSpy = vi.spyOn(trigger, 'focus');
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    Object.defineProperty(window, 'scrollY', { value: 600, configurable: true });
+    const ref1 = service.open(TestDialogComponent, { data: { title: 'Outer' } });
+
+    // Simulate scrollblock resetting window.scrollY to 0 while outer dialog is open
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    const ref2 = service.open(TestDialogComponent, { data: { title: 'Inner' } });
+
+    ref2.close();
+    expect(scrollToSpy).not.toHaveBeenCalledWith(0, 0);
+
+    ref1.close();
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    expect(scrollToSpy).toHaveBeenCalledWith(0, 600);
+    scrollToSpy.mockRestore();
+    trigger.remove();
   });
 });

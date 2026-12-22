@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, DestroyRef, DOCUMENT } from '@angular/core';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UiStateService } from '../../../services/ui-state.service';
 import { TourService } from '../../../services/tour.service';
@@ -447,6 +447,19 @@ export class OnboardingComponent {
   public uiState = inject(UiStateService);
   public userStore = inject(UserStore);
   private tourService = inject(TourService);
+  private document = inject(DOCUMENT);
+  private destroyRef = inject(DestroyRef);
+
+  constructor() {
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && this.uiState.showOnboarding()) {
+        event.stopImmediatePropagation();
+        this.uiState.showOnboarding.set(false);
+      }
+    };
+    this.document.addEventListener('keydown', onKeydown, { capture: true });
+    this.destroyRef.onDestroy(() => this.document.removeEventListener('keydown', onKeydown, { capture: true }));
+  }
 
   takeTour() {
     this.uiState.showOnboarding.set(false);

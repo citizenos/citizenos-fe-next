@@ -40,6 +40,8 @@ export interface ActivityItem {
   id: string;
   updatedAt: string;
   data: ActivityData;
+  topicIds?: string[];
+  groupIds?: string[];
   string?: string;
   values?: Record<string, unknown>;
   isNew?: boolean;
@@ -395,51 +397,101 @@ export class ActivityService {
     return false;
   }
 
+  private resolveActivityTopicId(
+    activity: ActivityItem,
+    object?: ActivityObject,
+    target?: ActivityObject,
+    origin?: ActivityObject
+  ): string | undefined {
+    const candidates = [
+      object?.['topicId'],
+      target?.['@type'] === 'Topic' ? target?.['id'] : target?.['topicId'],
+      origin?.['@type'] === 'Topic' ? origin?.['id'] : origin?.['topicId'],
+      activity.topicIds?.[0],
+    ];
+    for (const c of candidates) {
+      if (typeof c === 'string' && c.trim() && c !== 'undefined' && c !== 'null') {
+        return c;
+      }
+    }
+    return undefined;
+  }
+
   handleActivityRedirect(activity: ActivityItem): void {
     if (!activity.data) return;
     const lang = (this.translate.currentLang() || 'en');
     const { type: activityType } = activity.data;
     const object = this.getActivityObject(activity);
+    const objectType = object?.['@type'] as string | undefined;
     const target = activity.data.target;
     const origin = activity.data.origin;
+    const topicId = this.resolveActivityTopicId(activity, object, target, origin);
+    const isValidId = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 && v !== 'undefined' && v !== 'null';
+
     let state: string[] = [lang];
+    let queryParams: Record<string, string> | undefined;
 
-    if (activityType === 'Invite' && target?.['@type'] === 'User' && object?.['@type'] === 'Topic') {
-      state = state.concat(['topics', object['id'] as string]);
-    } else if (activityType === 'Invite' && target?.['@type'] === 'User' && object?.['@type'] === 'Group') {
-      state = state.concat(['groups', object['id'] as string]);
-    } else if (object?.['@type'] === 'Topic') {
-      state = state.concat(['topics', object['id'] as string]);
-    } else if (object?.['@type'] === 'TopicMemberUser') {
-      state = state.concat(['topics', object['topicId'] as string]);
-    } else if (['Comment', 'CommentVote'].includes(object?.['@type'] as string)) {
-      const topicId = object?.['topicId'] || target?.['topicId'] || target?.['id'];
-      if (topicId) state = state.concat(['topics', topicId as string]);
-    } else if (['Vote', 'VoteList'].includes(object?.['@type'] as string) && target?.['@type'] === 'Topic') {
-      state = state.concat(['topics', (target?.['topicId'] || target?.['id']) as string, 'votes', (object?.['voteId'] || object?.['id']) as string]);
-    } else if (['Group', 'TopicMemberGroup'].includes(object?.['@type'] as string)) {
-      state = state.concat(['groups', (object?.['id'] || object?.['groupId']) as string]);
-    } else if (['Vote', 'VoteFinalContainer'].includes(object?.['@type'] as string)) {
-      state = state.concat(['topics', (object?.['topicId'] || object?.['id']) as string, 'votes', (object?.['voteId'] || object?.['id']) as string]);
+    if (activityType === 'Invite' && target?.['@type'] === 'User' && objectType === 'Topic' && isValidId(object?.['id'])) {
+      state = [lang, 'topics', object['id']];
+    } else if (activityType === 'Invite' && target?.['@type'] === 'User' && objectType === 'Group' && isValidId(object?.['id'])) {
+      state = [lang, 'groups', object['id']];
+    } else if (objectType === 'Topic' && isValidId(object?.['id'])) {
+      state = [lang, 'topics', object['id']];
+    } else if (objectType === 'TopicMemberUser' && isValidId(object?.['topicId'])) {
+      state = [lang, 'topics', object['topicId']];
+    } else if (['Idea', 'IdeaVote'].includes(objectType || '')) {
+      if (topicId) {
+        state = [lang, 'topics', topicId];
+        const ideaId = objectType === 'Idea' ? object?.['id'] : (object?.['ideaId'] || target?.['id']);
+        if (activityType !== 'Delete' && isValidId(ideaId)) {
+          queryParams = { ideaId };
+        }
+      }
+    } else if (['Comment', 'CommentVote'].includes(objectType || '')) {
+      if (topicId) {
+        state = [lang, 'topics', topicId];
+        if (target?.['@type'] === 'Idea' && isValidId(target['id'])) {
+          queryParams = { ideaId: target['id'] };
+        } else {
+          const commentId = object?.['commentId'] || object?.['id'];
+          if (activityType !== 'Delete' && isValidId(commentId)) {
+            queryParams = { commentId };
+          }
+        }
+      }
+    } else if (['Vote', 'VoteList'].includes(objectType || '') && target?.['@type'] === 'Topic') {
+      const targetTopicId = isValidId(target?.['topicId']) ? target['topicId'] : (isValidId(target?.['id']) ? target['id'] : topicId);
+      if (targetTopicId) {
+        state = [lang, 'topics', targetTopicId];
+      }
+    } else if (['Group', 'TopicMemberGroup'].includes(objectType || '')) {
+      const groupId = isValidId(object?.['id']) ? object['id'] : (isValidId(object?.['groupId']) ? object['groupId'] : undefined);
+      if (groupId) state = [lang, 'groups', groupId];
+    } else if (['Vote', 'VoteFinalContainer'].includes(objectType || '')) {
+      if (topicId) state = [lang, 'topics', topicId];
     } else if (target?.['@type'] === 'Topic' || target?.['topicId']) {
-      state = state.concat(['topics', (target?.['topicId'] || target?.['id']) as string]);
+      if (topicId) state = [lang, 'topics', topicId];
     }
 
-    if (target?.['@type'] === 'Group' && activityType !== 'Invite') {
-      state = [lang, 'groups', target['id'] as string];
+    if (target?.['@type'] === 'Group' && activityType !== 'Invite' && isValidId(target['id'])) {
+      state = [lang, 'groups', target['id']];
+      queryParams = undefined;
     }
 
-    if (state[1] !== 'topics' && origin?.['@type'] === 'Topic' && activityType !== 'Invite') {
-      state = state.concat(['topics', origin['id'] as string]);
+    if (state.length === 1 && origin?.['@type'] === 'Topic' && activityType !== 'Invite' && isValidId(origin['id'])) {
+      state = [lang, 'topics', origin['id']];
     }
 
-    if (['Idea', 'IdeaVote'].includes(object?.['@type'] as string)) {
-      state = state.concat(['topics', object?.['topicId'] as string]);
+    if (state.length === 1 && topicId) {
+      state = [lang, 'topics', topicId];
     }
 
     if (state.length > 1) {
-      if (state.length > 3 && activityType !== 'Invite') state = state.slice(0, 3);
-      this.router.navigate(state);
+      if (queryParams) {
+        this.router.navigate(state, { queryParams });
+      } else {
+        this.router.navigate(state);
+      }
     }
   }
 
@@ -463,15 +515,25 @@ export class ActivityService {
   private getActivityClassName(activity: ActivityItem): string {
     const obj = this.getActivityObject(activity);
     const { type, actor, target } = activity.data;
-    const objectType = (Array.isArray(activity.data.object) ? activity.data.object[0] : activity.data.object)?.['@type'];
-    const targetType = target?.['@type'];
+    const rawObj = Array.isArray(activity.data.object) ? activity.data.object[0] : activity.data.object;
+    const objectType = (obj?.['@type'] || rawObj?.['@type']) as string | undefined;
+    const targetType = target?.['@type'] as string | undefined;
 
-    if (type === 'Accept' || type === 'Invite' || (type === 'Add' && actor?.['type'] === 'User' && objectType === 'User' && targetType === 'Group')) return 'invite';
-    if (['Topic', 'TopicMemberUser', 'Attachment', 'TopicFavourite'].includes(obj?.['@type'] as string) || targetType === 'Topic') return 'discussion';
-    if (['Group'].includes(obj?.['@type'] as string) || obj?.['groupName']) return 'group';
-    if (['Vote', 'VoteList', 'VoteUserContainer', 'VoteFinalContainer', 'VoteOption', 'VoteDelegation'].includes(obj?.['@type'] as string)) return 'vote';
-    if (['Comment', 'CommentVote'].includes(obj?.['@type'] as string)) return 'comment';
-    if (['User', 'UserConnection'].includes(obj?.['@type'] as string) || obj?.['text']) return 'personal';
+    if (type === 'Accept' || type === 'Invite' || type === 'Offer' || (type === 'Add' && actor?.['type'] === 'User' && rawObj?.['@type'] === 'User' && targetType === 'Group')) return 'invite';
+    if (type === 'Join') {
+      return objectType === 'Group' ? 'group' : 'invite';
+    }
+    if (type === 'Leave') {
+      return 'personal';
+    }
+    if (['Vote', 'VoteList', 'VoteUserContainer', 'VoteFinalContainer', 'VoteOption', 'VoteDelegation'].includes(objectType || '')) return 'vote';
+    if (objectType === 'Discussion') return 'discussion';
+    if (['Comment', 'CommentVote'].includes(objectType || '')) return 'comment';
+    if (['Ideation', 'Idea', 'IdeaVote', 'Folder', 'FolderIdea'].includes(objectType || '')) return 'ideation';
+    if (['Group', 'TopicMemberGroup'].includes(objectType || '') || obj?.['groupName']) return 'group';
+    if (['User', 'UserConnection'].includes(objectType || '')) return 'personal';
+    if (['Topic', 'TopicMemberUser', 'Attachment', 'TopicFavourite', 'TopicEvent'].includes(objectType || '') || targetType === 'Topic') return 'topic';
+    if (obj?.['text']) return 'personal';
     return 'topic';
   }
 

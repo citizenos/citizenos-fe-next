@@ -32,6 +32,8 @@
     @case ('settings') {
       <cos-step-topic-settings
         [topic]="topicModel()"
+        [isCreatedFromGroup]="!!lockedVisibility()"
+        [lockedVisibility]="lockedVisibility()"
         (topicUpdate)="onTopicUpdate($event)"
         (groupsAdded)="onGroupsAdded($event)"
         (groupRemoved)="onGroupRemoved($event)"

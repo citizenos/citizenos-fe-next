@@ -263,7 +263,15 @@ export class GroupDetailComponent {
         this.resetFilters();
         return this.groupDetailService.loadGroup(id).pipe(
           catchError(err => {
-            this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'error', err.status || 404]);
+            const lang = this.translate.currentLang() || 'en';
+            const status = err?.status || 404;
+            if (status === 401 || status === 403 || (status === 404 && !this.isLoggedIn())) {
+              this.router.navigate(['/', lang, '401'], {
+                queryParams: { returnUrl: this.router.url }
+              });
+            } else {
+              this.router.navigate(['/', lang, 'error', status]);
+            }
             return EMPTY;
           })
         );

@@ -8,8 +8,10 @@ import { IconComponent } from '../../../../../shared/components/icon/icon.compon
 
 export interface TopicReportReasonData {
   report: {
-    moderatedReasonText: string;
-    moderatedReasonType: string;
+    type?: string | null;
+    text?: string | null;
+    moderatedReasonText?: string | null;
+    moderatedReasonType?: string | null;
   };
 }
 
@@ -23,4 +25,16 @@ export interface TopicReportReasonData {
 })
 export class TopicReportReasonComponent {
   public data = inject<TopicReportReasonData>(DIALOG_DATA);
+
+  get isModerated(): boolean {
+    return !!this.data.report?.moderatedReasonType;
+  }
+
+  get reasonType(): string | null {
+    return this.data.report?.moderatedReasonType || this.data.report?.type || null;
+  }
+
+  get reasonText(): string {
+    return this.data.report?.moderatedReasonText || this.data.report?.text || '';
+  }
 }

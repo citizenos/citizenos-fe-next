@@ -121,7 +121,8 @@ export class StepInfoComponent implements OnInit {
     if (file.size > this.maxSize) {
       this.notification.showRaw(
         'error',
-        this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
+        this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' }),
+        0
       );
       if (this.imageUpload) this.imageUpload.nativeElement.value = '';
       return;

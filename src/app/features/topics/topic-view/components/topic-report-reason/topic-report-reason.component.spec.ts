@@ -56,4 +56,11 @@ describe('TopicReportReasonComponent', () => {
   it('should render a close button', () => {
     expect(fixture.nativeElement.querySelector('.btn_dialog_close')).toBeTruthy();
   });
+
+  it('should render reported-only copy when topic is not moderated yet (#14)', () => {
+    component.data = { report: { type: 'abuse', text: 'Offensive text', moderatedReasonType: null, moderatedReasonText: null } };
+    expect(component.isModerated).toBe(false);
+    expect(component.reasonType).toBe('abuse');
+    expect(component.reasonText).toBe('Offensive text');
+  });
 });
