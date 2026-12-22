@@ -8,7 +8,7 @@ import { toObservable, rxResource, takeUntilDestroyed } from '@angular/core/rxjs
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { of, switchMap, take, map, catchError, BehaviorSubject, combineLatest, tap, shareReplay } from 'rxjs';
+import { of, switchMap, take, map, catchError, BehaviorSubject, combineLatest, tap, shareReplay, interval } from 'rxjs';
 
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -132,6 +132,19 @@ export class TopicIdeationComponent {
     }
   }
 
+  @HostListener('document:visibilitychange')
+  onVisibilityChange() {
+    this.refreshLiveActivity();
+  }
+
+  private refreshLiveActivity() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (document.visibilityState !== 'visible') return;
+    if (this.safeTopic()?.status !== 'ideation') return;
+    if (this.showAddIdea() || this.dialogService.hasOpenDialog?.()) return;
+    this.refreshTrigger.update(v => v + 1);
+  }
+
   showSearch = signal(false);
   mobileFiltersOpen = signal(false);
   activeMobileFilter = signal<'type' | 'order' | 'participants' | 'age' | 'gender' | 'residence' | null>(null);
@@ -148,7 +161,11 @@ export class TopicIdeationComponent {
   });
   mobileAges = signal<string[]>([]);
 
-  participants$ = toObservable(computed(() => ({ topicId: this.topic?.()?.id, ideationId: this.ideation?.()?.id }))).pipe(
+  participants$ = toObservable(computed(() => ({
+    topicId: this.topic?.()?.id,
+    ideationId: this.ideation?.()?.id,
+    _v: this.refreshTrigger()
+  }))).pipe(
     switchMap(({ topicId, ideationId }) => {
       if (!topicId || !ideationId || !this.ideationService?.participants) return of([] as IdeaVoter[]);
       return this.ideationService.participants({ topicId, ideationId }).pipe(
@@ -208,9 +225,49 @@ export class TopicIdeationComponent {
     try {
       const res = this.ideasResource.hasValue() ? this.ideasResource.value() : null;
       if (!res?.rows) return [];
-      return [...res.rows].sort(a => a.status === IdeaStatus.draft ? -1 : 1);
+      return [...res.rows].sort((a, b) => {
+        const aDraft = a.status === IdeaStatus.draft ? 0 : 1;
+        const bDraft = b.status === IdeaStatus.draft ? 0 : 1;
+        return aDraft - bDraft;
+      });
     } catch {
       return [];
+    }
+  });
+
+  private moderatedIdeasResource = rxResource({
+    params: () => {
+      const topic = this.safeTopic();
+      const ideation = this.safeIdeation();
+      const shouldCheck =
+        Boolean(topic?.id && ideation?.id) &&
+        this.canUpdate() &&
+        this.tabSelected() === 'ideas' &&
+        !this.filtersSet() &&
+        !this.loading() &&
+        this.ideas().length === 0;
+      if (!shouldCheck) return null;
+      return { topicId: topic!.id, ideationId: ideation!.id, _v: this.refreshTrigger() };
+    },
+    stream: ({ params }) => {
+      if (!params) return of({ rows: [] as Idea[], count: 0 });
+      return this.ideationService.getIdeas({
+        topicId: params.topicId,
+        ideationId: params.ideationId,
+        showModerated: true,
+        limit: 1
+      }).pipe(
+        catchError(() => of({ rows: [] as Idea[], count: 0 }))
+      );
+    }
+  });
+
+  moderatedIdeasCount = computed(() => {
+    try {
+      const res = this.moderatedIdeasResource.hasValue() ? this.moderatedIdeasResource.value() : null;
+      return res?.count ?? 0;
+    } catch {
+      return 0;
     }
   });
 
@@ -279,6 +336,9 @@ export class TopicIdeationComponent {
 
   constructor() {
     this.folders$.pipe(takeUntilDestroyed()).subscribe();
+    if (isPlatformBrowser(this.platformId)) {
+      interval(30000).pipe(takeUntilDestroyed()).subscribe(() => this.refreshLiveActivity());
+    }
 
     combineLatest([
       toObservable(this.safeTopic),
@@ -559,19 +619,31 @@ export class TopicIdeationComponent {
     }
   }
 
-  addIdea() {
+  async addIdea() {
     if (this.hasIdeationEnded()) return;
-    
+
     if (!this.userStore.isAuthenticated()) {
-      const dialogRef = this.authDialog.openLogin(this.router.url);
-      dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
-        if (success || this.userStore.isAuthenticated()) {
-          this.showAddIdea.set(true);
+      const checkStatus = (this.userStore as { checkStatus?: () => Promise<void>; isLoading?: () => boolean }).checkStatus;
+      const isLoading = (this.userStore as { isLoading?: () => boolean }).isLoading?.() ?? false;
+      if (typeof checkStatus === 'function' && !isLoading) {
+        try {
+          await checkStatus.call(this.userStore);
+        } catch {
+          // ignore and proceed to auth dialog check
         }
-      });
-      return;
+      }
+      if (!this.userStore.isAuthenticated()) {
+        const redirectUrl = isPlatformBrowser(this.platformId) ? window.location.href : this.router.url;
+        const dialogRef = this.authDialog.openLogin(redirectUrl);
+        dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
+          if (success || this.userStore.isAuthenticated()) {
+            this.showAddIdea.set(true);
+          }
+        });
+        return;
+      }
     }
-    
+
     this.showAddIdea.set(true);
   }
 

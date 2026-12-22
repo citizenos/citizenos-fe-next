@@ -51,7 +51,7 @@
             </div>
           }
         </div>
-        <input type="file" #imageUpload id="profile_image_input" hidden (change)="fileUpload($event)" />
+        <input type="file" #imageUpload id="profile_image_input" accept="image/jpeg,image/png" hidden (change)="fileUpload($event)" />
         <button type="button" class="btn_link blue_link" (click)="triggerUploadImage()">{{ 'VIEWS.ACCOUNT.UPLOAD_AVATAR'
           | translate }}</button>
       </div>
@@ -220,12 +220,12 @@
         @for (topic of topicNotificationService.items(); track topic.topicId) {
         <div class="row_list">
           <div class="row_cell">
-            <a class="blue_link" [routerLink]="['/topics', topic.topicId]" target="_blank" rel="noopener noreferrer">{{topic.title}}</a>
+            <a class="blue_link" [routerLink]="['/', translate.currentLang() || 'en', 'topics', topic.topicId]" target="_blank" rel="noopener noreferrer">{{topic.title}}</a>
           </div>
           <div class="row_cell">
             <cos-toggle [textOn]="'TOGGLE_ON' | translate" [textOff]="'TOGGLE_OFF' | translate"
-              [model]="topic.allowNotifications" (toggleClick)="toggleTopicNotifications(topic)"></cos-toggle>
-            <button type="button" class="btn_medium_plain icon">
+              [model]="topic.allowNotifications" (toggleClick)="toggleTopicNotifications(topic, $event)"></cos-toggle>
+            <button type="button" class="btn_medium_plain icon notification_settings_btn" (click)="openTopicNotificationSettings(topic)" [attr.aria-label]="'MODALS.TOPIC_NOTIFICATION_SETTINGS_TITLE' | translate">
               <cos-icon name="profile-icon-4-legacy" size="16"></cos-icon>
             </button>
           </div>

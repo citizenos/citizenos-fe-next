@@ -110,7 +110,7 @@ describe('GroupCardComponent', () => {
     fixture.detectChanges();
     const img = fixture.nativeElement.querySelector('.group_icon img');
     expect(img).toBeTruthy();
-    expect(img.getAttribute('src')).toBe('http://example.com/group.jpg');
+    expect(img.getAttribute('src')).toBe('http://example.com/group.jpg?t=2024-01-15T10%3A00%3A00Z');
   });
 
   it('should show initials when imageUrl is null', () => {

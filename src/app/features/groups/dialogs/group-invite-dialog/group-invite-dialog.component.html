@@ -104,6 +104,31 @@
             </div>
           </div>
           
+          @if (invalidEmails().length > 0) {
+            <div class="error_section">
+              <div class="error_msg">{{ 'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAILS_HEADER' | translate }}</div>
+              <div class="invalid_emails_list">
+                @for (email of invalidEmails(); track $index; let i = $index) {
+                  <div class="invalid_email_row">
+                    <input type="text" [value]="email"
+                      [attr.aria-label]="'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAIL' | translate"
+                      (input)="updateInvalid($any($event.target).value, i)"
+                      (blur)="addCorrectedEmail($any($event.target).value, i)"
+                      (keyup.enter)="addCorrectedEmail($any($event.target).value, i)" />
+                    @if (isEmailValid(email)) {
+                      <button type="button" class="btn_icon_confirm" (click)="addCorrectedEmail(email, i)" [attr.aria-label]="'COMPONENTS.GROUP_INVITE_DIALOG.BTN_SAVE' | translate">
+                        <cos-icon name="check" [size]="16"></cos-icon>
+                      </button>
+                    }
+                    <button type="button" class="btn_icon_close" (click)="removeInvalid(i)" [attr.aria-label]="'CONTROL.DELETE' | translate">
+                      <cos-icon name="close" [size]="16"></cos-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
           @if (noUsersSelected()) {
             <div class="error_msg">{{ 'COMPONENTS.GROUP_INVITE_DIALOG.NO_USERS_SELECTED' | translate }}</div>
           }

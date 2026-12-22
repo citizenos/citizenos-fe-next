@@ -1,5 +1,6 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { StepVoteSettingsComponent } from './step-vote-settings.component';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -100,5 +101,41 @@ describe('StepVoteSettingsComponent (business logic)', () => {
       options: [{ value: 'x'.repeat(201) }, { value: 'Option B' }],
     } as unknown as Vote);
     expect(component.isValid()).toBe(false);
+  });
+
+  it('filters out draft and deleted ideas when loading ideation options for voting', () => {
+    const ideationService = TestBed.inject(TopicIdeationService);
+    vi.mocked(ideationService.getIdeas).mockReturnValue(of({
+      count: 3,
+      rows: [
+        { id: 'i1', statement: 'Published', status: 'published', deletedAt: null },
+        { id: 'i2', statement: 'Draft', status: 'draft', deletedAt: null },
+        { id: 'i3', statement: 'Deleted', status: 'published', deletedAt: '2025-01-01T00:00:00Z' },
+      ]
+    }) as unknown as ReturnType<TopicIdeationService['getIdeas']>);
+    vi.mocked(ideationService.getFolders).mockReturnValue(of({
+      count: 1,
+      rows: [
+        {
+          id: 'f1',
+          name: 'Folder',
+          ideas: {
+            count: 2,
+            rows: [
+              { id: 'fi1', statement: 'Folder pub', status: 'published', deletedAt: null },
+              { id: 'fi2', statement: 'Folder draft', status: 'draft', deletedAt: null },
+            ]
+          }
+        }
+      ]
+    }) as unknown as ReturnType<TopicIdeationService['getFolders']>);
+
+    vi.spyOn(component, 'topic').mockReturnValue({ id: 't1', ideationId: 'id1' } as unknown as import('../../../../../core/interfaces/topic').Topic);
+    component.ngOnInit();
+
+    expect(ideationService.getIdeas).toHaveBeenCalledWith({ topicId: 't1', ideationId: 'id1', status: 'published', limit: 100 });
+    expect(component.ideationIdeas().map(i => i.id)).toEqual(['i1']);
+    expect(component.ideationFolders()[0].ideas?.rows?.map(i => i.id)).toEqual(['fi1']);
+    expect(component.ideationFolders()[0].ideas?.count).toBe(1);
   });
 });

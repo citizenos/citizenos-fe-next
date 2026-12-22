@@ -222,7 +222,7 @@ export class GroupCreateComponent {
           'VIEWS.GROUP_CREATE.NOTIFICATION_SUCCESS_MESSAGE',
           'VIEWS.GROUP_CREATE.NOTIFICATION_SUCCESS_TITLE'
         );
-        this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'groups', created.id]);
+        this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'groups', created.id], { replaceUrl: true });
       },
       error: () => {
         this.notificationService.error('VIEWS.GROUP_CREATE.ERROR_FAILED');

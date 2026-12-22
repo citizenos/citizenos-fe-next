@@ -116,10 +116,10 @@ describe('AddIdeaComponent', () => {
       expect(comp.ideaForm.get('description')?.value).toBe('Custom idea template');
     });
 
-    it('openAddIdea opens login dialog when unauthenticated and opens form on login', () => {
+    it('openAddIdea opens login dialog when unauthenticated and opens form on login', async () => {
       const comp = makeComp({ template: 'Login template' });
-      comp.openAddIdea();
-      expect(mockAuthDialog.openLogin).toHaveBeenCalledWith('/topics/t1');
+      await comp.openAddIdea();
+      expect(mockAuthDialog.openLogin).toHaveBeenCalledWith(window.location.href);
       expect(comp.isOpen()).toBe(true);
       expect(comp.description()).toBe('Login template');
     });

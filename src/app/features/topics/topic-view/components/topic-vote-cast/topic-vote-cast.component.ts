@@ -39,11 +39,15 @@ export class TopicVoteCastComponent implements OnInit {
   vote = input.required<TopicVote>();
   topic = input.required<Topic>();
 
+  private selectionVersion = signal(0);
+
   normalizedVote = computed(() => {
+    this.selectionVersion();
     const v = this.vote();
+    const rows = Array.isArray(v.options) ? v.options : (v.options?.rows || []);
     return {
       ...v,
-      options: Array.isArray(v.options) ? v.options : (v.options?.rows || [])
+      options: rows.map(o => ({ ...o }))
     };
   });
 
@@ -78,6 +82,7 @@ export class TopicVoteCastComponent implements OnInit {
     const hasVoted = !!(options?.some((o: { selected?: boolean }) => o.selected) || v?.delegation);
     this.userHasVoted.set(hasVoted);
     this.editVote.set(false);
+    this.selectionVersion.update(n => n + 1);
   }
 
   canUpdate() {
@@ -118,23 +123,26 @@ export class TopicVoteCastComponent implements OnInit {
   selectOption(option: { id?: string; value?: string; selected?: boolean; optionId?: string }) {
     if (!this.canVote()) return;
     const v = this.vote();
-    if (option.selected) {
-      delete option.selected;
+    const rows = Array.isArray(v?.options) ? v.options : v?.options?.rows;
+    const target = rows?.find(o => o.id === option.id) ?? option;
+    if (target.selected) {
+      delete target.selected;
+      this.selectionVersion.update(n => n + 1);
       return;
     }
-    const rows = Array.isArray(v?.options) ? v.options : v?.options?.rows;
     rows?.forEach((opt: { value?: string; selected?: boolean }) => {
-      if (option.value === 'Neutral' || option.value === 'Veto' || v.maxChoices === 1) {
+      if (target.value === 'Neutral' || target.value === 'Veto' || v.maxChoices === 1) {
         opt.selected = false;
       } else if (opt.value === 'Neutral' || opt.value === 'Veto') {
         opt.selected = false;
       }
     });
-    option.optionId = option.id;
+    target.optionId = target.id;
     const selected = rows?.filter((o: { selected?: boolean }) => o.selected) || [];
-    const alreadySelected = selected.find((i: { id?: string }) => i.id === option.id);
+    const alreadySelected = selected.find((i: { id?: string }) => i.id === target.id);
     if (selected.length >= (v.maxChoices || 0) && !alreadySelected) return;
-    option.selected = !option.selected;
+    target.selected = !target.selected;
+    this.selectionVersion.update(n => n + 1);
   }
 
   doVote() {
@@ -152,8 +160,10 @@ export class TopicVoteCastComponent implements OnInit {
       this.dialogService.open(TopicVoteSignComponent, { data: { topic: this.topic(), options } });
       return;
     }
+    const voteId = this.topic().voteId || v.id;
+    if (!voteId) return;
     options.forEach((o: { id?: string; optionId?: string }) => { o.optionId = o.id; });
-    this.topicVoteService.cast({ voteId: v.id, topicId: this.topic().id, options })
+    this.topicVoteService.cast({ voteId, topicId: this.topic().id, options })
       .pipe(take(1))
       .subscribe({
         next: () => {
@@ -165,7 +175,10 @@ export class TopicVoteCastComponent implements OnInit {
   }
 
   private saveVote(voteData?: Partial<TopicVote>) {
-    const v = Object.assign(voteData || this.vote(), { topicId: this.topic().id });
+    const base = voteData || this.vote();
+    const voteId = this.topic().voteId || base.id;
+    if (!voteId) return;
+    const v = Object.assign({}, base, { topicId: this.topic().id, voteId });
     this.topicVoteService.update(v as Partial<VoteWithOptions> & { topicId: string }).pipe(take(1)).subscribe({
       next: () => this.topicService.reloadTopic()
     });
@@ -227,7 +240,9 @@ export class TopicVoteCastComponent implements OnInit {
     }).afterClosed().subscribe(result => {
       if (result === true) {
         const v = this.vote();
-        this.voteDelegationService.delete({ topicId: this.topic().id, voteId: v.id })
+        const voteId = this.topic().voteId || v.id;
+        if (!voteId) return;
+        this.voteDelegationService.delete({ topicId: this.topic().id, voteId })
           .pipe(take(1)).subscribe({
             next: () => {
               this.topicService.reloadTopic();
@@ -256,7 +271,9 @@ export class TopicVoteCastComponent implements OnInit {
           t.status = this.topicService.STATUSES.followUp;
           this.topicService.patch(t).pipe(take(1)).subscribe(() => {
             this.topicService.reloadTopic();
-            this.topicVoteService.get({ topicId: t.id, voteId: t.voteId || undefined }).pipe(take(1)).subscribe(vote => {
+            const voteId = t.voteId || v.id;
+            if (!voteId) return;
+            this.topicVoteService.get({ topicId: t.id, voteId }).pipe(take(1)).subscribe(vote => {
               let url = type === 'zip' ? (vote.downloads?.zipFinal || '') : (vote.downloads?.bdocFinal || '');
               if (!url) return;
               if (includeCSV) url += '&include[]=csv';

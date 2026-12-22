@@ -2,8 +2,11 @@ import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@a
 import { ReactiveFormsModule } from '@angular/forms';
 import { form, FormRoot, FormField, required, email, minLength, validate } from '@angular/forms/signals';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { take } from 'rxjs';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
+import { DialogService } from '../../../shared/dialog';
+import { VerifyEmailDialogComponent } from '../components/verify-email-dialog/verify-email-dialog.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
 
@@ -412,6 +415,7 @@ export class RegisterComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private userService = inject(UserService);
+  private dialog = inject(DialogService);
   userStore = inject(UserStore);
 
   selectedMethod = signal<'default' | 'smartid' | 'esteid'>('default');
@@ -474,10 +478,19 @@ export class RegisterComponent {
       }
       await this.userStore.signup(data);
       const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParamMap.get('redirectSuccess'));
-      if (safeRedirect) {
-        window.location.href = safeRedirect;
+      const navigateAfter = () => {
+        if (safeRedirect) {
+          window.location.href = safeRedirect;
+        } else {
+          this.router.navigate(['/']);
+        }
+      };
+      if (!this.userStore.isAuthenticated()) {
+        this.dialog.open(VerifyEmailDialogComponent, {
+          data: { email: data.email }
+        }).afterClosed().pipe(take(1)).subscribe(() => navigateAfter());
       } else {
-        this.router.navigate(['/']);
+        navigateAfter();
       }
     } catch {
       this.error.set('Registration failed. Please try again.');

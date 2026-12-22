@@ -45,6 +45,7 @@ export class CreateWizardShellComponent {
   currentStep = input.required<string>();
   hasSidebar = input(false);
   isNextDisabled = input(false);
+  isPublishing = input(false);
   topic = input<Partial<Topic>>();
 
   stepChange = output<string>();
@@ -59,6 +60,7 @@ export class CreateWizardShellComponent {
   footerWidthPx = signal<number | null>(null);
 
   isEditMode = computed(() => {
+    if (this.isPublishing()) return false;
     const s = this.topic()?.status;
     return !!s && s !== 'draft';
   });

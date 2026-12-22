@@ -64,7 +64,7 @@
       <div id="group_image_wrap">
         <div class="group_circle">
           @if (group.imageUrl) {
-            <img [src]="group.imageUrl" alt="" loading="lazy"/>
+            <img [src]="groupImageUrl()" alt="" loading="lazy"/>
           } @else {
             <cos-initials [name]="group.name" [limit]="1"></cos-initials>
           }
@@ -78,7 +78,7 @@
               <div id="group_image_tablet_wrap">
                 <div class="group_circle">
                   @if (group.imageUrl) {
-                    <img [src]="group.imageUrl" alt="" loading="lazy"/>
+                    <img [src]="groupImageUrl()" alt="" loading="lazy"/>
                   } @else {
                     <cos-initials [name]="group.name" [limit]="1"></cos-initials>
                   }
@@ -435,6 +435,36 @@
       ></cos-pagination>
     }
   </div>
+
+  @if (showCreateInContent()) {
+    <div id="close_create" (click)="showCreateInContent.set(false)" role="presentation" tabindex="-1"></div>
+    <div class="create_menu_wrap" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10000; background: var(--color-surfaces); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; min-width: 280px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);">
+      <div class="heading_wrap" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span class="small_heading">{{ 'VIEWS.GROUP.HEADING_CREATE_A_NEW_TOPIC' | translate }}</span>
+        <button type="button" class="btn_small_close icon" (click)="showCreateInContent.set(false)" [attr.aria-label]="'BTN_CLOSE' | translate">
+          <cos-icon name="close" [size]="20"></cos-icon>
+        </button>
+      </div>
+      <div class="options" style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="btn_medium_secondary" (click)="createTopicInGroup('ideation')">
+          <cos-icon name="status-ideation" [size]="16" color="#E4B722"></cos-icon>
+          <span>{{ 'COMPONENTS.CREATE.TITLE_IDEATION' | translate }}</span>
+        </button>
+        <button type="button" class="btn_medium_secondary" (click)="createTopicInGroup('discussion')">
+          <cos-icon name="status-in-progress" [size]="16" color="#1168A8"></cos-icon>
+          <span>{{ 'COMPONENTS.CREATE.TITLE_DISCUSSION' | translate }}</span>
+        </button>
+        <button type="button" class="btn_medium_secondary" (click)="createTopicInGroup('vote')">
+          <cos-icon name="status-voting" [size]="16" color="#5AB467"></cos-icon>
+          <span>{{ 'COMPONENTS.CREATE.TITLE_VOTE' | translate }}</span>
+        </button>
+        <button type="button" class="btn_medium_close" (click)="showCreateInContent.set(false); openAddTopics()">
+          <cos-icon name="plus" [size]="16"></cos-icon>
+          <span>{{ 'VIEWS.GROUP.BTN_OPTION_ADD_TOPICS' | translate }}</span>
+        </button>
+      </div>
+    </div>
+  }
 
   @if (mobileActions()) {
     <div class="overlay" (click)="mobileActions.set(false)" role="presentation" tabindex="-1"></div>

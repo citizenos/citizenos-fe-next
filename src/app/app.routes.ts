@@ -1,9 +1,29 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, Routes, UrlSegment } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { ShellComponent } from './core/components/shell/shell.component';
-import { languageResolver } from './core/resolvers/language.resolver';
+import { languageResolver, SUPPORTED_LANGUAGES } from './core/resolvers/language.resolver';
 import { authGuard } from './core/guards/auth.guard';
 import { UserStore } from './core/state/user.store';
+import { ConfigStore } from './core/state/config.store';
+
+const resolvePreferredLanguage = (): string => {
+  const translate = inject(TranslateService);
+  const configStore = inject(ConfigStore);
+  const userStore = inject(UserStore);
+
+  const candidates = [
+    translate.currentLang(),
+    configStore.language(),
+    userStore.user()?.language,
+  ];
+  for (const lang of candidates) {
+    if (typeof lang === 'string' && SUPPORTED_LANGUAGES.includes(lang)) {
+      return lang;
+    }
+  }
+  return 'en';
+};
 
 const guestHomeGuard = (route: ActivatedRouteSnapshot) => {
   const userStore = inject(UserStore);
@@ -17,10 +37,10 @@ const guestHomeGuard = (route: ActivatedRouteSnapshot) => {
 
 
 export const routes: Routes = [
-  // The root path redirects to english home by default, or you can have a lang detection component
-  { path: '', redirectTo: '/en', pathMatch: 'full' },
+  // The root path redirects to preferred language home
+  { path: '', redirectTo: () => `/${resolvePreferredLanguage()}`, pathMatch: 'full' },
   
-  // Legacy paths redirect to /en/:path
+  // Legacy paths redirect to /:lang/:path
   {
     matcher: (segments: UrlSegment[]) => {
       const knownFeatures = ['topics', 'groups', 'dashboard', 'my', 'public', 'account'];
@@ -31,7 +51,8 @@ export const routes: Routes = [
     },
     redirectTo: (pos) => {
       const router = inject(Router);
-      const pathSegments = ['en', ...(Array.isArray(pos.url) ? pos.url.map(s => s.path) : [pos.url])];
+      const lang = resolvePreferredLanguage();
+      const pathSegments = [lang, ...(Array.isArray(pos.url) ? pos.url.map(s => s.path) : [pos.url])];
       return router.createUrlTree(pathSegments, {
         queryParams: pos.queryParams,
         fragment: pos.fragment ?? undefined

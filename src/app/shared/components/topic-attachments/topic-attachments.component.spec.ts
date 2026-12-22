@@ -43,9 +43,38 @@ describe('TopicAttachmentsComponent (business logic)', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load attachments on init', () => {
-    component.ngOnInit();
+  it('should load attachments reactively when topic id is available', () => {
+    TestBed.flushEffects();
     expect(mockTopicService.loadAttachments).toHaveBeenCalledWith('topic-1');
+  });
+
+  it('should reject disallowed file types including img/svg/video with persistent error (#219)', () => {
+    const mockFile = new File(['bad'], 'clip.mp4', { type: 'video/mp4' });
+    component.attachmentInput = {
+      nativeElement: { files: [mockFile], value: 'clip.mp4' }
+    } as unknown as ElementRef<HTMLInputElement>;
+
+    component.onUpload();
+
+    expect(mockUploadService.upload).not.toHaveBeenCalled();
+    expect(component.allowedFileTypes).not.toContain('img');
+    expect(component.allowedFileTypes).not.toContain('svg');
+    expect(component.uploadError()).toContain('MSG_ERROR_ATTACHMENT_TYPE_NOT_ALLOWED');
+    expect(mockNotificationService.showRaw).toHaveBeenCalledWith('error', expect.stringContaining('MSG_ERROR_ATTACHMENT_TYPE_NOT_ALLOWED'), 0);
+  });
+
+  it('should reject files over 50MB with persistent inline error and duration 0 (#100)', () => {
+    const largeFile = new File(['x'], 'big.pdf', { type: 'application/pdf' });
+    Object.defineProperty(largeFile, 'size', { value: 51 * 1024 * 1024 });
+    component.attachmentInput = {
+      nativeElement: { files: [largeFile], value: 'big.pdf' }
+    } as unknown as ElementRef<HTMLInputElement>;
+
+    component.onUpload();
+
+    expect(mockUploadService.upload).not.toHaveBeenCalled();
+    expect(component.uploadError()).toContain('MSG_ERROR_ATTACHMENT_SIZE_OVER_LIMIT');
+    expect(mockNotificationService.showRaw).toHaveBeenCalledWith('error', expect.stringContaining('MSG_ERROR_ATTACHMENT_SIZE_OVER_LIMIT'), 0);
   });
 
   it('should call uploadService.upload with /upload path on onUpload', () => {

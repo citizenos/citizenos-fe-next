@@ -125,6 +125,7 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
   newImages = signal<{ file: File; link: string | ArrayBuffer | null; name: string }[]>([]);
   errors = signal<Record<string, string>>({});
   isAutosaving = signal(false);
+  isSubmitting = signal(false);
   isPublished = signal(false);
 
   residenceValue = signal('');
@@ -450,7 +451,8 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
       } else if (file.size > 5000000) {
         this.notificationService.showRaw(
           'error',
-          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
+          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' }),
+          0
         );
       } else if (this.images().length + this.newImages().length < IMAGE_LIMIT) {
         const reader = new FileReader();
@@ -478,6 +480,7 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
   }
 
   private saveIdea(status: IdeaStatus, isAutosave = false) {
+    if (!isAutosave && this.isSubmitting()) return;
     const topicId = this.topic().id;
     const ideationId = this.ideation().id;
     const ideaId = this.idea().id;
@@ -489,7 +492,11 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
       if (!description) description = '';
     }
 
-    if (isAutosave) this.isAutosaving.set(true);
+    if (isAutosave) {
+      this.isAutosaving.set(true);
+    } else {
+      this.isSubmitting.set(true);
+    }
 
     this.ideationService.updateIdea({
       topicId,
@@ -505,16 +512,24 @@ export class EditIdeaComponent implements OnInit, OnDestroy {
           timer(AUTOSAVE_HIDE_DELAY).pipe(take(1)).subscribe(() => this.isAutosaving.set(false));
         } else {
           this.autosaveSubscription?.unsubscribe();
-          this.ideaUpdated.emit(idea);
-          this.closed.emit();
-          this.doSaveAttachments(idea.id);
-          this.closeDialog(idea);
+          const finalize = () => {
+            this.isSubmitting.set(false);
+            this.ideaUpdated.emit(idea);
+            this.closed.emit();
+            this.closeDialog(idea);
+          };
+          if (this.newImages().length > 0) {
+            this.doSaveAttachments(idea.id).finally(finalize);
+          } else {
+            finalize();
+          }
         }
       },
       error: (err: { errors?: Record<string, string>; error?: { errors?: Record<string, string>; status?: { message?: string } }; message?: string; status?: { message?: string } }) => {
         if (isAutosave) {
           timer(AUTOSAVE_HIDE_DELAY).pipe(take(1)).subscribe(() => this.isAutosaving.set(false));
         } else {
+          this.isSubmitting.set(false);
           const apiErrors = err?.error?.errors || err?.errors;
           if (apiErrors && Object.keys(apiErrors).length > 0) {
             this.errors.set(apiErrors);

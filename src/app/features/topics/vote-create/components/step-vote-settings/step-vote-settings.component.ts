@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { VoteOption, VoteWithOptions } from '../../../../../core/interfaces/vote';
 import { Topic } from '../../../../../core/interfaces/topic';
-import { Idea } from '../../../../../core/interfaces/idea';
+import { Idea, IdeaStatus } from '../../../../../core/interfaces/idea';
 import { IdeationFolder } from '../../../../../core/interfaces/ideation';
 import { TopicIdeationService } from '../../../../../core/services/topic-ideation.service';
 import { TopicService } from '../../../../../core/services/topic.service';
@@ -40,11 +40,26 @@ export class StepVoteSettingsComponent implements OnInit {
     const t = this.topic();
     if (t?.ideationId) {
       forkJoin({
-        ideas: this.topicIdeationService.getIdeas({ topicId: t.id!, ideationId: t.ideationId }),
+        ideas: this.topicIdeationService.getIdeas({ topicId: t.id!, ideationId: t.ideationId, status: 'published', limit: 100 }),
         folders: this.topicIdeationService.getFolders({ topicId: t.id!, ideationId: t.ideationId })
       }).subscribe(({ ideas, folders }) => {
-        this.ideationIdeas.set(ideas.rows);
-        this.ideationFolders.set(folders.rows);
+        const publishedIdeas = (ideas.rows || []).filter(i => i.status !== IdeaStatus.draft && !i.deletedAt);
+        const publishedFolders = (folders.rows || []).map(folder => {
+          if (!folder.ideas?.rows) return folder;
+          const rows = folder.ideas.rows.filter(
+            (i) => (i as Idea).status !== IdeaStatus.draft && !(i as Idea).deletedAt
+          );
+          return {
+            ...folder,
+            ideas: {
+              ...folder.ideas,
+              rows,
+              count: rows.length
+            }
+          };
+        });
+        this.ideationIdeas.set(publishedIdeas);
+        this.ideationFolders.set(publishedFolders);
       });
     }
   }

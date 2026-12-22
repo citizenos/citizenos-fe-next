@@ -18,7 +18,7 @@
 
     @if (topic().discussionId || [STATUSES.draft, STATUSES.ideation, STATUSES.inProgress].includes(topic().status)) {
     <a class="topic_tab discussion" [routerLink]="['./']" fragment="discussion"
-      [class.active]="tabSelected() === 'discussion' || !tabSelected()" (click)="selectTab('discussion')">
+      [class.active]="tabSelected() === 'discussion' || (!tabSelected() && wWidth() > 1024)" (click)="selectTab('discussion')">
       @if (!topic().discussionId && tabSelected() !== 'discussion') {
       <cos-icon name="topic-tab-discussion" [size]="32"></cos-icon>
       }

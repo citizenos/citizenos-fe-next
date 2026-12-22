@@ -57,4 +57,27 @@ describe('TopicInviteUserService', () => {
 
     expect(result).toEqual([invite]);
   });
+
+  it('splits saves larger than 50 invites into sequential batches of 50', () => {
+    const invites = Array.from({ length: 120 }, (_, i) => ({
+      email: `user${i}@example.com`,
+      level: 'read',
+    }));
+    let completed = false;
+    service.save('t-1', invites).subscribe(() => { completed = true; });
+
+    const req1 = httpMock.expectOne('http://localhost:3000/api/users/self/topics/t-1/invites/users');
+    expect(req1.request.body.length).toBe(50);
+    req1.flush({ status: { code: 20100, message: 'Created' }, data: { count: 50 } });
+
+    const req2 = httpMock.expectOne('http://localhost:3000/api/users/self/topics/t-1/invites/users');
+    expect(req2.request.body.length).toBe(50);
+    req2.flush({ status: { code: 20100, message: 'Created' }, data: { count: 50 } });
+
+    const req3 = httpMock.expectOne('http://localhost:3000/api/users/self/topics/t-1/invites/users');
+    expect(req3.request.body.length).toBe(20);
+    req3.flush({ status: { code: 20100, message: 'Created' }, data: { count: 20 } });
+
+    expect(completed).toBe(true);
+  });
 });

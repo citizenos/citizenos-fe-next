@@ -18,7 +18,7 @@ import { UiStateService } from '../../../services/ui-state.service';
                 <div class="dialog_close">
                   <button type="button" class="btn_dialog_close" (click)="uiState.showAccessibility.set(false)" [attr.aria-label]="'BTN_CLOSE' | translate">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" fill="#2C3B47"/>
+                      <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" fill="currentColor"/>
                     </svg>
                   </button>
                 </div>
@@ -28,7 +28,7 @@ import { UiStateService } from '../../../services/ui-state.service';
               <div class="accessibility_options_wrap">
                 <h2 class="small_heading">{{ 'COMPONENTS.ACCESSIBILITY.HEADING_CONTRAST' | translate }}</h2>
 
-                <div class="radio_wrap" (click)="setContrast('default')" (keydown.enter)="setContrast('default')" role="button" tabindex="0">
+                <div class="radio_wrap" [class.selected]="uiState.accessibility().contrast === 'default'" (click)="setContrast('default')" (keydown.enter)="setContrast('default')" role="button" tabindex="0">
                   <div class="radio_text_wrap">
                     <div class="radio_lable_wrap">
                       <label class="radio_box">
@@ -44,12 +44,12 @@ import { UiStateService } from '../../../services/ui-state.service';
                       <rect x="3" y="12" width="9" height="9" fill="#E9D519" />
                       <rect x="12" y="3" width="9" height="9" fill="#DA7AB1" />
                       <rect x="12" y="12" width="9" height="9" fill="#5AB467" />
-                      <rect x="0.5" y="0.5" width="23" height="23" rx="2.5" stroke="#2C3B47" />
+                      <rect x="0.5" y="0.5" width="23" height="23" rx="2.5" stroke="currentColor" />
                     </svg>
                   </div>
                 </div>
                 
-                <div class="radio_wrap" (click)="setContrast('high_contrast')" (keydown.enter)="setContrast('high_contrast')" role="button" tabindex="0">
+                <div class="radio_wrap" [class.selected]="uiState.accessibility().contrast === 'high_contrast'" (click)="setContrast('high_contrast')" (keydown.enter)="setContrast('high_contrast')" role="button" tabindex="0">
                   <div class="radio_text_wrap">
                     <div class="radio_lable_wrap">
                       <label class="radio_box">
@@ -63,14 +63,14 @@ import { UiStateService } from '../../../services/ui-state.service';
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <rect x="3" y="3" width="9" height="18" fill="#2C3B47" />
                       <rect x="12" y="3" width="9" height="18" fill="#FFF500" />
-                      <rect x="0.5" y="0.5" width="23" height="23" rx="2.5" stroke="#2C3B47" />
+                      <rect x="0.5" y="0.5" width="23" height="23" rx="2.5" stroke="currentColor" />
                     </svg>
                   </div>
                 </div>
 
                 <h2 class="small_heading">{{ 'COMPONENTS.ACCESSIBILITY.HEADING_TEXT_SIZE' | translate }}</h2>
 
-                <div class="radio_wrap" (click)="setTextSize('')" (keydown.enter)="setTextSize('')" role="button" tabindex="0">
+                <div class="radio_wrap" [class.selected]="uiState.accessibility().text === ''" (click)="setTextSize('')" (keydown.enter)="setTextSize('')" role="button" tabindex="0">
                   <div class="radio_text_wrap">
                     <div class="radio_lable_wrap">
                       <label class="radio_box">
@@ -85,7 +85,7 @@ import { UiStateService } from '../../../services/ui-state.service';
                   </div>
                 </div>
 
-                <div class="radio_wrap" (click)="setTextSize('large')" (keydown.enter)="setTextSize('large')" role="button" tabindex="0">
+                <div class="radio_wrap" [class.selected]="uiState.accessibility().text === 'large'" (click)="setTextSize('large')" (keydown.enter)="setTextSize('large')" role="button" tabindex="0">
                   <div class="radio_text_wrap">
                     <div class="radio_lable_wrap">
                       <label class="radio_box">
@@ -100,7 +100,7 @@ import { UiStateService } from '../../../services/ui-state.service';
                   </div>
                 </div>
 
-                <div class="radio_wrap" (click)="setTextSize('extra_large')" (keydown.enter)="setTextSize('extra_large')" role="button" tabindex="0">
+                <div class="radio_wrap" [class.selected]="uiState.accessibility().text === 'extra_large'" (click)="setTextSize('extra_large')" (keydown.enter)="setTextSize('extra_large')" role="button" tabindex="0">
                   <div class="radio_text_wrap">
                     <div class="radio_lable_wrap">
                       <label class="radio_box">
@@ -121,13 +121,7 @@ import { UiStateService } from '../../../services/ui-state.service';
                 <h3 class="bold">{{ 'COMPONENTS.ACCESSIBILITY.HEADING_HAVING_ISSUES' | translate }}</h3>
                 <div class="row">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M15 12V14L19 11.5L15 9V11H6V12H15Z" fill="#2C3B47" />
-                  </svg>
-                  <a href="https://citizenos.com/contact/" target="_blank" rel="noopener noreferrer">{{ 'COMPONENTS.ACCESSIBILITY.READ_STATEMENT' | translate }}</a>
-                </div>
-                <div class="row">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M15 12V14L19 11.5L15 9V11H6V12H15Z" fill="#2C3B47" />
+                    <path d="M15 12V14L19 11.5L15 9V11H6V12H15Z" fill="currentColor" />
                   </svg>
                   <a href="https://citizenos.com/contact/" target="_blank" rel="noopener noreferrer">{{ 'COMPONENTS.ACCESSIBILITY.CONTACT_US' | translate }}</a>
                 </div>
@@ -158,19 +152,21 @@ import { UiStateService } from '../../../services/ui-state.service';
     }
 
     .dialog {
-      background: white;
+      background: var(--color-surfaces);
+      color: var(--color-text);
       width: 560px;
-      max-width: 90vw;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
       border-radius: 16px;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
     .dialog_header {
       padding: 16px 24px;
-      background: #f1f7fc;
-      border-bottom: 1px solid #ddd;
+      background: var(--color-dialog);
+      border-bottom: 1px solid var(--color-border);
     }
 
     .header_text {
@@ -183,6 +179,7 @@ import { UiStateService } from '../../../services/ui-state.service';
       font-size: 18px;
       font-weight: 600;
       margin: 0;
+      color: var(--color-text);
     }
 
     .btn_dialog_close {
@@ -190,6 +187,7 @@ import { UiStateService } from '../../../services/ui-state.service';
       border: none;
       cursor: pointer;
       padding: 4px;
+      color: var(--color-text);
     }
 
     .accessibility_options_wrap {
@@ -210,12 +208,17 @@ import { UiStateService } from '../../../services/ui-state.service';
       justify-content: space-between;
       align-items: center;
       padding: 12px;
-      border: 1px solid #eee;
+      border: 1px solid var(--color-border);
       border-radius: 8px;
       cursor: pointer;
+      color: var(--color-text);
 
       &:hover {
-        background: #f9f9f9;
+        background: var(--color-surface-contrast);
+      }
+
+      &.selected {
+        border: 2px solid var(--color-border-active);
       }
     }
 
@@ -224,6 +227,9 @@ import { UiStateService } from '../../../services/ui-state.service';
       align-items: center;
       gap: 12px;
       cursor: pointer;
+      padding-left: 35px;
+      height: auto;
+      min-height: 24px;
     }
 
     .radio_lable {
@@ -238,23 +244,25 @@ import { UiStateService } from '../../../services/ui-state.service';
     }
 
     .dialog_info_wrap {
-      padding: 16px 24px;
-      background: #f9f9f9;
-      border-top: 1px solid #eee;
+      padding: 20px 24px 28px;
+      background: var(--color-surface-contrast);
+      border-top: 1px solid var(--color-border);
     }
 
     .dialog_info {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
       font-size: 14px;
+      color: var(--color-text);
 
       .row {
         display: flex;
         align-items: center;
         gap: 8px;
+        color: var(--color-text);
         a {
-          color: #1168a8;
+          color: var(--color-link);
           text-decoration: none;
           &:hover { text-decoration: underline; }
         }

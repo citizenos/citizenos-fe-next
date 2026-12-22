@@ -18,12 +18,18 @@ export class VoteOptionsComponent {
   maxChoices = input<number>(1);
   disabled = input<boolean>(false);
   canVote = input<boolean>(true);
+  isPreview = input<boolean>(false);
   showLockIcon = input<boolean>(false);
   selectionChange = output<VoteOption>();
   viewIdea = output<VoteOption>();
 
   isSelected(opt: VoteOption): boolean {
     return !!opt.selected;
+  }
+
+  onOptionClick(event: Event, opt: VoteOption) {
+    event.preventDefault();
+    this.toggleOption(opt);
   }
 
   toggleOption(opt: VoteOption) {

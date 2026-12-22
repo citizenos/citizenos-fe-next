@@ -8,6 +8,7 @@ import { TopicNotificationService } from '../../../../../core/services/topic-not
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
+import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { ToggleComponent } from '../../../../../shared/components/toggle/toggle.component';
@@ -27,6 +28,7 @@ export class TopicNotificationSettingsComponent implements OnInit {
   private notificationService = inject(NotificationService);
   private topicService = inject(TopicService);
   private dialogService = inject(DialogService);
+  private dialogRef = inject(DialogRef, { optional: true });
   public data = inject<{ topicId: string }>(DIALOG_DATA);
 
   topic = signal<Topic | null>(null);
@@ -65,9 +67,11 @@ export class TopicNotificationSettingsComponent implements OnInit {
 
       this.topicNotificationService.get(this.data.topicId).pipe(take(1)).subscribe({
         next: (settings: unknown) => {
-          const s = settings as { allowNotifications: boolean; preferences: NotificationPreferences };
-          this.allowNotifications.set(s.allowNotifications);
-          this.preferences.set({ ...TopicNotificationSettingsComponent.DEFAULT_PREFERENCES, ...s.preferences });
+          const s = settings as { allowNotifications?: boolean; preferences?: NotificationPreferences } | null;
+          if (s) {
+            this.allowNotifications.set(!!s.allowNotifications);
+            this.preferences.set({ ...TopicNotificationSettingsComponent.DEFAULT_PREFERENCES, ...(s.preferences || {}) });
+          }
         },
         error: (err) => {
           console.error('Error loading notification settings', err);
@@ -105,6 +109,14 @@ export class TopicNotificationSettingsComponent implements OnInit {
     this.preferences.set(newPrefs);
   }
 
+  close() {
+    if (this.dialogRef) {
+      this.dialogRef.close(false);
+    } else {
+      this.dialogService.closeAll();
+    }
+  }
+
   doSaveSettings() {
     const topicId = this.data.topicId;
     const request$ = !this.allowNotifications()
@@ -122,7 +134,11 @@ export class TopicNotificationSettingsComponent implements OnInit {
         return EMPTY;
       })
     ).subscribe(() => {
-      this.dialogService.closeAll();
+      if (this.dialogRef) {
+        this.dialogRef.close(true);
+      } else {
+        this.dialogService.closeAll();
+      }
     });
   }
 }

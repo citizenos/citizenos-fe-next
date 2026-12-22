@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { take, combineLatest } from 'rxjs';
 
 import { UserStore } from '../../../core/state/user.store';
@@ -21,6 +22,11 @@ export class TopicInvitationComponent implements OnInit {
   private topicInviteUserService = inject(TopicInviteUserService);
   private dialog = inject(DialogService);
   private notification = inject(NotificationService);
+  private translate = inject(TranslateService);
+
+  private get currentLang(): string {
+    return this.translate.currentLang() || 'en';
+  }
 
   ngOnInit() {
     combineLatest([this.route.params, this.route.queryParams]).pipe(take(1)).subscribe(([params, queryParams]) => {
@@ -51,13 +57,13 @@ export class TopicInvitationComponent implements OnInit {
             level: topicInvite.level ?? null,
             visibility: topicInvite.topic?.visibility ?? 'private',
             publicAccess: topicInvite.topic?.visibility === 'public'
-              ? { title: 'COMPONENTS.TOPIC_JOIN.BTN_GO_TO_TOPIC', link: ['/topics', topicInvite.topic.id] }
+              ? { title: 'COMPONENTS.TOPIC_JOIN.BTN_GO_TO_TOPIC', link: ['/', this.currentLang, 'topics', topicInvite.topic.id] }
               : null,
             type: 'invite',
             view: 'topic',
           };
 
-          this.router.navigate(['dashboard']);
+          this.router.navigate(['/', this.currentLang, 'dashboard']);
           const invitationDialog = this.dialog.open(InvitationDialogComponent, { data });
 
           invitationDialog.afterClosed().pipe(take(1)).subscribe((res) => {
@@ -66,7 +72,7 @@ export class TopicInvitationComponent implements OnInit {
             if (isAuthenticated) {
               if (topicInvite.user?.id !== currentUser?.id) {
                 this.userStore.logout().then(() => {
-                  this.router.navigate(['/account/login'], {
+                  this.router.navigate(['/', this.currentLang, 'account', 'login'], {
                     queryParams: { redirectSuccess: joinUrl, email: topicInvite.user?.email, userId: topicInvite.user?.id }
                   });
                 });
@@ -75,11 +81,11 @@ export class TopicInvitationComponent implements OnInit {
               }
             } else {
               if (topicInvite.user?.isRegistered) {
-                this.router.navigate(['/account/login'], {
+                this.router.navigate(['/', this.currentLang, 'account', 'login'], {
                   queryParams: { redirectSuccess: joinUrl, email: topicInvite.user?.email, userId: topicInvite.user?.id }
                 });
               } else {
-                this.router.navigate(['/account/signup'], {
+                this.router.navigate(['/', this.currentLang, 'account', 'signup'], {
                   queryParams: { redirectSuccess: joinUrl, email: topicInvite.user?.email, inviteId }
                 });
               }
@@ -87,7 +93,7 @@ export class TopicInvitationComponent implements OnInit {
           });
         },
         error: (err) => {
-          this.router.navigate(['/']);
+          this.router.navigate(['/', this.currentLang]);
           setTimeout(() => {
             if (err?.status?.code === 41002 || err?.error?.status?.code === 41002) {
               this.notification.show('error',
@@ -108,7 +114,7 @@ export class TopicInvitationComponent implements OnInit {
       topicId: topicInvite.topicId,
       inviteId: topicInvite.id
     }).pipe(take(1)).subscribe({
-      next: () => this.router.navigate(['/topics', topicInvite.topicId]),
+      next: () => this.router.navigate(['/', this.currentLang, 'topics', topicInvite.topicId]),
       error: (err) => console.error('Invite accept error', err)
     });
   }

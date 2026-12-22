@@ -1,5 +1,5 @@
 import { IconComponent } from '../icon/icon.component';
-import { Component, input, signal, inject, ChangeDetectionStrategy, OnInit, ViewChild, ElementRef, computed } from '@angular/core';
+import { Component, input, signal, inject, ChangeDetectionStrategy, OnInit, ViewChild, ElementRef, computed, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../core/services/topic.service';
@@ -25,6 +25,8 @@ declare let google: any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare let gapi: any;
 
+let nextAttachmentInputId = 0;
+
 @Component({
   selector: 'cos-topic-attachments',
   standalone: true,
@@ -33,10 +35,13 @@ declare let gapi: any;
   templateUrl: './topic-attachments.component.html',
   styleUrl: './topic-attachments.component.scss'
 })
-export class TopicAttachmentsComponent implements OnInit {
+export class TopicAttachmentsComponent {
   @ViewChild('attachmentInput') attachmentInput?: ElementRef;
 
   topic = input<Partial<Topic>>({});
+  readonly fileInputId = `topic_attachment_input_${++nextAttachmentInputId}`;
+  uploadError = signal('');
+  private lastLoadedTopicId: string | null = null;
   
   private data = inject<{ topic: Topic }>(DIALOG_DATA, { optional: true });
   private topicService = inject(TopicService);
@@ -59,22 +64,28 @@ export class TopicAttachmentsComponent implements OnInit {
 
   limit = 10;
   allowedFileSize = '50MB';
-  allowedFileTypes = ["txt", "pdf", "doc", "asice", "docx", "ddoc", "bdoc", "odf", "odt", "jpg", "jpeg", "img", "png", "rtf", "xls", "xlsx", "ppt", "pptx", "pps", "xlt"].join(', ');
+  private readonly maxFileSizeBytes = 50 * 1024 * 1024;
+  private readonly allowedExtensions = ["txt", "pdf", "doc", "asice", "docx", "ddoc", "bdoc", "odf", "odt", "jpg", "jpeg", "png", "rtf", "xls", "xlsx", "ppt", "pptx", "pps", "xlt"];
+  private readonly allowedExtensionSet = new Set(this.allowedExtensions);
+  allowedFileTypes = this.allowedExtensions.join(', ');
   
   resolvedTopic = computed(() => this.data?.topic || this.topic());
   attachments = signal<TopicAttachment[]>([]);
   blockAttachments = signal(false);
 
-  ngOnInit() {
-    const topicId = this.resolvedTopic().id;
-    if (topicId) {
-      this.topicService.loadAttachments(topicId).subscribe(items => {
-        this.attachments.set(items);
-        if (items.length > 0) {
-          this.blockAttachments.set(true);
-        }
-      });
-    }
+  constructor() {
+    effect(() => {
+      const topicId = this.resolvedTopic().id;
+      if (topicId && topicId !== this.lastLoadedTopicId) {
+        this.lastLoadedTopicId = topicId;
+        this.topicService.loadAttachments(topicId).subscribe(items => {
+          this.attachments.set(items);
+          if (items.length > 0) {
+            this.blockAttachments.set(true);
+          }
+        });
+      }
+    });
   }
 
   triggerUpload() {
@@ -85,14 +96,32 @@ export class TopicAttachmentsComponent implements OnInit {
   onUpload() {
     const files = this.attachmentInput?.nativeElement.files;
     const topicId = this.resolvedTopic().id;
-    if (!topicId || !files.length) return;
+    this.uploadError.set('');
+    if (!topicId || !files?.length) return;
 
     for (const file of files) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (!ext || !this.allowedExtensionSet.has(ext)) {
+        const msg = this.translate.instant('MSG_ERROR_ATTACHMENT_TYPE_NOT_ALLOWED', {
+          allowedFileTypes: this.allowedFileTypes
+        });
+        this.uploadError.set(msg);
+        this.notification.showRaw('error', msg, 0);
+        continue;
+      }
+      if (file.size > this.maxFileSizeBytes) {
+        const msg = this.translate.instant('MSG_ERROR_ATTACHMENT_SIZE_OVER_LIMIT', {
+          allowedFileSize: this.allowedFileSize
+        });
+        this.uploadError.set(msg);
+        this.notification.showRaw('error', msg, 0);
+        continue;
+      }
       const path = `/api/users/self/topics/${topicId}/attachments/upload`;
       
       this.uploadService.upload(path, file, {
         name: file.name,
-        type: file.name.split('.').pop() || '',
+        type: ext,
         source: 'upload'
       }).subscribe({
         next: (result: unknown) => {
@@ -102,8 +131,10 @@ export class TopicAttachmentsComponent implements OnInit {
             this.blockAttachments.set(true);
           }
         },
-        error: () => {
-          this.notification.showRaw('error', 'VIEWS.TOPIC_CREATE.ERROR_ATTACHMENT_UPLOAD_FAILED');
+        error: (err: { error?: { status?: { message?: string } } }) => {
+          const msg = err?.error?.status?.message || this.translate.instant('MSG_ERROR_50000');
+          this.uploadError.set(msg);
+          this.notification.showRaw('error', msg, 0);
         }
       });
     }

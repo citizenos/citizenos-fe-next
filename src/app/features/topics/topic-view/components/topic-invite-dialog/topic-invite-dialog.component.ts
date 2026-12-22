@@ -71,6 +71,7 @@ export class TopicInviteDialogComponent implements OnInit {
   searchString = signal('');
   searchResults = signal<InviteMember[]>([]);
   selectedMembers = signal<InviteMember[]>([]);
+  invalidEmails = signal<string[]>([]);
   inviteMessage = signal('');
   
   allowedLevels = signal<string[]>(this.data.allowedLevels || Object.keys(this.topicService.LEVELS));
@@ -138,18 +139,47 @@ export class TopicInviteDialogComponent implements OnInit {
     this.searchResults.set([]);
   }
 
+  isEmailValid(email: string): boolean {
+    return isEmail((email || '').trim());
+  }
+
+  updateInvalidEmail(email: string, index: number) {
+    this.invalidEmails.update(list => list.map((item, i) => i === index ? email : item));
+  }
+
+  addCorrectedEmail(email: string, index: number) {
+    const trimmed = (email || '').trim();
+    if (isEmail(trimmed)) {
+      if (!this.selectedMembers().find(m => m.email === trimmed || m.id === trimmed)) {
+        this.selectedMembers.update(members => [...members, {
+          id: trimmed,
+          name: trimmed,
+          email: trimmed,
+          level: this.globalLevel()
+        }]);
+      }
+      this.invalidEmails.update(list => list.filter((_, i) => i !== index));
+    } else {
+      this.updateInvalidEmail(email, index);
+    }
+  }
+
+  removeInvalidEmail(index: number) {
+    this.invalidEmails.update(list => list.filter((_, i) => i !== index));
+  }
+
   addMembersFromInput() {
     const input = this.searchString();
     if (!input) return;
 
     const emails = input.replace(this.EMAIL_SEPARATOR_REGEXP, ',').split(',');
     const validEmails: InviteMember[] = [];
-    let foundValidEmail = false;
+    const invalid: string[] = [];
 
     emails.forEach(email => {
       const trimmed = email.trim();
+      if (!trimmed) return;
       if (isEmail(trimmed)) {
-        foundValidEmail = true;
         if (!this.selectedMembers().find(m => m.email === trimmed || m.id === trimmed)) {
           validEmails.push({
             id: trimmed,
@@ -158,13 +188,18 @@ export class TopicInviteDialogComponent implements OnInit {
             level: this.globalLevel()
           });
         }
+      } else {
+        invalid.push(trimmed);
       }
     });
 
     if (validEmails.length) {
       this.selectedMembers.update(members => [...members, ...validEmails]);
     }
-    if (foundValidEmail) {
+    if (invalid.length) {
+      this.invalidEmails.update(list => [...list, ...invalid]);
+    }
+    if (validEmails.length || invalid.length) {
       this.searchString.set('');
       this.searchResults.set([]);
     }
@@ -186,7 +221,35 @@ export class TopicInviteDialogComponent implements OnInit {
   isSubmitting = signal(false);
 
   doInvite() {
-    if (this.selectedMembers().length === 0 || this.isSubmitting()) return;
+    if (this.isSubmitting()) return;
+
+    const remainingInvalid: string[] = [];
+    this.invalidEmails().forEach(raw => {
+      const trimmed = (raw || '').trim();
+      if (isEmail(trimmed)) {
+        if (!this.selectedMembers().find(m => m.email === trimmed || m.id === trimmed)) {
+          this.selectedMembers.update(members => [...members, {
+            id: trimmed,
+            name: trimmed,
+            email: trimmed,
+            level: this.globalLevel()
+          }]);
+        }
+      } else if (trimmed) {
+        remainingInvalid.push(raw);
+      }
+    });
+    this.invalidEmails.set(remainingInvalid);
+    if (this.searchString().trim()) {
+      this.addMembersFromInput();
+    }
+
+    if (this.selectedMembers().length === 0) {
+      if (this.invalidEmails().length) {
+        this.notificationService.error('COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAILS_HEADER');
+      }
+      return;
+    }
 
     this.isSubmitting.set(true);
     const invites = this.selectedMembers().map(member => ({
@@ -207,7 +270,10 @@ export class TopicInviteDialogComponent implements OnInit {
         error: (err) => {
           this.isSubmitting.set(false);
           console.error('Failed to send invites', err);
-          this.notificationService.error(err.error?.errors?.[0]?.message || 'MSG_ERROR_INVITE_SEND_FAILED');
+          const msg = err?.status === 429
+            ? 'MSG_ERROR_TOO_MANY_REQUESTS'
+            : (err?.error?.errors?.[0]?.message || 'MSG_ERROR_INVITE_SEND_FAILED');
+          this.notificationService.error(msg);
         }
       });
   }

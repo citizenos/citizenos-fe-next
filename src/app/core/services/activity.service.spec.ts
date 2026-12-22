@@ -305,4 +305,51 @@ describe('ActivityService', () => {
       'ACTIVITY_FEED.ACTIVITY_USER_CREATE_COMMENT_IDEA_IN_REPLY_TO_COMMENT'
     );
   });
+
+  it('assigns non-discussion icon classes for Join Topic, Create Ideation, and Create Vote (#114)', () => {
+    const svc = service as unknown as {
+      getActivityClassName: (a: ActivityItem) => string;
+    };
+    expect(svc.getActivityClassName({
+      id: '1', updatedAt: '2026-01-01',
+      data: { type: 'Join', actor: { type: 'User' }, object: { '@type': 'Topic', id: 't1' } }
+    })).toBe('invite');
+    expect(svc.getActivityClassName({
+      id: '2', updatedAt: '2026-01-01',
+      data: { type: 'Create', actor: { type: 'User' }, object: { '@type': 'Ideation', id: 'i1' }, target: { '@type': 'Topic', id: 't1' } }
+    })).toBe('ideation');
+    expect(svc.getActivityClassName({
+      id: '3', updatedAt: '2026-01-01',
+      data: { type: 'Create', actor: { type: 'User' }, object: { '@type': 'Vote', id: 'v1' }, target: { '@type': 'Topic', id: 't1' } }
+    })).toBe('vote');
+    expect(svc.getActivityClassName({
+      id: '4', updatedAt: '2026-01-01',
+      data: { type: 'Create', actor: { type: 'User' }, object: { '@type': 'Comment', id: 'c1' }, target: { '@type': 'Topic', id: 't1' } }
+    })).toBe('comment');
+  });
+
+  it('deep-links Idea activities and avoids /topics/undefined on Delete Idea (#226)', () => {
+    const router = (service as unknown as { router: { navigate: (...args: unknown[]) => unknown } }).router;
+    const navCalls: unknown[][] = [];
+    const orig = router.navigate.bind(router);
+    router.navigate = (...args: unknown[]) => {
+      navCalls.push(args);
+      return Promise.resolve(true);
+    };
+    try {
+      service.handleActivityRedirect({
+        id: '1', updatedAt: '2026-01-01',
+        data: { type: 'Create', object: { '@type': 'Idea', id: 'idea-1', topicId: 't-1' } }
+      });
+      service.handleActivityRedirect({
+        id: '2', updatedAt: '2026-01-01',
+        topicIds: ['t-2'],
+        data: { type: 'Delete', object: { '@type': 'Idea', id: 'idea-2' } }
+      });
+    } finally {
+      router.navigate = orig;
+    }
+    expect(navCalls[0]).toEqual([['en', 'topics', 't-1'], { queryParams: { ideaId: 'idea-1' } }]);
+    expect(navCalls[1]).toEqual([['en', 'topics', 't-2']]);
+  });
 });

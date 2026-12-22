@@ -243,6 +243,8 @@ export class EstEidComponent implements OnDestroy {
   userStore = inject(UserStore);
 
   isDialog = input<boolean>(false);
+  redirectSuccess = input<string | undefined>(undefined);
+  loggedIn = output<void>();
   challengeID = signal<string | number | null>(null);
   isLoadingIdCard = signal(false);
   error = signal<string | null>(null);
@@ -289,11 +291,14 @@ export class EstEidComponent implements OnDestroy {
       }
       const authResponse = await authenticate(nonce, { lang: 'et' });
       await this.userStore.loginIdCard({ ...authResponse, nonce });
-      const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
-      if (safeRedirect) {
-        window.location.href = safeRedirect;
-      } else {
-        this.router.navigate(['/']);
+      this.loggedIn.emit();
+      if (!this.isDialog()) {
+        const safeRedirect = getSafeRedirectUrl(this.redirectSuccess() || this.route.snapshot.queryParams['redirectSuccess']);
+        if (safeRedirect) {
+          window.location.href = safeRedirect;
+        } else {
+          this.router.navigate(['/']);
+        }
       }
     } catch (err: unknown) {
       const error = err as { error?: { status?: { message?: string } }; message?: string };
@@ -324,11 +329,14 @@ export class EstEidComponent implements OnDestroy {
               // ignore
             }
             this.challengeID.set(null);
-            const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
-            if (safeRedirect) {
-              window.location.href = safeRedirect;
-            } else {
-              this.router.navigate(['/']);
+            this.loggedIn.emit();
+            if (!this.isDialog()) {
+              const safeRedirect = getSafeRedirectUrl(this.redirectSuccess() || this.route.snapshot.queryParams['redirectSuccess']);
+              if (safeRedirect) {
+                window.location.href = safeRedirect;
+              } else {
+                this.router.navigate(['/']);
+              }
             }
           }
         },

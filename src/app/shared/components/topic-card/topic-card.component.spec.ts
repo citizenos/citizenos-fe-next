@@ -78,7 +78,7 @@ describe('TopicCardComponent', () => {
     fixture.detectChanges();
     const img = fixture.nativeElement.querySelector('.image img');
     expect(img).toBeTruthy();
-    expect(img.getAttribute('src')).toBe('http://example.com/img.jpg');
+    expect(img.getAttribute('src')).toBe('http://example.com/img.jpg?t=2024-01-15T10%3A00%3A00Z');
   });
 
   it('should show no-image placeholder when imageUrl is null', () => {

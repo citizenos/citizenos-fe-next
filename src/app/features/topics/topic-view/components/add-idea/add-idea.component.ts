@@ -258,7 +258,8 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
       } else if (files[i].size > 5000000) {
         this.notification.showRaw(
           'error',
-          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' })
+          this.translate.instant('MSG_ERROR_FILE_TOO_LARGE', { allowedFileSize: '5MB' }),
+          0
         );
       } else if (this.images().length + i < this.IMAGE_LIMIT) {
         const file = files[i];
@@ -432,8 +433,8 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
       ideaData.ideaId = draft.id;
       this.ideationService.updateIdea(ideaData as never).pipe(take(1)).subscribe({
         next: (idea) => {
-          this.isSubmitting.set(false);
           if (isAutosave) {
+            this.isSubmitting.set(false);
             this.autosavedIdea.set(idea);
             setTimeout(() => this.isAutosaving.set(false), this.AUTOSAVE_HIDE_DELAY);
           } else {
@@ -455,8 +456,8 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
     } else {
       this.ideationService.createIdea(ideaData as never).pipe(take(1)).subscribe({
         next: (idea) => {
-          this.isSubmitting.set(false);
           if (isAutosave) {
+            this.isSubmitting.set(false);
             this.autosavedIdea.set(idea);
             setTimeout(() => this.isAutosaving.set(false), this.AUTOSAVE_HIDE_DELAY);
           } else {
@@ -485,7 +486,7 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
 
     for (const image of files) {
       if (image.file) {
-        const path = `/users/${this.userStore.user()?.id}/topics/${this.topic().id}/ideations/${this.ideation().id}/ideas/${ideaId}/image/upload`;
+        const path = `/api/users/self/topics/${this.topic().id}/ideations/${this.ideation().id}/ideas/${ideaId}/image/upload`;
         try {
           await lastValueFrom(this.uploadService.upload(path, image.file, { name: image.name }));
         } catch {
@@ -500,20 +501,27 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
   }
 
   afterPost(idea: Idea) {
-    this.doSaveAttachments(idea.id);
+    const finalize = () => {
+      this.isSubmitting.set(false);
+      if (idea.status !== IdeaStatus.draft) {
+        this.stopAutosave();
+        this.isOpen.set(false);
+        this.clear();
+        this.ideaAdded.emit(idea);
+        this.notification.show('success', 'COMPONENTS.ADD_IDEA.MSG_SUCCESS');
+        this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topic().id], {
+          queryParams: { ideaId: idea.id },
+          fragment: 'ideation'
+        });
+      } else {
+        this.autosavedIdea.set(idea);
+      }
+    };
 
-    if (idea.status !== IdeaStatus.draft) {
-      this.stopAutosave();
-      this.isOpen.set(false);
-      this.clear();
-      this.ideaAdded.emit(idea);
-      this.notification.show('success', 'COMPONENTS.ADD_IDEA.MSG_SUCCESS');
-      this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', this.topic().id], {
-        queryParams: { ideaId: idea.id },
-        fragment: 'ideation'
-      });
+    if (this.newImages().length > 0) {
+      this.doSaveAttachments(idea.id).finally(finalize);
     } else {
-      this.autosavedIdea.set(idea);
+      finalize();
     }
   }
 
@@ -554,17 +562,29 @@ export class AddIdeaComponent implements OnInit, OnDestroy {
     });
   }
 
-  openAddIdea() {
+  async openAddIdea() {
     if (this.hasIdeationEnded()) return;
     if (!this.userStore.isAuthenticated()) {
-      const dialogRef = this.authDialog.openLogin(this.router.url);
-      dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
-        if (success || this.userStore.isAuthenticated()) {
-          this.isOpen.set(true);
-          this.initAddIdeaForm();
+      const checkStatus = (this.userStore as { checkStatus?: () => Promise<void>; isLoading?: () => boolean }).checkStatus;
+      const isLoading = (this.userStore as { isLoading?: () => boolean }).isLoading?.() ?? false;
+      if (typeof checkStatus === 'function' && !isLoading) {
+        try {
+          await checkStatus.call(this.userStore);
+        } catch {
+          // ignore and fall back to login dialog
         }
-      });
-      return;
+      }
+      if (!this.userStore.isAuthenticated()) {
+        const redirectUrl = typeof window !== 'undefined' ? window.location.href : this.router.url;
+        const dialogRef = this.authDialog.openLogin(redirectUrl);
+        dialogRef.afterClosed().pipe(take(1)).subscribe((success) => {
+          if (success || this.userStore.isAuthenticated()) {
+            this.isOpen.set(true);
+            this.initAddIdeaForm();
+          }
+        });
+        return;
+      }
     }
     this.isOpen.set(true);
     this.initAddIdeaForm();

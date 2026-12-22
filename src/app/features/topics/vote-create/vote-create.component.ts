@@ -7,6 +7,7 @@ import { TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { TopicService } from '../../../core/services/topic.service';
 import { TopicVoteService } from '../../../core/services/topic-vote.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { UploadService } from '../../../core/services/upload.service';
 import { Topic } from '../../../core/interfaces/topic';
 import { VoteWithOptions } from '../../../core/interfaces/vote';
 import { StepConfig } from '../../../shared/components/step-navigator/step-navigator.component';
@@ -15,10 +16,11 @@ import { StepTopicInfoComponent } from '../topic-create/components/step-topic-in
 import { StepTopicSettingsComponent } from '../topic-create/components/step-topic-settings/step-topic-settings.component';
 import { StepVoteSettingsComponent } from './components/step-vote-settings/step-vote-settings.component';
 import { StepTopicPreviewComponent } from '../topic-create/components/step-topic-preview/step-topic-preview.component';
-import { switchMap, take, of, forkJoin, catchError } from 'rxjs';
+import { switchMap, take, of, forkJoin, catchError, map, Observable } from 'rxjs';
 import { TopicMemberUser, TopicMemberUserService } from '../../../core/services/topic-member-user.service';
 import { TopicInvite, TopicInviteUserService } from '../../../core/services/topic-invite-user.service';
 import { GroupMemberTopicService } from '../../../core/services/group-member-topic.service';
+import { GroupDetailService } from '../../../core/services/group-detail.service';
 import { TopicMemberGroup } from '../../../shared/components/topic-settings-panel/topic-settings-panel.component';
 import { DialogService } from '../../../shared/dialog/dialog.service';
 import { TopicInviteDialogComponent } from '../topic-view/components/topic-invite-dialog/topic-invite-dialog.component';
@@ -53,6 +55,8 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
   private memberUserService = inject(TopicMemberUserService);
   private inviteUserService = inject(TopicInviteUserService);
   private groupMemberTopicService = inject(GroupMemberTopicService);
+  private groupDetailService = inject(GroupDetailService);
+  private uploadService = inject(UploadService);
   private dialog = inject(DialogService);
   private translate = inject(TranslateService);
   private location = inject(Location);
@@ -66,6 +70,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
   currentStep = signal<VoteCreateStep>('info');
   isLoading = signal(false);
+  isPublishing = signal(false);
   hasChanges = signal(false);
   isEagerlyCreated = signal(false);
   showHelp = signal(false);
@@ -93,6 +98,8 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     type: 'regular',
     authType: 'soft',
     options: [{ value: 'Yes' }, { value: 'No' }],
+    minChoices: 1,
+    maxChoices: 1,
     delegationIsAllowed: false,
     autoClose: [{ value: 'allMembersVoted', enabled: false }],
     endsAt: null
@@ -104,6 +111,9 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
   addedGroups = signal<TopicMemberGroup[]>([]);
   groupsToRemove = signal<TopicMemberGroup[]>([]);
+  sourceGroupId = signal<string | null>(null);
+  lockedVisibility = signal<'public' | 'private' | null>(null);
+  imageFile = signal<File | null>(null);
 
   private membersResource = rxResource<TopicMemberUser[], string | undefined>({
     params: () => this.topicModel().id,
@@ -125,6 +135,24 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
 
   ngOnInit() {
     const topicId = this.route.snapshot.params['topicId'];
+    this.route.queryParams?.pipe(take(1)).subscribe({
+      next: (params) => {
+        const grId = params['groupId'];
+        if (grId) {
+          this.sourceGroupId.set(grId);
+          this.groupDetailService.loadGroup(grId).pipe(take(1), catchError(() => of(null))).subscribe({
+            next: (group) => {
+              if (group) {
+                const vis = group.visibility === 'public' ? 'public' : 'private';
+                this.lockedVisibility.set(vis);
+                this.onGroupsAdded([{ ...group, level: 'read' }]);
+                this.onTopicUpdate({ visibility: vis });
+              }
+            }
+          });
+        }
+      }
+    });
     if (topicId) {
       const isEager = history.state?.eagerlyCreated === true;
       this.isEagerlyCreated.set(isEager);
@@ -139,7 +167,10 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     this.isLoading.set(true);
     this.topicService.get(topicId).subscribe({
       next: (topic) => {
-        this.topicModel.set(topic);
+        this.topicModel.set({
+          ...topic,
+          visibility: this.lockedVisibility() ?? topic.visibility
+        });
         this.membersResource.reload();
         this.invitesResource.reload();
         if (topic.voteId) {
@@ -199,7 +230,12 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
         this.isLoading.set(false);
         this.isEagerlyCreated.set(true);
         this.hasChanges.set(true);
-        this.router.navigate([savedVote.topicId || this.topicModel().id], { relativeTo: this.route, replaceUrl: true, state: { eagerlyCreated: true } });
+        const createdId = savedVote.topicId || this.topicModel().id;
+        const grId = this.sourceGroupId();
+        if (grId && createdId) {
+          this.groupMemberTopicService.addTopic(grId, createdId, 'read').pipe(take(1), catchError(() => of(null))).subscribe();
+        }
+        this.router.navigate([createdId], { relativeTo: this.route, replaceUrl: true, queryParamsHandling: 'preserve', state: { eagerlyCreated: true } });
       },
       error: () => {
         this.isLoading.set(false);
@@ -208,14 +244,114 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     });
   }
 
-  onStepChange(step: string) {
+  onStepChange(step: string, skipPersist = false) {
     if (step === 'preview' && !this.isVoteValid()) return;
-    this.currentStep.set(step as VoteCreateStep);
+    const prevStep = this.currentStep();
+    const targetStep = step as VoteCreateStep;
+    if (!skipPersist && prevStep !== targetStep) {
+      this.persistStepChanges(prevStep);
+    }
+    this.currentStep.set(targetStep);
     if (step === 'preview') {
       const currentOptions = this.getCleanVoteOptions();
       this.voteModel.update(v => ({ ...v, options: currentOptions }));
       this.loadDescription();
     }
+  }
+
+  private persistStepChanges(step: VoteCreateStep) {
+    const t = this.topicModel();
+    if (!t.id) return;
+    if (step === 'info') {
+      this.topicService.patch(t).pipe(
+        take(1),
+        switchMap((updated) => {
+          this.topicModel.update(current => ({
+            ...updated,
+            visibility: this.lockedVisibility() ?? current.visibility ?? updated.visibility
+          }));
+          return this.uploadPendingImage(updated.id || t.id!);
+        }),
+        catchError(() => of(null))
+      ).subscribe();
+    } else if (step === 'settings') {
+      forkJoin([
+        this.savePendingGroups(t.id),
+        this.topicService.patch(t as Partial<Topic> & { id: string })
+      ]).pipe(take(1), catchError(() => of(null))).subscribe(() => {
+        this.groupsToRemove.set([]);
+      });
+    } else if (step === 'voting') {
+      this.saveVoteDraft(t.id).pipe(take(1), catchError(() => of(null))).subscribe();
+    }
+  }
+
+  private uploadPendingImage(topicId: string): Observable<unknown> {
+    const file = this.imageFile();
+    if (!file) return of(null);
+    const path = `/api/users/self/topics/${topicId}/upload`;
+    return this.uploadService.upload<{ imageUrl?: string; link?: string; id?: string }>(path, file).pipe(
+      map((uploaded) => {
+        if (uploaded) {
+          const imageUrl = uploaded.imageUrl || uploaded.link;
+          if (imageUrl) {
+            this.topicModel.update(current => ({ ...current, imageUrl }));
+          } else if (uploaded.id) {
+            this.topicModel.set(uploaded);
+          }
+        }
+        this.imageFile.set(null);
+        return uploaded;
+      }),
+      catchError(() => of(null))
+    );
+  }
+
+  private saveVoteDraft(topicId: string): Observable<VoteWithOptions | null> {
+    const currentVote = this.voteModel();
+    const trimmedQuestion = (currentVote.question || '').trim();
+    const cleanOptions = this.getCleanVoteOptions();
+    if (!currentVote.id && !trimmedQuestion) {
+      return of(null);
+    }
+    const voteData: Partial<VoteWithOptions> & { topicId: string } = {
+      ...currentVote,
+      topicId,
+      options: cleanOptions,
+      type: currentVote.type === 'ideation' ? 'multiple' : currentVote.type,
+    };
+    if (trimmedQuestion) {
+      voteData.description = trimmedQuestion;
+    } else {
+      delete voteData.description;
+    }
+    const request = currentVote.id ? this.voteService.update(voteData) : this.voteService.save(voteData);
+    return request.pipe(
+      take(1),
+      map((savedVote) => {
+        if (savedVote?.id) {
+          this.voteModel.update(v => ({ ...v, id: savedVote.id }));
+        }
+        return savedVote;
+      })
+    );
+  }
+
+  private transitionToPreview() {
+    const t = this.topicModel();
+    if (!t.id || !this.isVoteValid()) return;
+    this.isLoading.set(true);
+    this.saveVoteDraft(t.id).pipe(
+      catchError(() => of(null))
+    ).subscribe(() => {
+      this.isLoading.set(false);
+      this.onStepChange('preview', true);
+    });
+  }
+
+  onImageFileUpdate(file: File | null) {
+    this.imageFile.set(file);
+    this.hasChanges.set(true);
   }
 
   private getCleanVoteOptions() {
@@ -266,7 +402,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     switch (this.currentStep()) {
       case 'info': this.saveToSettings(); break;
       case 'settings': this.saveGroupsAndContinue(); break;
-      case 'voting': this.onStepChange('preview'); break;
+      case 'voting': this.transitionToPreview(); break;
       case 'preview': this.onPublish(); break;
     }
   }
@@ -284,7 +420,7 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     ).subscribe(() => {
       this.isLoading.set(false);
       this.groupsToRemove.set([]);
-      this.onStepChange('voting');
+      this.onStepChange('voting', true);
     });
   }
 
@@ -341,11 +477,15 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
       return;
     }
     this.isLoading.set(true);
-    this.topicService.patch(t).subscribe({
-      next: (updated) => {
+    this.topicService.patch(t).pipe(
+      switchMap((updated) => {
         this.topicModel.set(updated);
+        return this.uploadPendingImage(updated.id || t.id!);
+      })
+    ).subscribe({
+      next: () => {
         this.isLoading.set(false);
-        this.onStepChange('settings');
+        this.onStepChange('settings', true);
       },
       error: () => {
         this.isLoading.set(false);
@@ -354,42 +494,43 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
     });
   }
 
+  private savePendingGroups(topicId: string) {
+    const addOps = this.addedGroups().map(g => this.groupMemberTopicService.addTopic(g.id, topicId, g.level || 'read'));
+    const removeOps = this.groupsToRemove().map(g => this.groupMemberTopicService.removeTopicFromGroup(g.id, topicId));
+    if (addOps.length === 0 && removeOps.length === 0) {
+      return of(null);
+    }
+    return forkJoin([...addOps, ...removeOps]).pipe(
+      catchError(() => of(null))
+    );
+  }
+
   saveAsDraft() {
     const t = this.topicModel();
     if (!t.id) return;
     this.isLoading.set(true);
-    const currentVote = this.voteModel();
-    const trimmedQuestion = (currentVote.question || '').trim();
-    const cleanOptions = this.getCleanVoteOptions();
 
     this.topicService.patch(t).pipe(
       take(1),
-      switchMap(() => {
-        if (!currentVote.id && !trimmedQuestion) {
-          return of(null);
-        }
-        const voteData: Partial<VoteWithOptions> & { topicId: string } = {
-          ...currentVote,
-          topicId: t.id!,
-          options: cleanOptions,
-        };
-        if (trimmedQuestion) {
-          voteData.description = trimmedQuestion;
-        } else {
-          delete voteData.description;
-        }
-        const request = currentVote.id ? this.voteService.update(voteData) : this.voteService.save(voteData);
-        return request.pipe(take(1));
-      })
+      switchMap((updated) => this.uploadPendingImage(updated?.id || t.id!)),
+      switchMap(() => this.savePendingGroups(t.id!)),
+      switchMap(() => this.saveVoteDraft(t.id!))
     ).subscribe({
-      next: (savedVote) => {
-        if (savedVote?.id) {
-          this.voteModel.update(v => ({ ...v, id: savedVote.id }));
-        }
+      next: () => {
         this.isLoading.set(false);
-        this.notification.showRaw('success', 'VIEWS.TOPIC_EDIT.NOTIFICATION_SUCCESS_MESSAGE');
+        this.groupsToRemove.set([]);
+        this.notification.success(
+          'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_MESSAGE',
+          'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_TITLE'
+        );
         this.hasChanges.set(false);
-        this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', t.id]);
+        const lang = this.translate.currentLang() || 'en';
+        const grId = this.sourceGroupId();
+        if (grId) {
+          this.router.navigate(['/', lang, 'groups', grId]);
+        } else {
+          this.router.navigate(['/', lang, 'topics', t.id]);
+        }
       },
       error: () => {
         this.isLoading.set(false);
@@ -399,8 +540,10 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
   }
 
   onPublish() {
+    if (this.isPublishing()) return;
     const t = this.topicModel();
     if (!t.id || !t.title?.trim() || !this.isVoteValid()) return;
+    this.isPublishing.set(true);
     this.isLoading.set(true);
 
     const currentVote = this.voteModel();
@@ -419,25 +562,33 @@ export class VoteCreateComponent implements OnInit, PendingChangesComponent {
       take(1),
       switchMap((savedVote) => {
         this.voteModel.update(v => ({ ...v, id: savedVote.id }));
-        return this.topicService.patch({ ...t, status: 'voting' }).pipe(take(1));
+        return this.uploadPendingImage(t.id!).pipe(
+          switchMap(() => this.savePendingGroups(t.id!)),
+          switchMap(() => this.topicService.patch({ ...t, status: 'voting' }).pipe(take(1)))
+        );
       })
     ).subscribe({
       next: (savedTopic) => {
         this.isLoading.set(false);
-        this.notification.showRaw('success', 'VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE');
+        this.notification.success('VIEWS.TOPIC_CREATE.NOTIFICATION_SUCCESS_MESSAGE');
         this.hasChanges.set(false);
         if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) {
-          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]);
+          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]).finally(() => {
+            this.isPublishing.set(false);
+          });
           return;
         }
         this.dialog.open(TopicInviteDialogComponent, {
           data: { topic: savedTopic }
         }).afterClosed().subscribe(() => {
-          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]);
+          this.router.navigate(['/', this.translate.currentLang() || 'en', 'topics', savedTopic.id]).finally(() => {
+            this.isPublishing.set(false);
+          });
         });
       },
       error: () => {
         this.isLoading.set(false);
+        this.isPublishing.set(false);
         this.notification.error('VIEWS.TOPIC_CREATE.ERROR_PUBLISH_FAILED');
       }
     });

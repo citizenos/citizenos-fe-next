@@ -5,6 +5,7 @@
   [currentStep]="currentStep()"
   [hasSidebar]="true"
   [isNextDisabled]="isFooterNextDisabled()"
+  [isPublishing]="isPublishing()"
   [topic]="topicModel()"
   (stepChange)="onStepChange($event)"
   (saveDraft)="saveAsDraft()"
@@ -24,11 +25,14 @@
       <cos-step-topic-info
         [topic]="topicModel()"
         (topicUpdate)="onTopicUpdate($event)"
+        (imageFileUpdate)="onImageFileUpdate($event)"
       ></cos-step-topic-info>
     }
     @case ('settings') {
       <cos-step-topic-settings
         [topic]="topicModel()"
+        [isCreatedFromGroup]="!!lockedVisibility()"
+        [lockedVisibility]="lockedVisibility()"
         (topicUpdate)="onTopicUpdate($event)"
         (groupsAdded)="onGroupsAdded($event)"
         (groupRemoved)="onGroupRemoved($event)"

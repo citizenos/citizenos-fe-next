@@ -70,6 +70,9 @@
 
 .input_wrap {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 
   input, textarea {
     width: 100%;

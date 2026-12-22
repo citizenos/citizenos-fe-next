@@ -27,6 +27,9 @@
 
   @media (max-width: 1024px) {
     padding: 16px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
   }
 
   .help_illustration_wide {
@@ -153,6 +156,8 @@
 
         .description_text {
           display: flex;
+          flex-direction: column;
+          width: 100%;
         }
       }
     }

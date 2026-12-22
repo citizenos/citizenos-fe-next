@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DatePipe } from '@angular/common';
 import { Group } from '../../../core/interfaces/group';
+import { withImageCacheBust } from '../../../core/utils/image-url';
 import { InitialsComponent } from '../initials/initials.component';
 import { UserStore } from '../../../core/state/user.store';
 import { GroupDetailService } from '../../../core/services/group-detail.service';
@@ -22,7 +23,7 @@ import { ButtonComponent } from '../button/button.component';
       <div class="group_header">
         <div class="image_area">
           @if (group().imageUrl) {
-            <div class="group_icon"><img [src]="group().imageUrl" [alt]="group().name" loading="lazy"/></div>
+            <div class="group_icon"><img [src]="groupImageUrl()" [alt]="group().name" loading="lazy"/></div>
           } @else if (group().name) {
             <div class="initial_wrap">
               <cos-initials [name]="group().name" [limit]="1"></cos-initials>
@@ -273,6 +274,8 @@ export class GroupCardComponent {
   latestTopic = computed(() => {
     return this.group().members?.topics?.latest || null;
   });
+
+  groupImageUrl = computed(() => withImageCacheBust(this.group().imageUrl, this.group().updatedAt));
 
   viewGroup() {
     this.router.navigate(['/', (this.translate.currentLang() || 'en'), 'groups', this.group().id]);

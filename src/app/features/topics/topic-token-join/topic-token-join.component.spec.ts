@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { TopicTokenJoinComponent } from './topic-token-join.component';
 import { TopicJoinService } from '../../../core/services/topic-join.service';
@@ -61,6 +62,7 @@ function setup(overrides: {
   TestBed.configureTestingModule({
     imports: [TopicTokenJoinComponent],
     providers: [
+      provideTranslateService(),
       { provide: ActivatedRoute, useValue: buildRoute(routeParams, overrides.queryParams ?? {}) },
       { provide: Router, useValue: routerMock },
       { provide: TopicJoinService, useValue: topicJoinServiceMock },
@@ -93,12 +95,12 @@ describe('TopicTokenJoinComponent', () => {
 
   it('navigates to /topics/:id when user is already in topic', () => {
     const { routerMock } = setup({ topic: { ...mockTopic, permission: { level: 'read' } } });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/topics', 'topic-1']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'topics', 'topic-1']);
   });
 
   it('navigates to dashboard and opens dialog when no direct join and not in topic', () => {
     const { routerMock, dialogServiceMock } = setup();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['dashboard']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'dashboard']);
     expect(dialogServiceMock.open).toHaveBeenCalled();
   });
 
@@ -109,7 +111,7 @@ describe('TopicTokenJoinComponent', () => {
 
   it('navigates to /topics/:id after successful join', () => {
     const { routerMock } = setup({ joinResult: { id: 'topic-1' } });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/topics', 'topic-1']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'topics', 'topic-1']);
   });
 
   it('does not join when dialog is dismissed', () => {
@@ -119,7 +121,7 @@ describe('TopicTokenJoinComponent', () => {
 
   it('navigates to dashboard when dialog dismissed and topic is not public', () => {
     const { routerMock } = setup({ dialogResult: false, topic: { ...mockTopic, visibility: 'private' } });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['dashboard']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'dashboard']);
   });
 
   it('navigates to login when hasDirectJoin and not logged in', () => {
@@ -128,7 +130,7 @@ describe('TopicTokenJoinComponent', () => {
       queryParams: { join: 'true' },
     });
     expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/account/login'],
+      ['/', 'en', 'account', 'login'],
       expect.objectContaining({ queryParams: expect.objectContaining({ redirectSuccess: expect.any(String) }) })
     );
   });
@@ -148,7 +150,7 @@ describe('TopicTokenJoinComponent', () => {
       joinError: { status: { code: 40100 } },
     });
     expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/account/login'],
+      ['/', 'en', 'account', 'login'],
       expect.objectContaining({ queryParams: expect.objectContaining({ redirectSuccess: expect.any(String) }) })
     );
   });
@@ -159,7 +161,7 @@ describe('TopicTokenJoinComponent', () => {
       queryParams: { join: 'true' },
       joinError: { status: { code: 40001 } },
     });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['dashboard']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'dashboard']);
   });
 
   it('navigates to /404 on other join error', () => {
@@ -168,6 +170,6 @@ describe('TopicTokenJoinComponent', () => {
       queryParams: { join: 'true' },
       joinError: { status: { code: 50000 } },
     });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/404']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', '404']);
   });
 });

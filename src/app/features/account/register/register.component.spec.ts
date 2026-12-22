@@ -5,22 +5,30 @@ import { Router, ActivatedRoute, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { UserStore } from '../../../core/state/user.store';
 import { UserService } from '../../../core/services/user.service';
+import { DialogService } from '../../../shared/dialog';
+import { VerifyEmailDialogComponent } from '../components/verify-email-dialog/verify-email-dialog.component';
 import { signal, NO_ERRORS_SCHEMA } from '@angular/core';
+import { of } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 describe('RegisterComponent', () => {
   let component: RegisterComponent;
   let fixture: ComponentFixture<RegisterComponent>;
-  let mockUserStore: { signup: ReturnType<typeof vi.fn>; isLoading: ReturnType<typeof signal<boolean>> };
+  let mockUserStore: { signup: ReturnType<typeof vi.fn>; isLoading: ReturnType<typeof signal<boolean>>; isAuthenticated: ReturnType<typeof signal<boolean>> };
   let mockUserService: { getPartnerLoginUrl: ReturnType<typeof vi.fn> };
+  let mockDialogService: { open: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     mockUserStore = {
       signup: vi.fn(),
-      isLoading: signal(false)
+      isLoading: signal(false),
+      isAuthenticated: signal(false)
     };
     mockUserService = {
       getPartnerLoginUrl: vi.fn().mockReturnValue('http://partner-login.url')
+    };
+    mockDialogService = {
+      open: vi.fn().mockReturnValue({ afterClosed: () => of(undefined) })
     };
 
     await TestBed.configureTestingModule({
@@ -29,7 +37,8 @@ describe('RegisterComponent', () => {
         provideTranslateService(),
         provideRouter([]),
         { provide: UserStore, useValue: mockUserStore },
-        { provide: UserService, useValue: mockUserService }
+        { provide: UserService, useValue: mockUserService },
+        { provide: DialogService, useValue: mockDialogService }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -113,6 +122,9 @@ describe('RegisterComponent', () => {
     await component.save(component.registerModel());
 
     expect(mockUserStore.signup).toHaveBeenCalled();
+    expect(mockDialogService.open).toHaveBeenCalledWith(VerifyEmailDialogComponent, {
+      data: { email: 'test@example.com' }
+    });
     expect(navigateSpy).toHaveBeenCalledWith(['/']);
   });
 

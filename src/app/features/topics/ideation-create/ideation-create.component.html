@@ -5,6 +5,7 @@
   [steps]="steps"
   [currentStep]="currentStep()"
   [isNextDisabled]="isFooterNextDisabled()"
+  [isPublishing]="isPublishing()"
   [topic]="topicModel()"
   (stepChange)="onStepChange($event)"
   (saveDraft)="saveAsDraft()"
@@ -31,6 +32,8 @@
     @case ('settings') {
       <cos-step-topic-settings
         [topic]="topicModel()"
+        [isCreatedFromGroup]="!!lockedVisibility()"
+        [lockedVisibility]="lockedVisibility()"
         (topicUpdate)="onTopicUpdate($event)"
         (groupsAdded)="onGroupsAdded($event)"
         (groupRemoved)="onGroupRemoved($event)"

@@ -59,4 +59,12 @@ describe('ConfigStore', () => {
     expect(store.api.baseUrl()).toBe('https://api.citizenos.com');
     expect(store.showIssueNotification()).toBe(true);
   });
+
+  it('should not overwrite language string with config.json language object', () => {
+    store.setLanguage('et');
+    store.loadConfig({
+      language: { default: 'en', list: { en: 'English', et: 'Eesti' } } as unknown as string,
+    });
+    expect(store.language()).toBe('et');
+  });
 });

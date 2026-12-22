@@ -5,6 +5,7 @@
   [currentStep]="currentStep()"
   [hasSidebar]="true"
   [isNextDisabled]="isFooterNextDisabled()"
+  [isPublishing]="isPublishing()"
   [topic]="topicModel()"
   (stepChange)="onStepChange($event)"
   (saveDraft)="saveAsDraft()"
@@ -30,6 +31,7 @@
       <cos-step-topic-settings
         [topic]="topicModel()"
         [isCreatedFromGroup]="isCreatedFromGroup()"
+        [lockedVisibility]="lockedVisibility()"
         (topicUpdate)="onTopicUpdate($event)"
         (groupsAdded)="onGroupsAdded($event)"
         (groupRemoved)="onGroupRemoved($event)"

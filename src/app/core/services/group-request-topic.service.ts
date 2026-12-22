@@ -12,10 +12,32 @@ export interface GroupTopicRequest {
   topicId: string;
   level: string;
   topic: Topic;
+  Topic?: Topic;
+  creator?: { id: string; name: string; company?: string };
   text?: string;
 }
 
 export type TopicRequest = GroupTopicRequest;
+
+function normalizeRequest(raw: GroupTopicRequest): GroupTopicRequest {
+  const topic = raw.topic ?? raw.Topic;
+  if (topic && !raw.topic) {
+    return { ...raw, topic };
+  }
+  return raw;
+}
+
+function unpackRequestsResponse(data: GroupTopicRequest[] | { count?: number; rows?: GroupTopicRequest[] } | null | undefined): { rows: GroupTopicRequest[]; count: number } {
+  if (Array.isArray(data)) {
+    const rows = data.map(normalizeRequest);
+    return { rows, count: rows.length };
+  }
+  if (data && Array.isArray(data.rows)) {
+    const rows = data.rows.map(normalizeRequest);
+    return { rows, count: data.count ?? rows.length };
+  }
+  return { rows: [], count: 0 };
+}
 
 @Service()
 export class GroupRequestTopicService {
@@ -31,17 +53,17 @@ export class GroupRequestTopicService {
   }
 
   loadItems(groupId: string): Observable<GroupTopicRequest[]> {
-    return this.http.get<ApiResponse<GroupTopicRequest[]>>(
+    return this.http.get<ApiResponse<GroupTopicRequest[] | { count?: number; rows?: GroupTopicRequest[] }>>(
       this.getAbsoluteUrlApi(`/groups/${groupId}/requests/topics`),
       { withCredentials: true }
-    ).pipe(map(res => res.data ?? []));
+    ).pipe(map(res => unpackRequestsResponse(res.data).rows));
   }
 
   getRequests(groupId: string): Observable<{ rows: GroupTopicRequest[]; count: number }> {
-    return this.http.get<ApiResponse<GroupTopicRequest[]>>(
+    return this.http.get<ApiResponse<GroupTopicRequest[] | { count?: number; rows?: GroupTopicRequest[] }>>(
       this.getAbsoluteUrlApi(`/groups/${groupId}/requests/topics`),
       { withCredentials: true }
-    ).pipe(map(res => ({ rows: res.data ?? [], count: res.data?.length ?? 0 })));
+    ).pipe(map(res => unpackRequestsResponse(res.data)));
   }
 
   save(groupId: string, topicId: string, level: string, text?: string): Observable<unknown> {
@@ -59,7 +81,7 @@ export class GroupRequestTopicService {
     return this.http.get<ApiResponse<GroupTopicRequest>>(
       this.getAbsoluteUrlApi(`/groups/${params.groupId}/requests/topics/${params.requestId}`),
       { withCredentials: true }
-    ).pipe(map(res => res.data!));
+    ).pipe(map(res => normalizeRequest(res.data!)));
   }
 
   accept(groupId: string, requestId: string): Observable<unknown> {

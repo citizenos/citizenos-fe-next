@@ -107,6 +107,10 @@ export interface StepConfig {
       .step-text {
         display: none;
       }
+      .step-icon-mobile {
+        display: flex;
+        align-items: center;
+      }
     }
 
     @media (max-width: 768px) {
@@ -118,10 +122,6 @@ export interface StepConfig {
       }
       .step-actions {
         display: none;
-      }
-      .step-icon-mobile {
-        display: flex;
-        align-items: center;
       }
     }
   `]

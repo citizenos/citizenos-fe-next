@@ -215,6 +215,8 @@ export class SmartIdComponent implements OnDestroy {
   userStore = inject(UserStore);
 
   isDialog = input<boolean>(false);
+  redirectSuccess = input<string | undefined>(undefined);
+  loggedIn = output<void>();
   challengeID = signal<string | null | undefined>(null);
   error = signal<string | null>(null);
   private pollSubscription?: Subscription;
@@ -275,11 +277,14 @@ export class SmartIdComponent implements OnDestroy {
                 // ignore
              }
              this.challengeID.set(null);
-             const safeRedirect = getSafeRedirectUrl(this.route.snapshot.queryParams['redirectSuccess']);
-             if (safeRedirect) {
-               window.location.href = safeRedirect;
-             } else {
-               this.router.navigate(['/']);
+             this.loggedIn.emit();
+             if (!this.isDialog()) {
+               const safeRedirect = getSafeRedirectUrl(this.redirectSuccess() || this.route.snapshot.queryParams['redirectSuccess']);
+               if (safeRedirect) {
+                 window.location.href = safeRedirect;
+               } else {
+                 this.router.navigate(['/']);
+               }
              }
           }
         },

@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { GroupJoinComponent } from './group-join.component';
 import { GroupJoinService } from '../../../core/services/group-join.service';
@@ -57,6 +58,7 @@ function setup(overrides: {
   TestBed.configureTestingModule({
     imports: [GroupJoinComponent],
     providers: [
+      provideTranslateService(),
       { provide: ActivatedRoute, useValue: buildRoute(routeParams, overrides.queryParams ?? {}) },
       { provide: Router, useValue: routerMock },
       { provide: GroupJoinService, useValue: groupJoinServiceMock },
@@ -95,12 +97,12 @@ describe('GroupJoinComponent', () => {
 
   it('navigates to /groups/:id immediately when user is already in group', () => {
     const { routerMock } = setup({ group: { ...mockGroup, userLevel: 'read' } });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/groups', 'group-1']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'groups', 'group-1']);
   });
 
   it('navigates to dashboard and opens dialog when no direct join and not in group', () => {
     const { routerMock, dialogServiceMock } = setup();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['dashboard']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'dashboard']);
     expect(dialogServiceMock.open).toHaveBeenCalled();
   });
 
@@ -111,7 +113,7 @@ describe('GroupJoinComponent', () => {
 
   it('navigates to /groups/:id after successful join', () => {
     const { routerMock } = setup({ joinResult: { id: 'group-1' } });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/groups', 'group-1']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', 'groups', 'group-1']);
   });
 
   it('calls GroupJoinService.joinPublic when no token', () => {
@@ -130,7 +132,7 @@ describe('GroupJoinComponent', () => {
       queryParams: { join: 'true' },
     });
     expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/account/login'],
+      ['/', 'en', 'account', 'login'],
       expect.objectContaining({ queryParams: expect.objectContaining({ redirectSuccess: expect.any(String) }) })
     );
   });
@@ -148,6 +150,6 @@ describe('GroupJoinComponent', () => {
       groupError: { status: { code: 40400 } },
       routeParams: { groupId: 'group-1' },
     });
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/404']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'en', '404']);
   });
 });

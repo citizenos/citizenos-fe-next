@@ -88,7 +88,11 @@ export const ConfigStore = signalStore(
         patchState(store, { fontSize: size });
       },
       loadConfig(config: Partial<ConfigState>) {
-        patchState(store, config);
+        const next: Partial<ConfigState> = { ...config };
+        if ('language' in next && typeof next.language !== 'string') {
+          delete next.language;
+        }
+        patchState(store, next);
       }
     };
   })

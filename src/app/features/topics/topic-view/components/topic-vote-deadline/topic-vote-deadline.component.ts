@@ -39,7 +39,9 @@ export class TopicVoteDeadlineComponent {
   }
 
   save() {
-    const vote: TopicVote & { topicId: string } = { ...this.data.vote, topicId: this.data.topic.id };
+    const voteId = this.data.vote.id || this.data.topic.voteId;
+    if (!voteId || !this.data.topic.id) return;
+    const vote: TopicVote & { topicId: string } = { ...this.data.vote, id: voteId, topicId: this.data.topic.id };
     if (this.data.vote.question === null) delete vote.question;
     const deadline = this.deadline();
     if (deadline) {

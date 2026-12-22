@@ -481,7 +481,8 @@
       "NOTIFICATION_LNK_WHY": "@:VIEWS.TOPICS_TOPICID.ARGUMENT_WHY",
       "IDEA_FOUND_INAPPRIOPRIATE_BY": "Пользователь <b>{{usersFullName}}</b> пометил эту идею, как неуместную",
       "IDEA_AUTHOR_REMOVED_IDEA": "Идея была удалена автором",
-      "NOTIFICATION_LNK_VIEW": "Все равно просмотреть"
+      "NOTIFICATION_LNK_VIEW": "Все равно просмотреть",
+      "MSG_DELETE_SUCCESS": "Идея успешно удалена"
     },
     "IDEA_DIALOG": {
       "TOOLTIP_REPLIES_DISABLED": "Ответы отключены",
@@ -820,7 +821,9 @@
       "NO_FOLDERS_HEADING": "Папки с идеями отсутствуют",
       "ITEMS_FOUND_WITH_FILTERS": "Идеи найденные с данными фильтрами: {{count}}",
       "NO_ITEMS_FOUND": "По Вашему запросу ничего не найдено. Попробуйте изменить фильтры и повторить поиск.",
-      "NO_FOLDERS_DESC": "Администраторы темы могут создавать папки для группировки идей, относящихся к одной категории."
+      "NO_FOLDERS_DESC": "Администраторы темы могут создавать папки для группировки идей, относящихся к одной категории.",
+      "ONLY_MODERATED_IDEAS_HEADING": "Все идеи в этой теме в данный момент скрыты модератором",
+      "BTN_VIEW_MODERATED_IDEAS": "Посмотреть скрытые идеи"
     },
     "TOUR": {
       "LNK_SKIP": "Пропустить",
@@ -1530,6 +1533,8 @@
     "TOPIC_REPORT_REPORTID_RESOLVE_BTN_YES": "Да, пометить как разрешеннoе",
     "TOPIC_REPORT_REASON_HEADING": "Почему эта тема скрыта?",
     "TOPIC_REPORT_REASON_DESCRIPTION": "Модератор решил скрыть этот контент. Вы можете просмотреть причину ниже.",
+    "TOPIC_REPORT_DETAILS_HEADING": "Почему на эту тему поступила жалоба?",
+    "TOPIC_REPORT_DETAILS_DESCRIPTION": "Пользователь пожаловался на эту тему. Она ещё не скрыта. Вы можете ознакомиться с причиной ниже.",
     "TOPIC_ARGUMENT_REPORT_HEADING": "Сообщить о неуместном аргументе",
     "TOPIC_ARGUMENT_REPORT_DESCRIPTION": "Аргумент от участника {{usersFullName}}",
     "TOPIC_ARGUMENT_REPORT_LABEL_REASON": "Причина жалобы",
@@ -3610,5 +3615,9 @@
   "MDEDITOR_TOOLTIP_ORDERED_LIST": "Упорядоченный список",
   "MDEDITOR_TOOLTIP_UNORDERED_LIST": "Неупорядоченный список",
   "MDEDITOR_TOOLTIP_PREVIEW": "Предварительный просмотр",
-  "MDEDITOR_TOOLTIP_WRITE": "Ввод текста"
+  "MDEDITOR_TOOLTIP_WRITE": "Ввод текста",
+  "MSG_SUCCESS_EMAIL_VERIFIED": "Ваш адрес электронной почты подтвержден!",
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Не удалось подтвердить адрес электронной почты или ссылка устарела.",
+  "MSG_ERROR_MODERATION_FAILED": "Не удалось модерировать контент. Пожалуйста, попробуйте ещё раз.",
+  "MSG_ERROR_MODERATION_WRONG_ACCOUNT": "Вы вошли в другую учётную запись, отличную от той, которой разрешено модерировать этот контент. Пожалуйста, переключите учётную запись и попробуйте снова."
 }

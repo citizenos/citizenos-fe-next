@@ -9,7 +9,9 @@ import { sanitizeHtml } from '../../core/utils/sanitize-html';
 export class SafeHtmlPipe implements PipeTransform {
   private sanitizer = inject(DomSanitizer);
 
-  transform(html: string | null | undefined): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(sanitizeHtml(html));
+  transform(html: string | null | undefined, openLinksInNewTab = false): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(
+      sanitizeHtml(html, { openLinksInNewTab })
+    );
   }
 }

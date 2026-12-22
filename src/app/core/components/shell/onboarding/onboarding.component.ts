@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, DestroyRef, DOCUMENT } from '@angular/core';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { UiStateService } from '../../../services/ui-state.service';
 import { TourService } from '../../../services/tour.service';
@@ -289,11 +289,13 @@ import { UserStore } from '../../../state/user.store';
     }
 
     .dialog {
-      background: white;
-      width: 560px;
-      max-width: 90vw;
+      background: var(--color-surfaces);
+      width: min(560px, calc(100vw - 24px));
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      box-sizing: border-box;
       border-radius: 16px;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -301,6 +303,7 @@ import { UserStore } from '../../../state/user.store';
       .dialog_header {
         background-color: #E0F5E3;
         height: 160px;
+        flex-shrink: 0;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -308,7 +311,16 @@ import { UserStore } from '../../../state/user.store';
         position: relative;
 
         .header_image {
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          overflow: hidden;
           margin-bottom: -10px;
+
+          svg {
+            max-width: 100%;
+            height: auto;
+          }
         }
 
         .header_line_bottom {
@@ -402,6 +414,26 @@ import { UserStore } from '../../../state/user.store';
           }
         }
       }
+
+      @media (max-width: 480px) {
+        .dialog_header {
+          height: 110px;
+        }
+
+        .dialog_content {
+          padding: 20px 16px;
+          gap: 14px;
+
+          #title {
+            font-size: 20px;
+          }
+
+          .content {
+            font-size: 14px;
+            line-height: 20px;
+          }
+        }
+      }
     }
 
     #close_lightbox {
@@ -415,6 +447,19 @@ export class OnboardingComponent {
   public uiState = inject(UiStateService);
   public userStore = inject(UserStore);
   private tourService = inject(TourService);
+  private document = inject(DOCUMENT);
+  private destroyRef = inject(DestroyRef);
+
+  constructor() {
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && this.uiState.showOnboarding()) {
+        event.stopImmediatePropagation();
+        this.uiState.showOnboarding.set(false);
+      }
+    };
+    this.document.addEventListener('keydown', onKeydown, { capture: true });
+    this.destroyRef.onDestroy(() => this.document.removeEventListener('keydown', onKeydown, { capture: true }));
+  }
 
   takeTour() {
     this.uiState.showOnboarding.set(false);

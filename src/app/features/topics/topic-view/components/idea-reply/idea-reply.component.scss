@@ -240,6 +240,12 @@
       &:hover {
         background-color: #D8EAFD;
       }
+
+      &.disabled,
+      &:disabled {
+        opacity: 0.4;
+        pointer-events: none;
+      }
     }
 
     .btn_ghost_reply_argument {

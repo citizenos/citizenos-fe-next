@@ -9,6 +9,9 @@ import { TopicMemberUserService } from '../../../../../core/services/topic-membe
 import { TopicMemberGroupService } from '../../../../../core/services/topic-member-group.service';
 import { TopicInviteUserService } from '../../../../../core/services/topic-invite-user.service';
 import { TopicService } from '../../../../../core/services/topic.service';
+import { UserStore } from '../../../../../core/state/user.store';
+import { NotificationService } from '../../../../../core/services/notification.service';
+import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { CosDropdownDirective } from '../../../../../shared/directives/cos-dropdown.directive';
 import { InputComponent } from '../../../../../shared/components/input/input.component';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
@@ -17,7 +20,7 @@ import { TopicMemberGroupComponent } from '../topic-member-group/topic-member-gr
 import { TopicMemberInviteComponent } from '../topic-member-invite/topic-member-invite.component';
 import { NotificationComponent } from '../../../../../shared/components/notification/notification.component';
 import { TooltipComponent } from '../../../../../shared/components/tooltip/tooltip.component';
-import { take, switchMap } from 'rxjs';
+import { take, switchMap, forkJoin, catchError, of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicMemberUser } from '../../../../../core/services/topic-member-user.service';
@@ -53,10 +56,16 @@ export class TopicParticipantsComponent implements OnInit {
   private memberUserService = inject(TopicMemberUserService);
   private memberGroupService = inject(TopicMemberGroupService);
   private inviteUserService = inject(TopicInviteUserService);
+  private topicService = inject(TopicService);
+  private userStore = inject(UserStore);
+  private dialogService = inject(DialogService);
+  private notificationService = inject(NotificationService);
   public dialogRef = inject(DialogRef<TopicParticipantsComponent>);
 
   topic = this.data.topic;
   activeTab = signal('participants');
+  readonly LEVELS = Object.values(this.topicService.LEVELS);
+  canUpdate = computed(() => this.topicService.canUpdate(this.topic));
 
   allUsers = signal<TopicMemberUser[]>([]);
   allGroups = signal<TopicMemberGroup[]>([]);
@@ -102,13 +111,27 @@ export class TopicParticipantsComponent implements OnInit {
   });
 
   filteredInvites = computed(() => {
+    const memberIds = new Set<string>();
+    const memberEmails = new Set<string>();
+    for (const u of this.allUsers()) {
+      if (u.id) memberIds.add(u.id);
+      if (u.userId) memberIds.add(u.userId);
+      if (u.email) memberEmails.add(u.email.toLowerCase());
+    }
+    const pending = this.allInvites().filter(i => {
+      const inviteUserId = i.user?.id || (typeof i['userId'] === 'string' ? i['userId'] : '');
+      if (inviteUserId && memberIds.has(inviteUserId)) return false;
+      const inviteEmail = (i.user?.email || i.email || '').toLowerCase();
+      if (inviteEmail && memberEmails.has(inviteEmail)) return false;
+      return true;
+    });
     const q = this.inviteSearch().toLowerCase();
     const list = q
-      ? this.allInvites().filter(i =>
+      ? pending.filter(i =>
           (i.user?.name || '').toLowerCase().includes(q) ||
           (i.user?.email || i.email || '').toLowerCase().includes(q)
         )
-      : this.allInvites();
+      : pending;
     const field = this.inviteOrderField();
     const dir = this.inviteOrderDir();
     return [...list].sort((a, b) => {
@@ -140,9 +163,113 @@ export class TopicParticipantsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.reloadUsers();
+    this.reloadGroups();
+    this.reloadInvites();
+  }
+
+  reloadUsers(): void {
     this.memberUserService.loadItems(this.topic.id).pipe(take(1)).subscribe(users => this.allUsers.set(users));
+  }
+
+  reloadGroups(): void {
     this.memberGroupService.loadItems(this.topic.id).pipe(take(1)).subscribe(groups => this.allGroups.set(groups));
+  }
+
+  reloadInvites(): void {
     this.inviteUserService.loadItems(this.topic.id).pipe(take(1)).subscribe(invites => this.allInvites.set(invites));
+  }
+
+  updateAllMemberLevels(level: string): void {
+    const currentUserId = this.userStore.user()?.id;
+    const targets = this.allUsers().filter(u => (u.userId || u.id) !== currentUserId && u.level !== level);
+    if (!targets.length) return;
+    forkJoin(
+      targets.map(u => this.memberUserService.update(this.topic.id, u.userId || u.id, level).pipe(catchError(() => of(null))))
+    ).pipe(take(1)).subscribe(() => this.reloadUsers());
+  }
+
+  removeAllMembers(): void {
+    this.dialogService
+      .open(ConfirmDialogComponent, {
+        data: {
+          level: 'delete',
+          heading: 'MODALS.TOPIC_MEMBER_USER_DELETE_CONFIRM_HEADING',
+          description: 'MODALS.TOPIC_MEMBER_USER_DELETE_CONFIRM_TXT_ARE_YOU_SURE',
+          confirmBtn: 'MODALS.TOPIC_MEMBER_USER_DELETE_CONFIRM_YES',
+          closeBtn: 'MODALS.TOPIC_MEMBER_USER_DELETE_CONFIRM_NO',
+        },
+      })
+      .afterClosed()
+      .pipe(take(1))
+      .subscribe((result) => {
+        if (result !== true) return;
+        const currentUserId = this.userStore.user()?.id;
+        const candidates = this.allUsers().filter(u => (u.userId || u.id) !== currentUserId);
+        const directMembers = candidates.filter(u => !!u.levelUser);
+        const hasInherited = candidates.length > directMembers.length;
+        if (hasInherited) {
+          this.notificationService.error('COMPONENTS.TOPIC_MEMBER_USER.REMOVE_ERROR_MEMBER_VIA_GROUP');
+        }
+        if (!directMembers.length) return;
+        forkJoin(
+          directMembers.map(u => this.memberUserService.delete(this.topic.id, u.userId || u.id).pipe(catchError(() => of(null))))
+        ).pipe(take(1)).subscribe(() => this.reloadUsers());
+      });
+  }
+
+  updateAllGroupLevels(level: string): void {
+    const targets = this.allGroups().filter(g => g.level !== level);
+    if (!targets.length) return;
+    forkJoin(
+      targets.map(g => this.memberGroupService.update({ topicId: this.topic.id, groupId: g.id, level }).pipe(catchError(() => of(null))))
+    ).pipe(take(1)).subscribe(() => this.reloadGroups());
+  }
+
+  removeAllGroups(): void {
+    this.dialogService
+      .open(ConfirmDialogComponent, {
+        data: {
+          level: 'delete',
+          heading: 'MODALS.TOPIC_MEMBER_GROUP_DELETE_CONFIRM_HEADING',
+          description: 'MODALS.TOPIC_MEMBER_GROUP_DELETE_CONFIRM_TXT_ARE_YOU_SURE',
+          confirmBtn: 'MODALS.TOPIC_MEMBER_GROUP_DELETE_CONFIRM_YES',
+          closeBtn: 'MODALS.TOPIC_MEMBER_GROUP_DELETE_CONFIRM_NO',
+        },
+      })
+      .afterClosed()
+      .pipe(take(1))
+      .subscribe((result) => {
+        if (result !== true) return;
+        const targets = this.allGroups();
+        if (!targets.length) return;
+        forkJoin(
+          targets.map(g => this.memberGroupService.delete({ topicId: this.topic.id, groupId: g.id }).pipe(catchError(() => of(null))))
+        ).pipe(take(1)).subscribe(() => this.reloadGroups());
+      });
+  }
+
+  removeAllInvites(): void {
+    this.dialogService
+      .open(ConfirmDialogComponent, {
+        data: {
+          level: 'delete',
+          heading: 'MODALS.TOPIC_MEMBER_INVITE_DELETE_CONFIRM_HEADING',
+          description: 'MODALS.TOPIC_MEMBER_INVITE_DELETE_CONFIRM_TXT_ARE_YOU_SURE',
+          confirmBtn: 'MODALS.TOPIC_MEMBER_INVITE_DELETE_CONFIRM_YES',
+          closeBtn: 'MODALS.TOPIC_MEMBER_INVITE_DELETE_CONFIRM_NO',
+        },
+      })
+      .afterClosed()
+      .pipe(take(1))
+      .subscribe((result) => {
+        if (result !== true) return;
+        const targets = this.filteredInvites();
+        if (!targets.length) return;
+        forkJoin(
+          targets.map(i => this.inviteUserService.delete(this.topic.id, i.id).pipe(catchError(() => of(null))))
+        ).pipe(take(1)).subscribe(() => this.reloadInvites());
+      });
   }
 
   setUserSearch(val: string) { this.userSearch.set(val); this.userPage.set(1); }

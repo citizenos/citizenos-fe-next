@@ -144,7 +144,7 @@ describe('IdeaDialogComponent', () => {
 
   it('sets idea signal from DIALOG_DATA on init', () => {
     const fixture = createFixture();
-    expect(fixture.componentInstance.idea()).toEqual(mockIdea);
+    expect(fixture.componentInstance.idea()).toEqual({ ...mockIdea, replies: { count: 0 } });
   });
 
   it('isLoading is false after init', () => {

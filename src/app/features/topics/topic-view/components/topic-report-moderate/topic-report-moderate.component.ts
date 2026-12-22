@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@ang
 import { UpperCasePipe } from '@angular/common';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { take, switchMap } from 'rxjs';
+import { take, switchMap, catchError, EMPTY, from } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Topic } from '../../../../../core/interfaces/topic';
@@ -105,22 +105,34 @@ export class TopicReportModerateDialogComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(DialogService);
   private topicService = inject(TopicService);
+  private notificationService = inject(NotificationService);
 
   ngOnInit() {
     this.route.params.pipe(
       take(1),
       switchMap((params) => {
         const topicId = params['topicId'];
+        const lang = this.router.url.split('/')[1] || 'en';
         return this.topicService.get(topicId).pipe(
           take(1),
+          catchError((err) => {
+            this.notificationService.error(
+              err?.status === 403 ? 'MSG_ERROR_MODERATION_WRONG_ACCOUNT' : 'MSG_ERROR_MODERATION_FAILED'
+            );
+            this.router.navigate([lang, 'topics', topicId]);
+            return EMPTY;
+          }),
           switchMap((topic) => {
+            if (!this.topicService.canModerate(topic)) {
+              this.notificationService.error('MSG_ERROR_MODERATION_WRONG_ACCOUNT');
+              return from(this.router.navigate([lang, 'topics', topicId]));
+            }
             const dialogRef = this.dialog.open(TopicReportModerateComponent, {
               data: { topic }
             });
             return dialogRef.afterClosed().pipe(
               take(1),
               switchMap(() => {
-                const lang = this.router.url.split('/')[1] || 'en';
                 return this.router.navigate([lang, 'topics', topicId]);
               })
             );

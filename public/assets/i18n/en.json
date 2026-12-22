@@ -490,7 +490,8 @@
       "NOTIFICATION_LNK_WHY": "@:VIEWS.TOPICS_TOPICID.ARGUMENT_WHY",
       "IDEA_FOUND_INAPPRIOPRIATE_BY": "This idea was found inappropriate by user <b>{{usersFullName}}</b>",
       "IDEA_AUTHOR_REMOVED_IDEA": "This idea was removed by its author",
-      "NOTIFICATION_LNK_VIEW": "View anyway"
+      "NOTIFICATION_LNK_VIEW": "View anyway",
+      "MSG_DELETE_SUCCESS": "Idea removed successfully"
     },
     "IDEA_DIALOG": {
       "TOOLTIP_REPLIES_DISABLED": "Replies are turned off",
@@ -835,7 +836,9 @@
       "ITEMS_FOUND_WITH_FILTERS": "Ideas found with these filters: {{count}}",
       "NO_ITEMS_FOUND": "No results found with these filters. Try adjusting your filters and search again.",
       "NO_FOLDERS_DESC": "Topic admins can create folders to group ideas that fit in the same category.",
-      "LBL_LOADING": "Loading..."
+      "LBL_LOADING": "Loading...",
+      "ONLY_MODERATED_IDEAS_HEADING": "All ideas in this topic are currently moderated",
+      "BTN_VIEW_MODERATED_IDEAS": "View moderated ideas"
     },
     "TOPIC_DISCUSSION": {
       "LBL_LOADING": "Loading..."
@@ -1548,6 +1551,8 @@
     "TOPIC_REPORT_RESOLVE_SUCCESS": "Topic report has been marked as resolved.",
     "TOPIC_REPORT_REASON_HEADING": "Why is this topic hidden?",
     "TOPIC_REPORT_REASON_DESCRIPTION": "A moderator chose to hide this content. You can review the reason below.",
+    "TOPIC_REPORT_DETAILS_HEADING": "Why was this topic reported?",
+    "TOPIC_REPORT_DETAILS_DESCRIPTION": "A user reported this topic. It has not been hidden yet. You can review the report reason below.",
     "TOPIC_ARGUMENT_REPORT_HEADING": "Report argument",
     "TOPIC_ARGUMENT_REPORT_DESCRIPTION": "Argument by participant {{usersFullName}}",
     "TOPIC_ARGUMENT_REPORT_LABEL_REASON": "Reason for reporting",
@@ -3550,6 +3555,7 @@
   "MSG_ERROR_POST_API_TOPICS_REPORTS_ALREADY_REPORTED": "Topic has already been reported. Only one active report is allowed at a time.",
   "MSG_ERROR_REPORT_SEND_FAILED": "Failed to send report. Please try again.",
   "MSG_ERROR_MODERATION_FAILED": "Failed to moderate content. Please try again.",
+  "MSG_ERROR_MODERATION_WRONG_ACCOUNT": "You are logged into a different account than the one authorized to moderate this content. Please switch accounts and try again.",
   "MSG_ERROR_REVIEW_FAILED": "Failed to submit for review. Please try again.",
   "MSG_ERROR_RESOLVE_FAILED": "Failed to resolve report. Please try again.",
   "MSG_ERROR_REPORT_ID_MISSING": "Report ID is missing.",
@@ -3635,5 +3641,7 @@
   "MDEDITOR_TOOLTIP_ORDERED_LIST": "Ordered List",
   "MDEDITOR_TOOLTIP_UNORDERED_LIST": "Unordered List",
   "MDEDITOR_TOOLTIP_PREVIEW": "Preview",
-  "MDEDITOR_TOOLTIP_WRITE": "Write"
+  "MDEDITOR_TOOLTIP_WRITE": "Write",
+  "MSG_SUCCESS_EMAIL_VERIFIED": "Your email address has been verified!",
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Email verification failed or the link has expired."
 }

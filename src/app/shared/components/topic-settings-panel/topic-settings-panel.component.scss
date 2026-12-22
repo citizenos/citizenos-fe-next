@@ -389,14 +389,24 @@
   }
 
   .row_list {
+    position: relative;
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
 
     .row_cell {
       width: 100% !important;
-      justify-content: space-between !important;
-      flex-direction: row;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+
+      &:first-child {
+        padding-right: 40px;
+      }
+
+      .permission-dropdown {
+        width: 100%;
+      }
 
       .cell_title {
         display: block; // show custom cell headings
@@ -413,10 +423,20 @@
       }
 
       &.remove_item_mobile {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: auto !important;
         justify-content: flex-end !important;
       }
     }
   }
+}
+
+.radio_wrap.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .option {

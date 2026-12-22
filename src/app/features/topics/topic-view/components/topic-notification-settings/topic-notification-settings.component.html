@@ -1,11 +1,11 @@
-<div class="overlay" (click)="doSaveSettings()" role="presentation" tabindex="-1"></div>
+<div class="overlay" (click)="close()" role="presentation" tabindex="-1"></div>
 <div class="dialog_wrap">
   <div class="dialog" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true">
     <div class="dialog_header">
       <div class="header_text">
         <h1 class="title">{{ 'MODALS.TOPIC_NOTIFICATION_SETTINGS_TITLE' | translate }}</h1>
         <div class="dialog_close">
-          <button type="button" class="btn_dialog_close icon" (click)="doSaveSettings()" [aria-label]="'BTN_CLOSE' | translate">
+          <button type="button" class="btn_dialog_close icon" (click)="close()" [aria-label]="'BTN_CLOSE' | translate">
             <cos-icon name="close"></cos-icon>
           </button>
         </div>
@@ -63,7 +63,7 @@
     }
 
     <div class="dialog_footer with_buttons">
-      <button type="button" class="btn_link" (click)="doSaveSettings()">{{ 'MODALS.TOPIC_NOTIFICATION_SETTINGS_LNK_CANCEL' | translate }}</button>
+      <button type="button" class="btn_link" (click)="close()">{{ 'MODALS.TOPIC_NOTIFICATION_SETTINGS_LNK_CANCEL' | translate }}</button>
       <button type="button" class="btn_medium_submit" (click)="doSaveSettings()">
         {{ 'MODALS.TOPIC_NOTIFICATION_SETTINGS_BTN_SAVE' | translate }}
       </button>

@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { GroupJoinService } from '../../../core/services/group-join.service';
 import { GroupDetailService } from '../../../core/services/group-detail.service';
@@ -21,6 +22,11 @@ export class GroupJoinComponent implements OnInit {
   private groupDetailService = inject(GroupDetailService);
   private userStore = inject(UserStore);
   private dialog = inject(DialogService);
+  private translate = inject(TranslateService);
+
+  private get currentLang(): string {
+    return this.translate.currentLang() || 'en';
+  }
 
   ngOnInit() {
     const params = this.route.snapshot.params;
@@ -40,7 +46,7 @@ export class GroupJoinComponent implements OnInit {
         const isLoggedIn = this.userStore.isAuthenticated();
 
         if (group.userLevel) {
-          this.router.navigate(['/groups', group.id]);
+          this.router.navigate(['/', this.currentLang, 'groups', group.id]);
           return;
         }
 
@@ -48,14 +54,14 @@ export class GroupJoinComponent implements OnInit {
           if (isLoggedIn) {
             this.joinGroup(group, token, redirectUrl);
           } else {
-            this.router.navigate(['/account/login'], {
+            this.router.navigate(['/', this.currentLang, 'account', 'login'], {
               queryParams: { redirectSuccess: redirectUrl },
             });
           }
           return;
         }
 
-        this.router.navigate(['dashboard']);
+        this.router.navigate(['/', this.currentLang, 'dashboard']);
 
         const data = {
           imageUrl: group.imageUrl,
@@ -67,7 +73,7 @@ export class GroupJoinComponent implements OnInit {
           level: 'read',
           visibility: group.visibility,
           publicAccess: group.visibility === 'public'
-            ? { title: 'COMPONENTS.GROUP_JOIN.BTN_GO_TO_GROUP', link: ['/groups/', group.id] }
+            ? { title: 'COMPONENTS.GROUP_JOIN.BTN_GO_TO_GROUP', link: ['/', this.currentLang, 'groups', group.id] }
             : null,
           type: 'join',
           view: 'group',
@@ -81,7 +87,7 @@ export class GroupJoinComponent implements OnInit {
       },
       error: (err) => {
         console.error('Group join error', err);
-        if (err.status?.code === 40400) this.router.navigate(['/404']);
+        if (err.status?.code === 40400) this.router.navigate(['/', this.currentLang, '404']);
       },
     });
   }
@@ -93,16 +99,16 @@ export class GroupJoinComponent implements OnInit {
       this.groupJoinService.join(token).pipe(take(1)).subscribe({
         next: (joined: Group | unknown) => {
           const joinedGroup = joined as Group;
-          this.router.navigate(['/groups', joinedGroup?.id ?? group.id]);
+          this.router.navigate(['/', this.currentLang, 'groups', joinedGroup?.id ?? group.id]);
         },
         error: (res) => {
           const code = res.status?.code;
           if (code === 40100) {
-            this.router.navigate(['/account/login'], { queryParams: { redirectSuccess: redirectWithJoin } });
+            this.router.navigate(['/', this.currentLang, 'account', 'login'], { queryParams: { redirectSuccess: redirectWithJoin } });
           } else if (code === 40001) {
-            this.router.navigate(['dashboard']);
+            this.router.navigate(['/', this.currentLang, 'dashboard']);
           } else {
-            this.router.navigate(['/404']);
+            this.router.navigate(['/', this.currentLang, '404']);
           }
         },
       });
@@ -110,16 +116,16 @@ export class GroupJoinComponent implements OnInit {
       this.groupJoinService.joinPublic(group.id).pipe(take(1)).subscribe({
         next: (joined: Group | unknown) => {
           const joinedGroup = joined as Group;
-          this.router.navigate(['/groups', joinedGroup?.id ?? group.id]);
+          this.router.navigate(['/', this.currentLang, 'groups', joinedGroup?.id ?? group.id]);
         },
         error: (res) => {
           const code = res.status?.code;
           if (code === 40100) {
-            this.router.navigate(['/account/login'], { queryParams: { redirectSuccess: redirectWithJoin, groupId: group.id } });
+            this.router.navigate(['/', this.currentLang, 'account', 'login'], { queryParams: { redirectSuccess: redirectWithJoin, groupId: group.id } });
           } else if (code === 40001) {
-            this.router.navigate(['dashboard']);
+            this.router.navigate(['/', this.currentLang, 'dashboard']);
           } else {
-            this.router.navigate(['/404']);
+            this.router.navigate(['/', this.currentLang, '404']);
           }
         },
       });

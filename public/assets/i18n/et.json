@@ -490,7 +490,8 @@
       "NOTIFICATION_LNK_WHY": "@:VIEWS.TOPICS_TOPICID.ARGUMENT_WHY",
       "IDEA_FOUND_INAPPRIOPRIATE_BY": "Kasutaja <b>{{usersFullName}}</b> leidis, et see idee on sobimatu",
       "IDEA_AUTHOR_REMOVED_IDEA": "Autor eemaldas selle idee",
-      "NOTIFICATION_LNK_VIEW": "Kuva ikkagi"
+      "NOTIFICATION_LNK_VIEW": "Kuva ikkagi",
+      "MSG_DELETE_SUCCESS": "Idee on eemaldatud"
     },
     "IDEA_DIALOG": {
       "TOOLTIP_REPLIES_DISABLED": "Vastused on keelatud",
@@ -835,7 +836,9 @@
       "ITEMS_FOUND_WITH_FILTERS": "Nende filtritega leitud ideed: {{count}}",
       "NO_ITEMS_FOUND": "Nende filtritega ei leitud tulemusi. Proovige filtreid kohandada ja otsige uuesti.",
       "NO_FOLDERS_DESC": "Teemade administraatorid saavad luua kaustu samasse kategooriasse sobivate ideede rühmitamiseks.",
-      "LBL_LOADING": "Laadimine..."
+      "LBL_LOADING": "Laadimine...",
+      "ONLY_MODERATED_IDEAS_HEADING": "Kõik selle teema ideed on praegu modereeritud",
+      "BTN_VIEW_MODERATED_IDEAS": "Vaata modereeritud ideid"
     },
     "TOPIC_DISCUSSION": {
       "LBL_LOADING": "Laadimine..."
@@ -1552,6 +1555,8 @@
     "TOPIC_REPORT_RESOLVE_SUCCESS": "Teavitus on märgitud lahendatuks.",
     "TOPIC_REPORT_REASON_HEADING": "Miks see teema peidetud on?",
     "TOPIC_REPORT_REASON_DESCRIPTION": "Moderaator otsustas selle sisu peita. Põhjust näed allpool.",
+    "TOPIC_REPORT_DETAILS_HEADING": "Miks sellest teemast teatati?",
+    "TOPIC_REPORT_DETAILS_DESCRIPTION": "Kasutaja teatas sellest teemast. Teemat ei ole veel peidetud. Põhjust näed allpool.",
     "TOPIC_ARGUMENT_REPORT_HEADING": "Teata sobimatust argumendist",
     "TOPIC_ARGUMENT_REPORT_DESCRIPTION": "Argumendi autor {{usersFullName}}",
     "TOPIC_ARGUMENT_REPORT_LABEL_REASON": "Teavituse põhjus",
@@ -3554,6 +3559,7 @@
   "MSG_ERROR_POST_API_TOPICS_REPORTS_ALREADY_REPORTED": "Teemast on juba teatatud. Moderaatorite ülekoormuse vältimiseks on korraga lubatud vaid üks aktiivne teavitus.",
   "MSG_ERROR_REPORT_SEND_FAILED": "Teavituse saatmine ebaõnnestus. Palun proovi uuesti.",
   "MSG_ERROR_MODERATION_FAILED": "Modereerimine ebaõnnestus. Palun proovi uuesti.",
+  "MSG_ERROR_MODERATION_WRONG_ACCOUNT": "Oled sisse logitud teise kontoga kui see, millel on õigus seda sisu modereerida. Palun vaheta kontot ja proovi uuesti.",
   "MSG_ERROR_REVIEW_FAILED": "Ülevaatusele saatmine ebaõnnestus. Palun proovi uuesti.",
   "MSG_ERROR_RESOLVE_FAILED": "Teavituse lahendamine ebaõnnestus. Palun proovi uuesti.",
   "MSG_ERROR_REPORT_ID_MISSING": "Teavituse ID puudub.",
@@ -3639,5 +3645,7 @@
   "MDEDITOR_TOOLTIP_ORDERED_LIST": "Järjestatud nimekiri",
   "MDEDITOR_TOOLTIP_UNORDERED_LIST": "Järjestamata nimekiri",
   "MDEDITOR_TOOLTIP_PREVIEW": "Eelvaade",
-  "MDEDITOR_TOOLTIP_WRITE": "Kirjuta"
+  "MDEDITOR_TOOLTIP_WRITE": "Kirjuta",
+  "MSG_SUCCESS_EMAIL_VERIFIED": "Sinu e-posti aadress on kinnitatud!",
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "E-posti kinnitamine ebaõnnestus või link on aegunud."
 }

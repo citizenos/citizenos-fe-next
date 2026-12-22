@@ -21,7 +21,15 @@
                 <a class="topic_title" [routerLink]="['/', (translate.currentLang() || 'en'), 'topics', request.topic.id]" (click)="close()">
                   {{ request.topic.title || request.topic.id }}
                 </a>
+                @if (request.topic.creator?.name || request.creator?.name) {
+                  <div class="meta">
+                    <span class="owner">{{ request.topic.creator?.name || request.creator?.name }}</span>
+                  </div>
+                }
                 <div class="text">{{ request.text }}</div>
+              </div>
+              <div class="rights">
+                <span class="level_badge">{{ 'TXT_TOPIC_LEVELS_' + request.level | uppercase | translate }}</span>
               </div>
               <div class="visibility">
                 <div class="icon">

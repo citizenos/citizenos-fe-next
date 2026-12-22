@@ -481,7 +481,8 @@
       "NOTIFICATION_LNK_WHY": "@:VIEWS.TOPICS_TOPICID.ARGUMENT_WHY",
       "IDEA_FOUND_INAPPRIOPRIATE_BY": "Diese Idee wurde von Benutzer <b>{{usersFullName}}</b> als unangemessen empfunden",
       "IDEA_AUTHOR_REMOVED_IDEA": "Diese Idee wurde vom Verfasser entfernt",
-      "NOTIFICATION_LNK_VIEW": "Trotzdem anzeigen"
+      "NOTIFICATION_LNK_VIEW": "Trotzdem anzeigen",
+      "MSG_DELETE_SUCCESS": "Idee erfolgreich entfernt"
     },
     "IDEA_DIALOG": {
       "TOOLTIP_REPLIES_DISABLED": "Replies are turned off",
@@ -820,7 +821,9 @@
       "NO_FOLDERS_HEADING": "Es sind noch keine Ideenordner vorhanden",
       "ITEMS_FOUND_WITH_FILTERS": "Ideas found with these filters: {{count}}",
       "NO_ITEMS_FOUND": "No results found with these filters. Try adjusting your filters and search again.",
-      "NO_FOLDERS_DESC": "Themenadministratoren können Ordner erstellen, um Ideen zu gruppieren, die in dieselbe Kategorie passen."
+      "NO_FOLDERS_DESC": "Themenadministratoren können Ordner erstellen, um Ideen zu gruppieren, die in dieselbe Kategorie passen.",
+      "ONLY_MODERATED_IDEAS_HEADING": "Alle Ideen in diesem Thema sind derzeit moderiert",
+      "BTN_VIEW_MODERATED_IDEAS": "Moderierte Ideen anzeigen"
     },
     "TOUR": {
       "LNK_SKIP": "Überspringen",
@@ -1530,6 +1533,8 @@
     "TOPIC_REPORT_REPORTID_RESOLVE_BTN_YES": "Ja, als gelöst markieren",
     "TOPIC_REPORT_REASON_HEADING": "Warum ist dieses Thema ausgeblendet?",
     "TOPIC_REPORT_REASON_DESCRIPTION": "Ein Moderator hat diesen Inhalt ausgeblendet. Sie können den Grund unten überprüfen.",
+    "TOPIC_REPORT_DETAILS_HEADING": "Warum wurde dieses Thema gemeldet?",
+    "TOPIC_REPORT_DETAILS_DESCRIPTION": "Ein Benutzer hat dieses Thema gemeldet. Es wurde noch nicht ausgeblendet. Sie können den Grund unten überprüfen.",
     "TOPIC_ARGUMENT_REPORT_HEADING": "Argument melden",
     "TOPIC_ARGUMENT_REPORT_DESCRIPTION": "Argument von Teilnehmer {{usersFullName}}",
     "TOPIC_ARGUMENT_REPORT_LABEL_REASON": "Grund für die Meldung",
@@ -3607,5 +3612,9 @@
   "MDEDITOR_TOOLTIP_ORDERED_LIST": "Sortierte Liste",
   "MDEDITOR_TOOLTIP_UNORDERED_LIST": "Unsortierte Liste",
   "MDEDITOR_TOOLTIP_PREVIEW": "Vorschau",
-  "MDEDITOR_TOOLTIP_WRITE": "Schreiben"
+  "MDEDITOR_TOOLTIP_WRITE": "Schreiben",
+  "MSG_SUCCESS_EMAIL_VERIFIED": "Ihre E-Mail-Adresse wurde bestätigt!",
+  "MSG_ERROR_EMAIL_VERIFICATION_FAILED": "Die E-Mail-Bestätigung ist fehlgeschlagen oder der Link ist abgelaufen.",
+  "MSG_ERROR_MODERATION_FAILED": "Moderation fehlgeschlagen. Bitte versuchen Sie es erneut.",
+  "MSG_ERROR_MODERATION_WRONG_ACCOUNT": "Sie sind mit einem anderen Konto angemeldet als dem, das zur Moderation dieses Inhalts berechtigt ist. Bitte wechseln Sie das Konto und versuchen Sie es erneut."
 }

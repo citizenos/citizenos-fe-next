@@ -9,6 +9,7 @@ import { TopicNotificationService } from '../../../../../core/services/topic-not
 import { NotificationService } from '../../../../../core/services/notification.service';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
+import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { Topic } from '../../../../../core/interfaces/topic';
 import { NotificationPreferences } from '../../../../../core/interfaces/notification-preferences';
 
@@ -41,6 +42,7 @@ describe('TopicNotificationSettingsComponent', () => {
   const mockTopicService = { get: vi.fn().mockReturnValue(of(MOCK_TOPIC)) };
   const mockNotificationService = { success: vi.fn(), error: vi.fn() };
   const mockDialogService = { closeAll: vi.fn() };
+  const mockDialogRef = { close: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -52,7 +54,8 @@ describe('TopicNotificationSettingsComponent', () => {
         { provide: TopicNotificationService, useValue: mockTopicNotificationService },
         { provide: NotificationService, useValue: mockNotificationService },
         { provide: TopicService, useValue: mockTopicService },
-        { provide: DialogService, useValue: mockDialogService }],
+        { provide: DialogService, useValue: mockDialogService },
+        { provide: DialogRef, useValue: mockDialogRef }],
     })
       .overrideComponent(TopicNotificationSettingsComponent, {
         set: { schemas: [NO_ERRORS_SCHEMA] },
@@ -112,7 +115,7 @@ describe('TopicNotificationSettingsComponent', () => {
     component.allowNotifications.set(false);
     component.doSaveSettings();
     expect(mockTopicNotificationService.delete).toHaveBeenCalledWith('topic-1');
-    expect(mockDialogService.closeAll).toHaveBeenCalled();
+    expect(mockDialogRef.close).toHaveBeenCalledWith(true);
   });
 
   it('doSaveSettings() calls update when allowNotifications is true', () => {
@@ -122,6 +125,13 @@ describe('TopicNotificationSettingsComponent', () => {
       allowNotifications: true,
       preferences: component.preferences(),
     }));
-    expect(mockDialogService.closeAll).toHaveBeenCalled();
+    expect(mockDialogRef.close).toHaveBeenCalledWith(true);
+  });
+
+  it('close() closes dialog with false without saving (#239)', () => {
+    component.close();
+    expect(mockTopicNotificationService.update).not.toHaveBeenCalled();
+    expect(mockTopicNotificationService.delete).not.toHaveBeenCalled();
+    expect(mockDialogRef.close).toHaveBeenCalledWith(false);
   });
 });

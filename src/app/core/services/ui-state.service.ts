@@ -1,5 +1,31 @@
 import { Service, signal, computed } from '@angular/core';
 
+export interface AccessibilityState {
+  contrast: string;
+  text: string;
+}
+
+const ACCESSIBILITY_STORAGE_KEY = 'cos-accessibility';
+
+function loadInitialAccessibility(): AccessibilityState {
+  const defaults: AccessibilityState = { contrast: 'default', text: '' };
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return defaults;
+  }
+  try {
+    const raw = localStorage.getItem(ACCESSIBILITY_STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<AccessibilityState> | null;
+    if (!parsed || typeof parsed !== 'object') return defaults;
+    return {
+      contrast: typeof parsed.contrast === 'string' && parsed.contrast ? parsed.contrast : 'default',
+      text: typeof parsed.text === 'string' ? parsed.text : ''
+    };
+  } catch {
+    return defaults;
+  }
+}
+
 @Service()
 export class UiStateService {
   showHelp = signal(false);
@@ -8,10 +34,7 @@ export class UiStateService {
   showAccessibility = signal(false);
   onboardingContext = signal<'dashboard' | 'topic'>('dashboard');
 
-  accessibility = signal({
-    contrast: 'default',
-    text: ''
-  });
+  accessibility = signal<AccessibilityState>(loadInitialAccessibility());
 
   accessibilityClasses = computed(() => {
     const acc = this.accessibility();

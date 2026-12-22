@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { ActivatedRoute, provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
@@ -49,6 +50,7 @@ describe('TopicInvitationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TopicInvitationComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicInviteUserService, useValue: inviteService },
         { provide: DialogService, useValue: dialogService },
         { provide: UserStore, useValue: userStore },
@@ -95,6 +97,7 @@ describe('TopicInvitationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TopicInvitationComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([{ path: '**', component: EmptyComponent }]),
         { provide: TopicInviteUserService, useValue: inviteService },
         { provide: DialogService, useValue: dialogService },
@@ -117,6 +120,7 @@ describe('TopicInvitationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TopicInvitationComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicInviteUserService, useValue: inviteService },
         { provide: DialogService, useValue: dialogService },
         { provide: UserStore, useValue: userStore },
@@ -138,6 +142,7 @@ describe('TopicInvitationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TopicInvitationComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicInviteUserService, useValue: inviteService },
         { provide: DialogService, useValue: dialogService },
         { provide: UserStore, useValue: userStore },
@@ -158,6 +163,7 @@ describe('TopicInvitationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TopicInvitationComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicInviteUserService, useValue: inviteService },
         { provide: DialogService, useValue: dialogService },
         { provide: UserStore, useValue: userStore },
@@ -182,6 +188,7 @@ describe('TopicInvitationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TopicInvitationComponent],
       providers: [
+        provideTranslateService(),
         { provide: TopicInviteUserService, useValue: inviteService },
         { provide: DialogService, useValue: dialogService },
         { provide: UserStore, useValue: userStore },

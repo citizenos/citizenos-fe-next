@@ -1,5 +1,5 @@
 <div class="create_content_block discussion" [class.open]="blockAttachments()">
-  <div class="block_title_wrap" (click)="blockAttachments.set(true)" (keydown.enter)="blockAttachments.set(true)" role="button" tabindex="0">
+  <div class="block_title_wrap">
     <div class="block_title">
       <span>{{ 'VIEWS.TOPIC_CREATE.TITLE_ATTACHMENTS' | translate }}</span>
       <cos-tooltip [title]="'VIEWS.TOPIC_CREATE.TOOLTIP_ATTACHMENTS_TITLE' | translate">
@@ -20,12 +20,12 @@
         <span>{{ 'VIEWS.TOPIC_CREATE.ATTACHMENTS_BTN_ADD' | translate }}</span>
       </cos-button>
       <div class="options button_options">
-        <button type="button" class="option" (click)="triggerUpload()">
+        <label [attr.for]="fileInputId" class="option">
           <div>
             <cos-icon name="topic-attachments-icon-legacy" size="16"></cos-icon>
           </div>
           <span>{{ 'VIEWS.TOPIC_CREATE.ATTACHMENTS_BTN_UPLOAD' | translate }}</span>
-        </button>
+        </label>
         <div class="line_separator"></div>
         <button type="button" class="option" (click)="dropboxSelect()">
           <div>
@@ -54,11 +54,16 @@
   <input 
     type="file" 
     #attachmentInput 
-    class="hidden" 
+    [id]="fileInputId"
+    class="sr-only-input"
     (change)="onUpload()"
-    multiple="true" 
+    multiple
     [attr.aria-label]="'VIEWS.TOPIC_CREATE.ATTACHMENTS_BTN_UPLOAD' | translate"
   />
+
+  @if (uploadError()) {
+    <div class="upload_error" role="alert">{{ uploadError() }}</div>
+  }
 
   @if (blockAttachments()) {
     <div class="block_content attachments_wrap">

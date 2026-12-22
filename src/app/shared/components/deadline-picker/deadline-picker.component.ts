@@ -256,6 +256,7 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
         @media (max-width: 560px) {
           flex-direction: column;
           align-items: flex-start;
+          gap: 6px;
 
           .bold {
             font-size: 16px;
@@ -275,6 +276,10 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
       min-width: 0;
       display: block;
       box-sizing: border-box;
+
+      @media (max-width: 560px) {
+        max-width: 100%;
+      }
     }
 
     .deadline_wrap {
@@ -289,6 +294,8 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
 
       @media (max-width: 560px) {
         padding-left: 0;
+        margin-top: 12px;
+        gap: 16px;
       }
 
       .date_row {
@@ -303,6 +310,7 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
         @media (max-width: 560px) {
           flex-direction: column;
           align-items: flex-start;
+          max-width: 100%;
           gap: 8px;
         }
 
@@ -403,6 +411,11 @@ import { CosCalenderComponent } from '../cos-calender/cos-calender.component';
       border-radius: 8px;
       width: 100%;
       box-sizing: border-box;
+
+      @media (max-width: 560px) {
+        margin-top: 8px;
+        gap: 12px;
+      }
 
       &.discussion {
         background-color: var(--color-ideation-medium, #EBF4FB);

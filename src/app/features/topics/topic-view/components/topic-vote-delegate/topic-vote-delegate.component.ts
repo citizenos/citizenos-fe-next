@@ -99,10 +99,11 @@ export class TopicVoteDelegateComponent {
 
   save() {
     const user = this.delegateUser();
-    if (!user?.id) return;
+    const voteId = this.data.topic.voteId || this.data.topic.vote?.id;
+    if (!user?.id || !voteId || !this.data.topic.id) return;
     this.voteDelegationService.save({
       topicId: this.data.topic.id,
-      voteId: (this.data.topic.voteId || this.data.topic.vote?.id) as string,
+      voteId,
       userId: user.id
     }).pipe(take(1)).subscribe({
       next: () => {

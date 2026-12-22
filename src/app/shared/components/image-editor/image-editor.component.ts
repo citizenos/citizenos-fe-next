@@ -1,6 +1,6 @@
 import {
   ChangeDetectionStrategy, Component, ViewChild, ElementRef, AfterViewInit,
-  OnChanges, SimpleChanges, HostListener, input, output
+  OnChanges, OnDestroy, SimpleChanges, HostListener, input, output
 } from '@angular/core';
 
 @Component({
@@ -10,7 +10,7 @@ import {
   templateUrl: './image-editor.component.html',
   styleUrl: './image-editor.component.scss'
 })
-export class ImageEditorComponent implements AfterViewInit, OnChanges {
+export class ImageEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('canvasElement') canvasElement!: ElementRef<HTMLCanvasElement>;
 
   file = input<File>();
@@ -21,18 +21,16 @@ export class ImageEditorComponent implements AfterViewInit, OnChanges {
   item = output<File>();
 
   private canvas: HTMLCanvasElement | null = null;
-  private offsetX = 0;
-  private offsetY = 0;
   private isDragging = false;
-  private startX = 0;
-  private startY = 0;
-  private downX = 0;
-  private downY = 0;
-  private upX = 0;
-  private upY = 0;
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private panX = 0;
+  private panY = 0;
+  private objectUrl: string | null = null;
   private image = new Image();
-  private imageWidth = 320;
-  private imageHeight = 320;
+  private naturalWidth = 0;
+  private naturalHeight = 0;
+  private baseScale = 1;
   scale = 1;
 
   ngAfterViewInit() {
@@ -45,31 +43,68 @@ export class ImageEditorComponent implements AfterViewInit, OnChanges {
     }
   }
 
-  setInitialImage() {
-    this.canvas = this.canvasElement.nativeElement;
-    const offset = this.canvasElement.nativeElement.getBoundingClientRect();
-    this.offsetX = offset.x;
-    this.offsetY = offset.y;
-    const context = this.canvas.getContext('2d');
-    if (this.file()) {
-      this.image.src = URL.createObjectURL(this.file()!);
-      this.image.onload = () => {
-        if (context) {
-          this.imageWidth = this.image.width;
-          this.imageHeight = this.image.height;
-          context.clearRect(0, 0, this.canvas!.width, this.canvas!.height);
-          context.drawImage(this.image, 0, 0, this.imageWidth, this.imageHeight, 0, 0, this.canvasWidth(), this.canvasHeight());
-        }
-      };
+  ngOnDestroy() {
+    this.revokeObjectUrl();
+  }
+
+  private revokeObjectUrl() {
+    if (this.objectUrl) {
+      URL.revokeObjectURL(this.objectUrl);
+      this.objectUrl = null;
     }
   }
 
+  private clampPan() {
+    const cw = this.canvasWidth();
+    const ch = this.canvasHeight();
+    const drawW = this.naturalWidth * this.baseScale * this.scale;
+    const drawH = this.naturalHeight * this.baseScale * this.scale;
+    const maxOffsetX = Math.max(0, (drawW - cw) / 2);
+    const maxOffsetY = Math.max(0, (drawH - ch) / 2);
+    this.panX = Math.max(-maxOffsetX, Math.min(maxOffsetX, this.panX));
+    this.panY = Math.max(-maxOffsetY, Math.min(maxOffsetY, this.panY));
+  }
+
+  setInitialImage() {
+    this.canvas = this.canvasElement.nativeElement;
+    const file = this.file();
+    if (!file) return;
+
+    this.revokeObjectUrl();
+    this.scale = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this.objectUrl = URL.createObjectURL(file);
+    this.image = new Image();
+    this.image.onload = () => {
+      const cw = this.canvasWidth();
+      const ch = this.canvasHeight();
+      this.naturalWidth = this.image.naturalWidth || this.image.width;
+      this.naturalHeight = this.image.naturalHeight || this.image.height;
+      if (!this.naturalWidth || !this.naturalHeight) return;
+      this.baseScale = Math.max(cw / this.naturalWidth, ch / this.naturalHeight);
+      this.draw();
+    };
+    this.image.src = this.objectUrl;
+  }
+
   draw() {
-    if (!this.canvas) return;
+    if (!this.canvas || !this.naturalWidth || !this.naturalHeight) return;
     const context = this.canvas.getContext('2d');
     if (!context) return;
+
+    const cw = this.canvasWidth();
+    const ch = this.canvasHeight();
+    this.scale = Math.max(1, Math.min(4, this.scale));
+    this.clampPan();
+
+    const drawW = this.naturalWidth * this.baseScale * this.scale;
+    const drawH = this.naturalHeight * this.baseScale * this.scale;
+    const dx = (cw - drawW) / 2 + this.panX;
+    const dy = (ch - drawH) / 2 + this.panY;
+
     context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    context.drawImage(this.image, this.startX, this.startY, this.imageWidth, this.imageHeight, 0, 0, this.canvasWidth(), this.canvasHeight());
+    context.drawImage(this.image, dx, dy, drawW, drawH);
     this.outPutImage();
   }
 
@@ -77,47 +112,34 @@ export class ImageEditorComponent implements AfterViewInit, OnChanges {
   onMouseWheel(event: WheelEvent) {
     event.preventDefault();
     const delta = Math.sign(event.deltaY);
-    const context = this.canvas?.getContext('2d');
-    if (context) {
-      if (delta > 0) {
-        this.scale += 0.1;
-      } else {
-        this.scale -= 0.1;
-      }
-      this.draw();
+    if (delta < 0) {
+      this.scale = Math.min(4, this.scale + 0.1);
+    } else if (delta > 0) {
+      this.scale = Math.max(1, this.scale - 0.1);
     }
+    this.draw();
   }
 
-  @HostListener('mouseout', ['$event'])
-  onMouseOut(event: MouseEvent) {
-    if (this.isDragging) {
-      this.upX = event.clientX - this.offsetX;
-      this.upY = event.clientY - this.offsetY;
-    }
+  @HostListener('mouseout')
+  onMouseOut() {
     this.isDragging = false;
   }
 
   onMouseDown(event: MouseEvent) {
     this.isDragging = true;
-    this.downX = event.clientX - this.offsetX + this.upX;
-    this.downY = event.clientY - this.offsetY + this.upY;
+    this.dragStartX = event.clientX - this.panX;
+    this.dragStartY = event.clientY - this.panY;
   }
 
-  onMouseUp(event: MouseEvent) {
-    if (this.isDragging) {
-      this.upX = event.clientX - this.offsetX;
-      this.upY = event.clientY - this.offsetY;
-    }
+  onMouseUp(_event?: MouseEvent) {
     this.isDragging = false;
   }
 
   onMouseMove(event: MouseEvent) {
-    this.startX = event.clientX - this.offsetX - this.downX + this.upX;
-    this.startY = event.clientY - this.offsetY - this.downY + this.upY;
-    const context = this.canvas?.getContext('2d');
-    if (this.isDragging && context) {
-      this.draw();
-    }
+    if (!this.isDragging) return;
+    this.panX = event.clientX - this.dragStartX;
+    this.panY = event.clientY - this.dragStartY;
+    this.draw();
   }
 
   outPutImage() {
@@ -127,6 +149,6 @@ export class ImageEditorComponent implements AfterViewInit, OnChanges {
         const file = new File([blob], 'profileimage.jpg', { type: 'image/jpeg' });
         this.item.emit(file);
       }
-    }, 'image/jpeg');
+    }, 'image/jpeg', 0.92);
   }
 }

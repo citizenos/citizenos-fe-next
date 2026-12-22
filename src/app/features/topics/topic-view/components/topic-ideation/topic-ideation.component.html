@@ -568,18 +568,30 @@
 
         @if (!ideas().length && !filtersSet() && !loading()) {
             <cos-no-feature-yet background="discussion">
-                <div class="description_heading">{{ 'COMPONENTS.TOPIC_IDEATION.NO_IDEAS_HEADING' | translate }}</div>
-                <div class="button">
-                    @if (tabSelected() === 'folder' && canManageFolders() && selectedFolder()) {
-                        <cos-button variant="primary" (clicked)="addIdeasToFolder(selectedFolder()!)" icon="plus" [isDisabled]="hasIdeationEnded()">
-                            <span>{{ 'COMPONENTS.TOPIC_IDEATION.BTN_ADD_IDEAS_TO_FOLDER' | translate }}</span>
+                @if (tabSelected() === 'ideas' && moderatedIdeasCount() > 0) {
+                    <div class="description_heading">{{ 'COMPONENTS.TOPIC_IDEATION.ONLY_MODERATED_IDEAS_HEADING' | translate }}</div>
+                    <div class="button">
+                        <cos-button variant="secondary" (clicked)="setType('showModerated')">
+                            <span>{{ 'COMPONENTS.TOPIC_IDEATION.BTN_VIEW_MODERATED_IDEAS' | translate }}</span>
                         </cos-button>
-                    } @else {
                         <cos-button variant="primary" (clicked)="addIdea()" icon="plus" [isDisabled]="hasIdeationEnded()">
                             <span>{{ 'COMPONENTS.TOPIC_IDEATION.NO_IDEAS_BTN_ADD' | translate }}</span>
                         </cos-button>
-                    }
-                </div>
+                    </div>
+                } @else {
+                    <div class="description_heading">{{ 'COMPONENTS.TOPIC_IDEATION.NO_IDEAS_HEADING' | translate }}</div>
+                    <div class="button">
+                        @if (tabSelected() === 'folder' && canManageFolders() && selectedFolder()) {
+                            <cos-button variant="primary" (clicked)="addIdeasToFolder(selectedFolder()!)" icon="plus" [isDisabled]="hasIdeationEnded()">
+                                <span>{{ 'COMPONENTS.TOPIC_IDEATION.BTN_ADD_IDEAS_TO_FOLDER' | translate }}</span>
+                            </cos-button>
+                        } @else {
+                            <cos-button variant="primary" (clicked)="addIdea()" icon="plus" [isDisabled]="hasIdeationEnded()">
+                                <span>{{ 'COMPONENTS.TOPIC_IDEATION.NO_IDEAS_BTN_ADD' | translate }}</span>
+                            </cos-button>
+                        }
+                    </div>
+                }
             </cos-no-feature-yet>
         }
 

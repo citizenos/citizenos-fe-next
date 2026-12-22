@@ -41,6 +41,10 @@
       max-width: 100%;
       min-width: 0;
 
+      cos-icon {
+        flex-shrink: 0;
+      }
+
       .question {
         font-size: tokens.$font-size-xl;
         font-style: normal;
@@ -630,6 +634,10 @@
   max-width: 100%;
 
   @include mixins.mobile {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
     flex-wrap: wrap;
   }
 

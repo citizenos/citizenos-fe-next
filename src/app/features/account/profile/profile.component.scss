@@ -98,12 +98,12 @@
         display: flex;
         align-items: center;
         padding-left: 16px;
+        gap: 8px;
         background: var(--color-surface-contrast);
         border-radius: var(--radius-md);
 
         @media (max-width: 768px) {
-          padding-left: 0;
-          background: transparent;
+          padding-left: 12px;
         }
 
         cos-input {
@@ -299,19 +299,20 @@
       border-bottom: 1px solid var(--color-border);
 
       @media (max-width: 768px) {
-        flex-direction: column;
-        gap: 8px;
+        gap: 10px;
       }
 
       .row_cell {
         width: 25%;
         display: flex;
         align-items: center;
+        min-width: 0;
 
         a {
           display: flex;
           align-items: center;
           gap: 8px;
+          overflow-wrap: anywhere;
         }
 
         @media (max-width: 768px) {
@@ -347,11 +348,28 @@
       }
     }
 
+    .row_list {
+      @media (max-width: 768px) {
+        flex-direction: column;
+        padding: 14px 12px;
+      }
+    }
+
     .row_header {
       background: var(--color-surface-contrast);
       font-weight: 700;
       border-top-left-radius: var(--radius-md);
       border-top-right-radius: var(--radius-md);
+
+      @media (max-width: 768px) {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+
+        .row_cell {
+          width: auto;
+        }
+      }
     }
   }
 }
@@ -446,6 +464,14 @@
   cursor: pointer;
   padding: 8px;
   border-radius: var(--radius-sm);
+
+  &.icon {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 
   &:hover {
     background: var(--color-surface-contrast);

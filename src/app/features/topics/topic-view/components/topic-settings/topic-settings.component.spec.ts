@@ -243,9 +243,13 @@ describe('TopicSettingsComponent', () => {
     expect(mockTopicService.doDeleteTopic).toHaveBeenCalled();
   });
 
-  it('should save topic and close', () => {
+  it('should save topic and close without sending status', () => {
+    component.topic.set({ ...MOCK_TOPIC, status: 'followUp', visibility: 'private' } as unknown as Topic);
     component.doSaveTopic();
     expect(mockTopicService.update).toHaveBeenCalled();
+    const sentPayload = mockTopicService.update.mock.calls[0][0];
+    expect(sentPayload).not.toHaveProperty('status');
+    expect(sentPayload.visibility).toBe('private');
     expect(mockDialogRef.close).toHaveBeenCalledWith(true);
   });
 

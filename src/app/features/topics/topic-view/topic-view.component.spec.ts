@@ -369,4 +369,25 @@ describe('TopicViewComponent', () => {
 
     expect(openSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('activates the active phase tab on mobile viewport and resets when switching topics (#223)', async () => {
+    component.wWidth.set(390);
+    const votingTopic = { ...mockTopic, id: 'vote-topic-1', status: 'voting', voteId: 'v1' } as unknown as Topic;
+    mockTopicService.loadTopic.mockReturnValue(of(votingTopic));
+    activatedRouteStub.params.next({ topicId: 'vote-topic-1' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.tabSelected()).toBe('voting');
+    expect(component.tabTablet()).toBe('voting');
+
+    const ideationTopic = { ...mockTopic, id: 'idea-topic-2', status: 'ideation', ideationId: 'i1' } as unknown as Topic;
+    mockTopicService.loadTopic.mockReturnValue(of(ideationTopic));
+    activatedRouteStub.params.next({ topicId: 'idea-topic-2' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.tabSelected()).toBe('ideation');
+    expect(component.tabTablet()).toBe('ideation');
+  });
 });

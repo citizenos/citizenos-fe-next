@@ -190,4 +190,15 @@ describe('TopicParticipantsComponent', () => {
     const heading = el.querySelector('h1.title');
     expect(heading).toBeTruthy();
   });
+
+  it('should exclude invites whose user already joined the topic', () => {
+    component.allUsers.set([
+      { id: 'u-joined', userId: 'u-joined', name: 'Joined User', email: 'joined@example.com', level: 'read' } as unknown as import('../../../../../core/services/topic-member-user.service').TopicMemberUser,
+    ]);
+    component.allInvites.set([
+      { id: 'inv-joined', user: { id: 'u-joined', name: 'Joined User', email: 'joined@example.com' } } as unknown as import('../../../../../core/services/topic-invite-user.service').TopicInvite,
+      { id: 'inv-pending', user: { id: 'u-pending', name: 'Pending User', email: 'pending@example.com' } } as unknown as import('../../../../../core/services/topic-invite-user.service').TopicInvite,
+    ]);
+    expect(component.filteredInvites().map(i => i.id)).toEqual(['inv-pending']);
+  });
 });

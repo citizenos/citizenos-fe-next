@@ -6,7 +6,7 @@ import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-transl
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { take } from 'rxjs';
 
-import { DIALOG_DATA, DialogRef, DialogCloseDirective } from '../../../shared/dialog';
+import { DIALOG_DATA, DialogRef, DialogCloseDirective, DialogService } from '../../../shared/dialog';
 import { TopicVoteService } from '../../../core/services/topic-vote.service';
 import { TopicIdeationService } from '../../../core/services/topic-ideation.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -20,6 +20,8 @@ import { InputComponent } from '../../../shared/components/input/input.component
 import { NotificationComponent } from '../../../shared/components/notification/notification.component';
 import { CosCalenderComponent } from '../../../shared/components/cos-calender/cos-calender.component';
 import { CosDropdownDirective } from '../../../shared/directives/cos-dropdown.directive';
+import { VoteOptionsComponent } from '../../../shared/components/vote-options/vote-options.component';
+import { VoteOption } from '../../../core/interfaces/vote';
 
 export interface VoteOptionItem {
   value: string;
@@ -61,7 +63,8 @@ export interface VoteFormModel {
     InputComponent,
     NotificationComponent,
     CosCalenderComponent,
-    CosDropdownDirective
+    CosDropdownDirective,
+    VoteOptionsComponent
   ],
   templateUrl: './vote-create-dialog.component.html',
   styleUrls: ['./vote-create-dialog.component.scss'],
@@ -76,6 +79,7 @@ export class VoteCreateDialogComponent implements OnInit {
   private router = inject(Router);
   private translate = inject(TranslateService);
   private cdr = inject(ChangeDetectorRef);
+  private dialogService = inject(DialogService);
 
   topic: Topic = this.data.topic;
   topicId = '';
@@ -275,6 +279,19 @@ export class VoteCreateDialogComponent implements OnInit {
   setTab(tab: number): void {
     this.tabActive.set(tab);
     this.cdr.markForCheck();
+  }
+
+  viewIdea(option: VoteOption): void {
+    if (!this.topic?.id || !this.topic?.ideationId || !option.ideaId) return;
+    import('../topic-view/components/idea-dialog/idea-dialog.component').then(m => {
+      this.dialogService.open(m.IdeaDialogComponent, {
+        data: {
+          topicId: this.topic.id,
+          ideationId: this.topic.ideationId,
+          ideaId: option.ideaId
+        }
+      });
+    });
   }
 
   toggleOption(option: string): void {

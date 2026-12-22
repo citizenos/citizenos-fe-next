@@ -282,6 +282,8 @@
     (posted)="onArgumentPosted()"></cos-post-argument-form>
   }
 </div>
+} @else if (discussionLoading()) {
+  <div class="loading-placeholder">{{ 'COMPONENTS.TOPIC_DISCUSSION.LBL_LOADING' | translate }}</div>
 } @else {
   <cos-no-feature-yet background="discussion">
     

@@ -65,8 +65,8 @@
             </div>
             <div class="button_wrap">
               <div class="milestone_date">
-                <cos-icon name="calendar" size="24"></cos-icon>
-                <span class="bold">{{ evt.createdAt | date: 'y-MM-dd HH:mm' }}</span>
+                <cos-icon name="calendar" size="16"></cos-icon>
+                <span>{{ evt.createdAt | date: 'y-MM-dd HH:mm' }}</span>
               </div>
               @if (canDelete()) {
                 <div class="dropdown button_dropdown" cosDropdown>

@@ -135,8 +135,8 @@
     </div>
 
     @if (showReplyForm()) {
-    <app-argument-reply [argument]="argument()" [topicId]="topicId()"
-      (showReplyChange)="showReplyForm.set($event)"></app-argument-reply>
+    <app-argument-reply [argument]="argument()" [topicId]="topicId()" [discussionId]="discussionId()"
+      (showReplyChange)="showReplyForm.set($event)" (replyAdded)="onReplyAdded($event)"></app-argument-reply>
     }
 
     @if (showReplies()) {

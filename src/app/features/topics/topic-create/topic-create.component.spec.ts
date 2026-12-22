@@ -102,18 +102,32 @@ describe('TopicCreateComponent (business logic)', () => {
     expect(component.currentStep()).toBe('settings');
   });
 
-  it('saveAsDraft calls patch and shows success notification', () => {
+  it('saveAsDraft calls patch and shows draft success notification (#133)', () => {
     component.topicModel.set({ id: 'topic-1', title: 'Draft Topic' });
     component.saveAsDraft();
     expect(mockTopicService.patch).toHaveBeenCalled();
-    expect(mockNotificationService.showRaw).toHaveBeenCalledWith('success', expect.any(String));
+    expect(mockNotificationService.success).toHaveBeenCalledWith(
+      'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_MESSAGE',
+      'VIEWS.TOPIC_CREATE.NOTIFICATION_DRAFT_SUCCESS_TITLE'
+    );
+  });
+
+  it('locks visibility to public when created from a public group (#137)', () => {
+    mockGroupDetailService.loadGroup.mockReturnValueOnce(of({ id: 'g-pub', name: 'Public Group', visibility: 'public' }));
+    const route = TestBed.inject(ActivatedRoute);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (route as any).queryParams = of({ groupId: 'g-pub' });
+    component.ngOnInit();
+    expect(component.lockedVisibility()).toBe('public');
+    expect(component.topicModel().visibility).toBe('public');
   });
 
   it('publishTopic calls patch with status inProgress when topic has id and discussion question', () => {
-    component.topicModel.set({ title: 'New Topic', id: 'topic-1' });
+    component.topicModel.set({ title: 'New Topic', id: 'topic-1', status: 'draft' });
     component.discussion.set({ question: 'What should we do?' });
     component.publishTopic();
     expect(mockTopicService.patch).toHaveBeenCalledWith(expect.objectContaining({ status: 'inProgress' }));
+    expect(component.isPublishing()).toBe(true);
   });
 
   it('publishTopic and preview navigation are blocked when discussion question is missing', () => {

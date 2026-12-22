@@ -153,6 +153,26 @@ export class GroupInviteDialogComponent implements OnInit {
     this.pendingUsers.update(u => u.filter(m => m !== user));
   }
 
+  isEmailValid(email: string): boolean {
+    return isEmail((email || '').trim());
+  }
+
+  updateInvalid(email: string, index: number) {
+    this.invalidEmails.update(inv => inv.map((item, i) => i === index ? email : item));
+  }
+
+  addCorrectedEmail(email: string, index: number) {
+    const trimmed = (email || '').trim();
+    if (isEmail(trimmed)) {
+      if (!this.pendingUsers().find(u => (u.userId ?? u.id) === trimmed)) {
+        this.pendingUsers.update(u => [...u, { userId: trimmed, name: trimmed, level: this.selectedLevel() }]);
+      }
+      this.invalidEmails.update(inv => inv.filter((_, i) => i !== index));
+    } else {
+      this.updateInvalid(email, index);
+    }
+  }
+
   removeInvalid(index: number) {
     this.invalidEmails.update(inv => inv.filter((_, i) => i !== index));
   }
@@ -168,8 +188,33 @@ export class GroupInviteDialogComponent implements OnInit {
 
   invite() {
     if (this.isSubmitting()) return;
+
+    const remainingInvalid: string[] = [];
+    this.invalidEmails().forEach(raw => {
+      const trimmed = (raw || '').trim();
+      if (isEmail(trimmed)) {
+        if (!this.pendingUsers().find(u => (u.userId ?? u.id) === trimmed)) {
+          this.pendingUsers.update(u => [...u, { userId: trimmed, name: trimmed, level: this.selectedLevel() }]);
+        }
+      } else if (trimmed) {
+        remainingInvalid.push(raw);
+      }
+    });
+    this.invalidEmails.set(remainingInvalid);
+    if (this.searchTerm().trim()) {
+      this.addEmail(this.searchTerm());
+    }
+
     const users = this.pendingUsers();
-    if (!users.length) { this.noUsersSelected.set(true); setTimeout(() => this.noUsersSelected.set(false), 5000); return; }
+    if (!users.length) {
+      if (this.invalidEmails().length) {
+        this.notification.error('COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAILS_HEADER');
+      } else {
+        this.noUsersSelected.set(true);
+        setTimeout(() => this.noUsersSelected.set(false), 5000);
+      }
+      return;
+    }
 
     this.isSubmitting.set(true);
     const invites = users.map(u => ({ userId: u.userId ?? u.id, level: u.level, inviteMessage: this.inviteMessage() }));
@@ -178,8 +223,12 @@ export class GroupInviteDialogComponent implements OnInit {
         this.isSubmitting.set(false);
         this.dialogRef.close(true);
       },
-      error: () => {
+      error: (err) => {
         this.isSubmitting.set(false);
+        const msg = err?.status === 429
+          ? 'MSG_ERROR_TOO_MANY_REQUESTS'
+          : (err?.error?.errors?.[0]?.message || 'MSG_ERROR_INVITE_SEND_FAILED');
+        this.notification.error(msg);
       }
     });
   }

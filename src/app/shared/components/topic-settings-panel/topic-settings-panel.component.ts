@@ -1,4 +1,4 @@
-import { Component, output, signal, inject, ChangeDetectionStrategy, effect, model, input, OnInit } from '@angular/core';
+import { Component, output, signal, computed, inject, ChangeDetectionStrategy, effect, model, input, OnInit } from '@angular/core';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { UpperCasePipe } from '@angular/common';
@@ -49,6 +49,11 @@ export class TopicSettingsPanelComponent implements OnInit {
   topic = model<Topic>({} as Topic);
   groups = model<Group[]>([]);
   isCreatedFromGroup = input<boolean>(false);
+  lockedVisibility = input<'public' | 'private' | null>(null);
+
+  effectiveLockedVisibility = computed<'public' | 'private' | null>(
+    () => this.lockedVisibility() ?? (this.isCreatedFromGroup() ? 'private' : null)
+  );
 
   visibilityChange = output<string>();
   categoriesChange = output<string[]>();
@@ -74,8 +79,9 @@ export class TopicSettingsPanelComponent implements OnInit {
     effect(() => {
       const t = this.topic();
       if (t && t.id) {
-        if (this.isCreatedFromGroup()) {
-          this.visibility.set('private');
+        const locked = this.effectiveLockedVisibility();
+        if (locked) {
+          this.visibility.set(locked);
         } else {
           this.visibility.set(t.visibility || 'private');
         }
@@ -106,22 +112,29 @@ export class TopicSettingsPanelComponent implements OnInit {
     });
 
     effect(() => {
-      if (this.isCreatedFromGroup()) {
-        this.visibility.set('private');
-        this.visibilityChange.emit('private');
+      const locked = this.effectiveLockedVisibility();
+      if (locked) {
+        this.visibility.set(locked);
+        this.visibilityChange.emit(locked);
       }
     }, { allowSignalWrites: true });
   }
 
   ngOnInit(): void {
-    if (this.isCreatedFromGroup()) {
-      this.visibility.set('private');
-      this.visibilityChange.emit('private');
+    const locked = this.effectiveLockedVisibility();
+    if (locked) {
+      this.visibility.set(locked);
+      this.visibilityChange.emit(locked);
     }
   }
 
+  isVisibilityOptionDisabled(option: 'public' | 'private'): boolean {
+    const locked = this.effectiveLockedVisibility();
+    return !!locked && locked !== option;
+  }
+
   setVisibility(v: string) {
-    if (this.isCreatedFromGroup()) return;
+    if (this.isVisibilityOptionDisabled(v as 'public' | 'private')) return;
     this.visibility.set(v);
     this.visibilityChange.emit(v);
   }

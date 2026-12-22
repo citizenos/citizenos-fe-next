@@ -1,5 +1,5 @@
 import { NoFeatureYetComponent } from '../no-feature-yet/no-feature-yet.component';
-import { Component, ChangeDetectionStrategy, input, model, inject, signal, computed, viewChild, ElementRef, afterNextRender } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, model, inject, signal, computed, viewChild, ElementRef, effect, OnDestroy } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Topic } from '../../../core/interfaces/topic';
@@ -12,6 +12,9 @@ import { IconComponent } from '../icon/icon.component';
 import { TopicService } from '../../../core/services/topic.service';
 import { ButtonComponent } from '../button/button.component';
 import { VoteOptionsComponent } from '../vote-options/vote-options.component';
+import { withImageCacheBust } from '../../../core/utils/image-url';
+import { DialogService } from '../../dialog/dialog.service';
+import { VoteOption } from '../../../core/interfaces/vote';
 
 @Component({
   selector: 'cos-topic-preview',
@@ -47,7 +50,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
       @if (topic(); as t) {
         @if (t.imageUrl) {
           <div class="topic_image">
-            <img [src]="t.imageUrl" [alt]="t.title || ''" loading="lazy"/>
+            <img [src]="topicImageUrl()" [alt]="t.title || ''" loading="lazy"/>
           </div>
         }
 
@@ -61,7 +64,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
           }
           
           @if (t.description) {
-            <div class="topic_content" [innerHTML]="t.description | safeHtml"></div>
+            <div class="topic_content" [innerHTML]="t.description | safeHtml: true"></div>
           }
 
           @if (readMoreButton()) {
@@ -244,7 +247,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
             </div>
           </div>
           <div class="vote_content">
-            @if (v.maxChoices === 1) {
+            @if ((v.maxChoices ?? 1) === 1) {
               <div class="vote_info">
                 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="24" cy="24" r="24" fill="#98DAA2" />
@@ -270,7 +273,13 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
                 <span>{{ 'VIEWS.VOTE_CREATE.TXT_YOU_CAN_CHOOSE_OPTIONS' | translate: {range: (v.maxChoices !== v.minChoices) ? (v.minChoices + '-' + v.maxChoices) : v.maxChoices} }}</span>
               </div>
             }
-            <cos-vote-options [options]="v.options || []" [maxChoices]="v.maxChoices || 1" [disabled]="true"></cos-vote-options>
+            <cos-vote-options
+              [options]="v.options || []"
+              [maxChoices]="v.maxChoices || 1"
+              [disabled]="true"
+              [isPreview]="true"
+              (viewIdea)="viewIdea($event)"
+            ></cos-vote-options>
             <div class="line_separator vote"></div>
             <div class="vote_buttons_wrap">
               @if (v.delegationIsAllowed) {
@@ -320,7 +329,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
 
       .topic_image {
         width: 100%;
-        height: 324px;
+        height: 384px;
         background: var(--color-surfaces);
         position: relative;
 
@@ -345,7 +354,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
         }
 
         &.closed {
-          max-height: 320px;
+          max-height: 384px;
         }
 
         .button_wrap {
@@ -368,7 +377,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
         }
 
         .topic_title {
-          margin-bottom: 12px;
+          margin-bottom: 24px;
 
           .main_heading {
             font-size: 28px;
@@ -385,7 +394,7 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
           font-size: 16px;
           line-height: 24px;
           color: var(--color-text-main);
-          margin-bottom: 16px;
+          margin-bottom: 24px;
           word-break: break-word;
         }
 
@@ -395,6 +404,20 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
           line-height: 24px;
           color: var(--color-text-main);
           word-break: break-word;
+
+          ::ng-deep {
+            h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 16px 0 8px; }
+            h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 14px 0 8px; }
+            h3 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 12px 0 6px; }
+            h4 { font-size: 16px; line-height: 22px; font-weight: 600; margin: 10px 0 6px; }
+            p { margin: 0 0 12px; }
+            ul, ol { padding-left: 24px; margin: 0 0 12px; }
+            li { margin-bottom: 4px; }
+            blockquote { border-left: 3px solid var(--color-border); padding-left: 16px; margin: 12px 0; color: var(--color-text-muted); }
+            b, strong { font-weight: 600; }
+            i, em { font-style: italic; }
+            a { color: var(--color-link); text-decoration: underline; }
+          }
         }
       }
     }
@@ -660,8 +683,9 @@ import { VoteOptionsComponent } from '../vote-options/vote-options.component';
     }
   `]
 })
-export class TopicPreviewComponent {
+export class TopicPreviewComponent implements OnDestroy {
   topicService = inject(TopicService);
+  private dialogService = inject(DialogService);
 
   topic = model.required<Partial<Topic>>();
   topicGroups = model<TopicMemberGroup[]>([]);
@@ -669,39 +693,76 @@ export class TopicPreviewComponent {
   vote = input<Partial<Vote> | null>(null);
   discussion = input<DiscussionData | null>(null);
 
+  topicImageUrl = computed(() => withImageCacheBust(this.topic()?.imageUrl, this.topic()?.updatedAt));
+
   previewInfoKey = computed(() => {
     if (this.ideation()?.question?.trim()) return 'VIEWS.IDEATION_CREATE.PREVIEW_INFO';
     if (this.vote()?.question || this.vote()?.description) return 'VIEWS.VOTE_CREATE.PREVIEW_INFO';
     return 'VIEWS.TOPIC_CREATE.PREVIEW_INFO';
   });
 
-  topicTextWrap = viewChild<ElementRef>('topicTextWrap');
+  topicTextWrap = viewChild<ElementRef<HTMLElement>>('topicTextWrap');
   readMore = signal(false);
   readMoreButton = signal(false);
+  private resizeObserver?: ResizeObserver;
+  private observedEl: HTMLElement | null = null;
 
   constructor() {
-    afterNextRender(() => {
-      const content = this.topicTextWrap()?.nativeElement;
-      if (content) {
-        if (content.offsetHeight >= 320) {
-          this.readMoreButton.set(true);
-        } else {
-          // The structure is roughly .topic_title, .topic_intro, .topic_content inside this wrapper
-          const children = content.children;
-          let h = 0;
-          for (const child of children) {
-            h += child.offsetHeight;
-            if (h >= 320) {
-              this.readMoreButton.set(true);
-              break;
-            }
-          }
+    effect(() => {
+      this.topic();
+      const el = this.topicTextWrap()?.nativeElement ?? null;
+      if (el !== this.observedEl) {
+        this.resizeObserver?.disconnect();
+        this.observedEl = el;
+        if (el && typeof ResizeObserver !== 'undefined') {
+          this.resizeObserver = new ResizeObserver(() => this.checkReadMore());
+          this.resizeObserver.observe(el);
         }
       }
+      queueMicrotask(() => this.checkReadMore());
     });
+  }
+
+  private checkReadMore() {
+    const content = this.topicTextWrap()?.nativeElement;
+    if (!content) {
+      this.readMoreButton.set(false);
+      return;
+    }
+    if (content.scrollHeight > 384) {
+      this.readMoreButton.set(true);
+      return;
+    }
+    let h = 0;
+    for (const child of Array.from(content.children)) {
+      h += (child as HTMLElement).offsetHeight;
+      if (h > 384) {
+        this.readMoreButton.set(true);
+        return;
+      }
+    }
+    this.readMoreButton.set(false);
+  }
+
+  ngOnDestroy() {
+    this.resizeObserver?.disconnect();
   }
 
   toggleReadMore() {
     this.readMore.update(val => !val);
+  }
+
+  viewIdea(option: VoteOption) {
+    const t = this.topic();
+    if (!t.id || !t.ideationId || !option.ideaId) return;
+    import('../../../features/topics/topic-view/components/idea-dialog/idea-dialog.component').then(m => {
+      this.dialogService.open(m.IdeaDialogComponent, {
+        data: {
+          topicId: t.id,
+          ideationId: t.ideationId,
+          ideaId: option.ideaId
+        }
+      });
+    });
   }
 }
