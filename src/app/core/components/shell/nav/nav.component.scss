@@ -196,7 +196,8 @@ $mobile-breakpoint: 560px;
   @media (max-width: $tablet-breakpoint) {
     flex-direction: row;
     
-    #create_button {
+    #create_button,
+    .login_btn {
       flex: 1 1 0;
       min-width: 0;
     }

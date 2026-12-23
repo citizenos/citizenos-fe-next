@@ -90,6 +90,36 @@ describe('NavComponent', () => {
     expect(component.showCreateMenu()).toBe(false);
   });
 
+  it('toggleNav() should close globalSearch when opening nav', () => {
+    component.showNav.set(false);
+    component.globalSearch.showSearch.set(true);
+    component.toggleNav();
+    expect(component.showNav()).toBe(true);
+    expect(component.globalSearch.showSearch()).toBe(false);
+  });
+
+  it('toggleGlobalSearch() should open search and close nav/create menu automatically', () => {
+    component.showNav.set(true);
+    component.showCreateMenu.set(true);
+    component.globalSearch.showSearch.set(false);
+
+    component.toggleGlobalSearch();
+
+    expect(component.globalSearch.showSearch()).toBe(true);
+    expect(component.showNav()).toBe(false);
+    expect(component.showCreateMenu()).toBe(false);
+  });
+
+  it('should render mobile top-bar and sidebar search buttons when logged out', () => {
+    userStoreMock.isAuthenticated.set(false);
+    fixture.detectChanges();
+
+    const mobileSearchBtn = fixture.nativeElement.querySelector('.nav_mobile_actions .mobile_search_btn');
+    const sidebarSearchBtn = fixture.nativeElement.querySelector('.nav_create_wrap .search_btn');
+    expect(mobileSearchBtn).not.toBeNull();
+    expect(sidebarSearchBtn).not.toBeNull();
+  });
+
   it('logout() should call userStore.logout and close nav', async () => {
     component.showNav.set(true);
     await component.logout();
