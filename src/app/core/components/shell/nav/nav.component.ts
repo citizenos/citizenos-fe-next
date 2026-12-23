@@ -472,9 +472,16 @@ export class NavComponent implements OnInit {
   }
 
   async logout() {
+    const targetUrl = `/${this.translate.currentLang() || 'en'}`;
+    const currentPath = (this.router.url || '').split(/[?#]/)[0];
+    if (currentPath !== targetUrl) {
+      const navigated = await this.router.navigate(['/', (this.translate.currentLang() || 'en')]);
+      if (!navigated) {
+        return;
+      }
+    }
     await this.userStore.logout();
     this.closeNav();
-    this.router.navigate(['/', (this.translate.currentLang() || 'en')]);
   }
 
   @HostListener('document:keydown.escape')

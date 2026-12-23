@@ -67,4 +67,25 @@ describe('ConfigStore', () => {
     });
     expect(store.language()).toBe('et');
   });
+
+  it('should default attachments.limit to 25 and preserve it on partial attachments patch (#121)', () => {
+    expect(store.attachments.limit()).toBe(25);
+    store.loadConfig({
+      attachments: { dropbox: { appKey: 'abc' } } as unknown as {
+        limit: number;
+        dropbox: { appKey: string };
+        oneDrive: { clientId: string };
+        googleDrive: { developerKey: string; clientId: string; appId: string };
+      }
+    });
+    expect(store.attachments.limit()).toBe(25);
+    expect(store.attachments.dropbox().appKey).toBe('abc');
+  });
+
+  it('should coerce showIssueNotification string values to boolean (#126)', () => {
+    store.loadConfig({ showIssueNotification: 'false' as unknown as boolean });
+    expect(store.showIssueNotification()).toBe(false);
+    store.loadConfig({ showIssueNotification: 'true' as unknown as boolean });
+    expect(store.showIssueNotification()).toBe(true);
+  });
 });

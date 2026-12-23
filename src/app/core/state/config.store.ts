@@ -22,6 +22,7 @@ interface ConfigState {
     donate: Record<string, string>;
   };
   attachments: {
+    limit: number;
     dropbox: { appKey: string; };
     oneDrive: { clientId: string; };
     googleDrive: { developerKey: string; clientId: string; appId: string; };
@@ -59,6 +60,7 @@ const initialState: ConfigState = {
     }
   },
   attachments: {
+    limit: 25,
     dropbox: { appKey: '' },
     oneDrive: { clientId: '' },
     googleDrive: { developerKey: '', clientId: '', appId: '' }
@@ -91,6 +93,16 @@ export const ConfigStore = signalStore(
         const next: Partial<ConfigState> = { ...config };
         if ('language' in next && typeof next.language !== 'string') {
           delete next.language;
+        }
+        if ('showIssueNotification' in next) {
+          const raw = next.showIssueNotification as unknown;
+          next.showIssueNotification = raw === true || raw === 'true';
+        }
+        if (next.attachments && typeof next.attachments === 'object') {
+          next.attachments = {
+            ...store.attachments(),
+            ...next.attachments
+          };
         }
         patchState(store, next);
       }

@@ -33,7 +33,7 @@
     }
   },
   "attachments": {
-    "limit": 10,
+    "limit": 25,
     "upload": {
       "allowedFileTypes": [
         "application/vnd.etsi.asic-e+zip",

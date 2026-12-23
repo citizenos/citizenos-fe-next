@@ -247,11 +247,11 @@ export class TopicService {
   }
 
   canReview(topic: Topic): boolean {
-    return !!(topic?.report?.moderatedReasonType);
+    return this.canEdit(topic) && !!(topic?.report?.moderatedReasonType);
   }
 
   canResolve(topic: Topic): boolean {
-    return !!(topic?.report?.type && !topic.report?.moderatedReasonType);
+    return !!(topic?.report?.type);
   }
 
   changeState(topic: Topic, state: keyof typeof this.STATUSES, _stateSuccess?: string) {

@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArgumentReportModerateComponent } from './argument-report-moderate.component';
 import { TopicArgumentService } from '../../../../../core/services/topic-argument.service';
 import { DIALOG_DATA, DialogRef, DialogService } from '../../../../../shared/dialog';
-import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
@@ -69,8 +69,7 @@ describe('ArgumentReportModerateComponent', () => {
           MockDropdownComponent,
           MockIconComponent,
           MockButtonComponent,
-          TranslatePipe,
-          TranslateDirective
+          TranslatePipe
   ] }
     })
     .compileComponents();

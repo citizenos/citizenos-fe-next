@@ -44,5 +44,8 @@
     "__name": "CITIZENOS_PLAUSIBLE",
     "__format": "json"
   },
-  "showIssueNotification": "CITIZENOS_SHOW_ISSUE_NOTIFICATION"
+  "showIssueNotification": {
+    "__name": "CITIZENOS_SHOW_ISSUE_NOTIFICATION",
+    "__format": "json"
+  }
 }

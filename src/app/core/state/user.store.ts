@@ -46,9 +46,10 @@ export const UserStore = signalStore(
         patchState(store, { isLoading: true });
         try {
           await firstValueFrom(userService.logout());
-          patchState(store, { user: null, isAuthenticated: false, isLoading: false });
         } catch {
-          patchState(store, { isLoading: false });
+          // Clear client session state even if server logout fails (e.g. expired JWT returning 401)
+        } finally {
+          patchState(store, { user: null, isAuthenticated: false, isLoading: false });
         }
       },
 

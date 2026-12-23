@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, Input, inject } from '@angular/core';
+import { Directive, ElementRef, HostListener, Input, inject, output } from '@angular/core';
 import { ConfigStore } from '../../core/state/config.store';
 
 @Directive({
@@ -23,6 +23,7 @@ export class EtherpadDirective {
   minHeight = 0;
   
   @Input('cosEtherpad') params: unknown;
+  restoreRevision = output<number>();
 
   constructor() {
     const el = this.element.nativeElement;
@@ -68,6 +69,11 @@ export class EtherpadDirective {
           if (newHeight !== this.element.nativeElement.style.height) {
             this.element.nativeElement.style.height = newHeight;
           }
+        }
+      } else if (msg.name === 'ep_restore_revision') {
+        const rev = msg.data?.rev;
+        if (typeof rev === 'number' && Number.isInteger(rev) && rev >= 0) {
+          this.restoreRevision.emit(rev);
         }
       }
     }

@@ -1,0 +1,50 @@
+// Shared rich-text styles for Etherpad HTML rendered in .topic_content (#79, #265)
+.topic_content {
+  * {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 16px 0 8px; }
+  h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 14px 0 8px; }
+  h3 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 12px 0 6px; }
+  h4 { font-size: 16px; line-height: 22px; font-weight: 600; margin: 10px 0 6px; }
+
+  u { text-decoration: underline; }
+  s { text-decoration: line-through; }
+  code {
+    font-family: monospace;
+    background-color: var(--color-surface-contrast, rgba(0, 0, 0, 0.05));
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .left { text-align: left; }
+  .center { text-align: center; }
+  .right { text-align: right; }
+  .justify { text-align: justify; }
+
+  ul.indent { list-style-type: none; }
+  ul.bullet { list-style-type: disc; }
+  ol.number { list-style-type: decimal; }
+
+  [data-color='black'], .color\:black { color: black; }
+  [data-color='red'], .color\:red { color: red; }
+  [data-color='green'], .color\:green { color: green; }
+  [data-color='blue'], .color\:blue { color: blue; }
+  [data-color='yellow'], .color\:yellow { color: yellow; }
+  [data-color='orange'], .color\:orange { color: orange; }
+
+  $cos-ep-font-sizes: 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 30, 35, 40, 45, 50, 60;
+  @each $size in $cos-ep-font-sizes {
+    [data-font-size='#{$size}'], .font-size\:#{$size} {
+      font-size: #{$size}px;
+      line-height: normal;
+    }
+  }
+}

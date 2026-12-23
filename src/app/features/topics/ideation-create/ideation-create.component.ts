@@ -481,12 +481,26 @@ export class IdeationCreateComponent implements OnInit, PendingChangesComponent 
     const topic = this.topicModel();
     if (topic.id) {
       if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) return;
-      this.dialog.open(TopicInviteDialogComponent, {
-        data: { topic: topic as Topic, allowedLevels: ['edit', 'admin'] }
-      }).afterClosed().subscribe(() => {
-        this.membersResource.reload();
-        this.invitesResource.reload();
-      });
+      const openDialog = (t: Partial<Topic>) => {
+        this.dialog.open(TopicInviteDialogComponent, {
+          data: { topic: t as Topic, allowedLevels: ['edit', 'admin'] }
+        }).afterClosed().subscribe(() => {
+          this.membersResource.reload();
+          this.invitesResource.reload();
+        });
+      };
+      if (this.hasChanges() && topic.title?.trim()) {
+        this.topicService.patch({ ...topic, id: topic.id }).pipe(take(1)).subscribe({
+          next: (patched) => {
+            const updated = { ...topic, ...patched };
+            this.topicModel.set(updated);
+            openDialog(updated);
+          },
+          error: () => openDialog(topic)
+        });
+      } else {
+        openDialog(topic);
+      }
     } else {
       this.notification.showRaw('info', 'VIEWS.TOPIC_CREATE.SAVE_FIRST_TO_INVITE');
     }

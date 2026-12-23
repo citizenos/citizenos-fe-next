@@ -7,6 +7,7 @@ import { TopicAttachment } from '../../../core/interfaces/topic';
 import { UploadService } from '../../../core/services/upload.service';
 import { Topic } from '../../../core/interfaces/topic';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfigStore } from '../../../core/state/config.store';
 import { DIALOG_DATA, DialogService } from '../../dialog';
 import { take, switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -48,6 +49,7 @@ export class TopicAttachmentsComponent {
   private uploadService = inject(UploadService);
   private notification = inject(NotificationService);
   private translate = inject(TranslateService);
+  private configStore = inject(ConfigStore);
 
   config = {
     dropbox: {
@@ -62,7 +64,9 @@ export class TopicAttachmentsComponent {
     }
   };
 
-  limit = 10;
+  get limit(): number {
+    return this.configStore.attachments?.limit?.() ?? 25;
+  }
   allowedFileSize = '50MB';
   private readonly maxFileSizeBytes = 50 * 1024 * 1024;
   private readonly allowedExtensions = ["txt", "pdf", "doc", "asice", "docx", "ddoc", "bdoc", "odf", "odt", "jpg", "jpeg", "png", "rtf", "xls", "xlsx", "ppt", "pptx", "pps", "xlt"];

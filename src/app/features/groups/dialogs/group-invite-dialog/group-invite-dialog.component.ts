@@ -18,6 +18,7 @@ import { TypeaheadComponent, TypeaheadItemDirective, TypeaheadSelectDirective } 
 import { GroupShareComponent } from '../../group-detail/components/group-share/group-share.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { TooltipComponent } from '../../../../shared/components/tooltip/tooltip.component';
+import { InitialsComponent } from '../../../../shared/components/initials/initials.component';
 import { Group } from '../../../../core/interfaces/group';
 import { UserStore } from '../../../../core/state/user.store';
 import { of, switchMap, take } from 'rxjs';
@@ -59,6 +60,7 @@ const EMAIL_SEPARATOR = /[;,\s]/ig;
     GroupShareComponent,
     ButtonComponent,
     TooltipComponent,
+    InitialsComponent,
     KeyValuePipe
   ],
   templateUrl: './group-invite-dialog.component.html',
@@ -231,6 +233,10 @@ export class GroupInviteDialogComponent implements OnInit {
         this.notification.error(msg);
       }
     });
+  }
+
+  close() {
+    this.dialogRef.close();
   }
 
   private generateJoinUrl() {

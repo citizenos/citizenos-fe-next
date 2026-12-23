@@ -1,21 +1,30 @@
 import {
   Component,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  effect,
   inject,
   signal,
-  computed,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { debounceTime, distinctUntilChanged, Subject, switchMap, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, of, Subject, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GlobalSearchService } from '../../../services/global-search.service';
 import { SearchService } from '../../../services/search.service';
 import { UserStore } from '../../../state/user.store';
-import { ConfigStore } from '../../../state/config.store';
 import { UiStateService } from '../../../services/ui-state.service';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { SearchResults } from '../../../interfaces/search';
+
+interface SearchBucket {
+  count: number;
+  rows: { id: string; name?: string; title?: string }[];
+}
+type SearchResultMap = Record<string, Record<string, SearchBucket>>;
 
 @Component({
   selector: 'cos-global-search-panel',
@@ -24,12 +33,12 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   imports: [TranslatePipe, IconComponent, UpperCasePipe],
   template: `
     @if (globalSearch.showSearch()) {
-      <div class="search_overlay" (click)="globalSearch.showSearch.set(false)" (keydown.enter)="globalSearch.showSearch.set(false)" role="button" tabindex="0" [attr.aria-label]="'BTN_CLOSE' | translate"></div>
+      <div class="search_overlay" (click)="closeSearch()" (keydown.enter)="closeSearch()" role="button" tabindex="0" [attr.aria-label]="'BTN_CLOSE' | translate"></div>
     }
-    <div id="search" [class.open]="globalSearch.showSearch()">
+    <div id="search" [class.open]="globalSearch.showSearch()" [attr.aria-hidden]="!globalSearch.showSearch()">
       <div class="search_header">
         <label for="search_field_input" class="small_heading">{{ 'COMPONENTS.SEARCH.TITLE' | translate }}</label>
-        <button type="button" class="btn_medium_close icon" (click)="globalSearch.showSearch.set(false)" [attr.aria-label]="'BTN_CLOSE' | translate">
+        <button type="button" class="btn_medium_close icon" (click)="closeSearch()" [attr.aria-label]="'BTN_CLOSE' | translate">
           <cos-icon name="close"></cos-icon>
         </button>
       </div>
@@ -44,6 +53,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
           class="search_field"
           [value]="searchInput()"
           (input)="onInput($event)"
+          (keydown.enter)="$event.preventDefault()"
           [placeholder]="'LAYOUTS.MAIN.PLACEHOLDER_SEARCH_TOPICS_USERS_GROUPS' | translate"
         />
         @if (searchInput()) {
@@ -53,23 +63,18 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 
       @if (!showResults()) {
         <div id="start_search">
-          <div class="illustration_search"></div>
+          <div class="illustration_search" aria-hidden="true"></div>
           <div id="text_wrap">
             <div class="small_heading">{{ 'COMPONENTS.SEARCH.HEADING_START_SEARCH' | translate }}</div>
-            <div>{{ 'COMPONENTS.SEARCH.DESC_START_SEARCH' | translate }}</div>
+            <div class="start_search_desc">{{ 'COMPONENTS.SEARCH.DESC_START_SEARCH' | translate }}</div>
           </div>
-        </div>
-        <div id="donate_wrap">
-          <div class="donate_item" id="donate_icon"></div>
-          <div class="donate_item" id="donate_text">{{ 'DONATE_TXT' | translate }}</div>
-          <a class="donate_item" id="donate_button" target="_blank" [href]="lnkDonate()" rel="noopener noreferrer">{{ 'DONATE_BTN' | translate }}</a>
         </div>
       }
 
       @if (showResults()) {
         <div id="results_area">
           <div class="results_header">{{ 'COMPONENTS.SEARCH.HEADING_SEARCH_RESULTS' | translate }}</div>
-          @if (noResults()) {
+          @if (!isLoading() && noResults()) {
             <div class="results_no_results_wrap">
               <span class="results_no_results_text">{{ 'COMPONENTS.SEARCH.TXT_NO_RESULTS_FOUND' | translate }}</span>
               <button type="button" class="btn_link results_no_results_link" (click)="toggleHelp()">{{ 'COMPONENTS.SEARCH.LNK_HELP_PANEL' | translate }}</button>
@@ -117,11 +122,15 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
       background-color: var(--color-background);
       z-index: 98;
       padding: 16px;
-      transition: right 0.3s ease;
+      visibility: hidden;
+      pointer-events: none;
+      transition: right 0.3s ease, visibility 0.3s ease;
     }
 
     #search.open {
       right: 0;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .search_header {
@@ -138,8 +147,17 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
       cursor: pointer;
       display: flex;
       align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
       padding: 4px;
+      border-radius: 50%;
       color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .btn_medium_close:hover {
+      background-color: var(--color-surface-hover, rgba(0, 0, 0, 0.05));
     }
 
     .input_area {
@@ -147,9 +165,14 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
       align-items: center;
       border-radius: 40px;
       border: 1px solid var(--color-border);
-      padding: 0 8px;
+      padding: 0 8px 0 12px;
       gap: 8px;
       background: var(--color-surfaces);
+      transition: border-color 0.2s ease;
+    }
+
+    .input_area:focus-within {
+      border-color: var(--color-border-active, var(--color-primary));
     }
 
     .icon_wrap {
@@ -161,6 +184,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 
     .search_field {
       flex: 1;
+      min-width: 0;
+      width: 100%;
       border: none;
       background: transparent;
       padding: 10px 0;
@@ -179,60 +204,49 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
       cursor: pointer;
       font-size: 13px;
       color: var(--color-primary);
-      padding: 0;
+      padding: 4px 8px;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .clear_search:hover {
+      text-decoration: underline;
     }
 
     #start_search {
       padding-top: 64px;
       display: flex;
       flex-direction: column;
+      justify-content: center;
       align-items: center;
       gap: 16px;
     }
 
     #text_wrap {
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .start_search_desc {
+      font-size: 14px;
+      color: var(--color-text-muted);
     }
 
     .illustration_search {
       width: 80px;
       height: 80px;
-      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='80' height='80' rx='40' fill='white'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M35.7144 52.8574C43.9986 52.8574 50.7144 46.1417 50.7144 37.8574C50.7144 29.5732 43.9986 22.8574 35.7144 22.8574C27.4301 22.8574 20.7144 29.5732 20.7144 37.8574C20.7144 46.1417 27.4301 52.8574 35.7144 52.8574ZM35.7144 48.5717C41.6317 48.5717 46.4286 43.7748 46.4286 37.8574C46.4286 31.9401 41.6317 27.1431 35.7144 27.1431C29.797 27.1431 25.0001 31.9401 25.0001 37.8574C25.0001 43.7748 29.797 48.5717 35.7144 48.5717Z' fill='%23A7D1F3'/%3E%3Cpath d='M59.4866 55.1116L49.9219 45.5469L46.9754 48.4933L56.5402 58.058C57.3538 58.8717 58.673 58.8717 59.4866 58.058C60.3002 57.2444 60.3002 55.9252 59.4866 55.1116Z' fill='%23EFE08A'/%3E%3C/svg%3E");
-    }
-
-    #donate_wrap {
-       padding-top: 64px;
-       display: flex;
-       flex-direction: column;
-       align-items: center;
-       gap: 16px;
-       text-align: center;
-    }
-
-    #donate_icon {
-      width: 48px;
-      height: 48px;
-      background-image: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M24 44C35.0457 44 44 35.0457 44 24C44 12.9543 35.0457 4 24 4C12.9543 4 4 12.9543 4 24C4 35.0457 12.9543 44 24 44Z' fill='%23EFE08A'/%3E%3Cpath d='M24 34C24 34 32 26 32 20C32 15.5817 28.4183 12 24 12C19.5817 12 16 15.5817 16 20C16 26 24 34 24 34Z' fill='white'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: center;
-    }
-
-    #donate_button {
-      display: inline-flex;
-      padding: 10px 24px;
-      background: var(--color-primary);
-      color: white;
-      border-radius: 4px;
-      text-decoration: none;
-      font-weight: 600;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='80' height='80' rx='40' fill='white'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M35.7144 52.8574C43.9986 52.8574 50.7144 46.1417 50.7144 37.8574C50.7144 29.5732 43.9986 22.8574 35.7144 22.8574C27.4301 22.8574 20.7144 29.5732 20.7144 37.8574C20.7144 46.1417 27.4301 52.8574 35.7144 52.8574ZM35.7144 48.5717C41.6317 48.5717 46.4286 43.7748 46.4286 37.8574C46.4286 31.9401 41.6317 27.1431 35.7144 27.1431C29.797 27.1431 25.0001 31.9401 25.0001 37.8574C25.0001 43.7748 29.797 48.5717 35.7144 48.5717Z' fill='%23A7D1F3'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M36.8574 12.857C36.8574 12.4231 36.5056 12.0713 36.0716 12.0713C35.6377 12.0713 35.2859 12.4231 35.2859 12.857V18.5438C35.2859 18.9778 35.6377 19.3295 36.0716 19.3295C36.5056 19.3295 36.8574 18.9778 36.8574 18.5438V12.857ZM17.9003 37.4999C17.9003 37.9338 17.5486 38.2856 17.1146 38.2856H11.4278C10.9939 38.2856 10.6421 37.9338 10.6421 37.4999C10.6421 37.0659 10.9939 36.7141 11.4278 36.7141H17.1146C17.5486 36.7141 17.9003 37.0659 17.9003 37.4999ZM61.4997 37.4999C61.4997 37.9338 61.1479 38.2856 60.7139 38.2856H55.0271C54.5932 38.2856 54.2414 37.9338 54.2414 37.4999C54.2414 37.0659 54.5932 36.7141 55.0271 36.7141H60.7139C61.1479 36.7141 61.4997 37.0659 61.4997 37.4999ZM36.0716 55.6699C36.5056 55.6699 36.8574 56.0217 36.8574 56.4556V62.1424C36.8574 62.5764 36.5056 62.9282 36.0716 62.9282C35.6377 62.9282 35.2859 62.5764 35.2859 62.1424V56.4556C35.2859 56.0217 35.6377 55.6699 36.0716 55.6699ZM49.0734 16.5508C49.2904 16.175 49.1617 15.6945 48.7859 15.4775C48.4101 15.2606 47.9295 15.3893 47.7126 15.7651L44.8691 20.6901C44.6522 21.0659 44.7809 21.5464 45.1567 21.7634C45.5325 21.9803 46.0131 21.8516 46.23 21.4758L49.0734 16.5508ZM26.9862 53.2349C27.362 53.4519 27.4908 53.9324 27.2738 54.3082L24.4304 59.2332C24.2134 59.609 23.7329 59.7377 23.3571 59.5208C22.9813 59.3038 22.8525 58.8232 23.0695 58.4474L25.9129 53.5225C26.1299 53.1467 26.6104 53.018 26.9862 53.2349ZM57.8047 25.8584C58.1805 25.6414 58.3093 25.1609 58.0923 24.7851C57.8753 24.4093 57.3948 24.2805 57.019 24.4975L52.0941 27.3409C51.7183 27.5579 51.5895 28.0384 51.8065 28.4142C52.0234 28.79 52.504 28.9188 52.8798 28.7018L57.8047 25.8584ZM20.3356 46.584C20.5526 46.9599 20.4238 47.4404 20.048 47.6574L15.1231 50.5008C14.7473 50.7177 14.2667 50.589 14.0498 50.2132C13.8328 49.8374 13.9616 49.3568 14.3374 49.1399L19.2623 46.2965C19.6381 46.0795 20.1186 46.2082 20.3356 46.584ZM36.4285 50.571C43.8449 50.571 49.8571 44.5588 49.8571 37.1424C49.8571 29.726 43.8449 23.7139 36.4285 23.7139C29.0121 23.7139 22.9999 29.726 22.9999 37.1424C22.9999 44.5588 29.0121 50.571 36.4285 50.571ZM36.4285 52.1424C44.7128 52.1424 51.4285 45.4267 51.4285 37.1424C51.4285 28.8582 44.7128 22.1424 36.4285 22.1424C28.1442 22.1424 21.4285 28.8582 21.4285 37.1424C21.4285 45.4267 28.1442 52.1424 36.4285 52.1424ZM36.4285 46.2853C41.478 46.2853 45.5714 42.1919 45.5714 37.1424C45.5714 32.093 41.478 27.9996 36.4285 27.9996C31.3791 27.9996 27.2857 32.093 27.2857 37.1424C27.2857 42.1919 31.3791 46.2853 36.4285 46.2853ZM36.4285 47.8567C42.3458 47.8567 47.1428 43.0598 47.1428 37.1424C47.1428 31.2251 42.3458 26.4282 36.4285 26.4282C30.5112 26.4282 25.7142 31.2251 25.7142 37.1424C25.7142 43.0598 30.5112 47.8567 36.4285 47.8567Z' fill='%232C3B47'/%3E%3Cpath d='M59.4866 55.1116L49.9219 45.5469L46.9754 48.4933L56.5402 58.058C57.3538 58.8717 58.673 58.8717 59.4866 58.058C60.3002 57.2444 60.3002 55.9252 59.4866 55.1116Z' fill='%23EFE08A'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M56.7885 55.6671L47.2238 46.1024L48.335 44.9912L57.8997 54.5559C59.0202 55.6764 59.0202 57.4931 57.8997 58.6135C56.7792 59.734 54.9626 59.734 53.8421 58.6135L44.2774 49.0488L45.3885 47.9376L54.9533 57.5024C55.4601 58.0092 56.2817 58.0092 56.7885 57.5024C57.2953 56.9956 57.2953 56.1739 56.7885 55.6671Z' fill='%232C3B47'/%3E%3C/svg%3E%0A");
     }
 
     #results_area {
       display: flex;
       flex-direction: column;
       gap: 24px;
-      padding-top: 24px;
+      padding-top: 29px;
       overflow-y: auto;
     }
 
@@ -250,13 +264,25 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 
     .results_no_results_text {
       font-size: 13px;
+      font-weight: 400;
+    }
+
+    .btn_link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: inline-block;
+      max-width: 100%;
+      word-break: break-word;
     }
 
     .results_no_results_link {
       font-size: 13px;
-      color: var(--color-primary);
-      cursor: pointer;
-      font-weight: 600;
+      color: var(--color-text);
+      text-decoration: underline;
     }
 
     .result_group_wrap {
@@ -272,8 +298,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 
     .blue_link {
       font-weight: 600;
-      color: var(--color-primary);
-      cursor: pointer;
+      color: var(--color-link, var(--color-primary));
       text-decoration: none;
     }
 
@@ -283,34 +308,61 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 
     .more_results {
       color: var(--color-primary);
-      cursor: pointer;
       font-size: 13px;
+      text-decoration: underline;
     }
 
     .line_separator {
       height: 1px;
-      background-color: var(--color-border);
+      flex-shrink: 0;
+      background-color: var(--color-blue-200, var(--color-border));
+    }
+
+    @media (max-width: 1024px) {
+      #search {
+        width: 100%;
+        right: -100%;
+        background-color: var(--color-surfaces);
+        padding: 56px 0 16px;
+      }
+
+      .search_header,
+      #results_area,
+      #start_search {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .input_area {
+        background-color: var(--color-background);
+        border: none;
+        border-radius: 0;
+        padding: 0 16px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .search_overlay {
+        display: none;
+      }
     }
   `]
 })
 export class GlobalSearchPanelComponent {
+  @ViewChild('searchField') searchField?: ElementRef<HTMLInputElement>;
+
   globalSearch = inject(GlobalSearchService);
   private searchService = inject(SearchService);
   private userStore = inject(UserStore);
   private router = inject(Router);
   private translate = inject(TranslateService);
-  private configStore = inject(ConfigStore);
   private uiState = inject(UiStateService);
 
   searchInput = signal('');
   showResults = signal(false);
+  isLoading = signal(false);
   noResults = signal(true);
-  searchResults = signal<Record<string, Record<string, { count: number; rows: { id: string; name?: string; title?: string }[] }>>>({});
-
-  lnkDonate = computed(() => {
-    const links = this.configStore.links.donate();
-    return links[this.translate.currentLang() || 'en'] || links['en'];
-  });
+  searchResults = signal<SearchResultMap>({});
 
   readonly contexts = ['my', 'public'];
   readonly models = ['topics', 'groups'];
@@ -318,29 +370,66 @@ export class GlobalSearchPanelComponent {
   private searchSubject = new Subject<string>();
 
   constructor() {
+    effect(() => {
+      if (this.globalSearch.showSearch()) {
+        setTimeout(() => {
+          this.searchField?.nativeElement?.focus();
+        }, 50);
+      } else if (this.searchInput() || this.showResults()) {
+        this.clearSearch();
+      }
+    });
+
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged(),
       switchMap(str => {
-        if (!str || str.length < 3) {
+        const trimmed = str.trim();
+        if (!trimmed || trimmed.length < 3) {
+          this.isLoading.set(false);
           this.showResults.set(false);
+          this.searchResults.set({});
+          this.noResults.set(true);
           return of(null);
         }
+        this.isLoading.set(true);
         const include = this.userStore.isAuthenticated()
           ? ['my.topic', 'my.group', 'public.topic', 'public.group']
           : ['public.topic', 'public.group'];
-        return this.searchService.search(str, { include: include.join(','), limit: 2 });
+        return this.searchService.search(trimmed, { include, limit: 2 }).pipe(
+          catchError(() => of({ results: {} } as SearchResults))
+        );
       }),
       takeUntilDestroyed()
     ).subscribe((rawData: unknown) => {
       if (!rawData) return;
-      const data = rawData as Record<string, Record<string, { count: number; rows: { id: string; name?: string; title?: string }[] }>>;
-      this.searchResults.set(data);
+      const results = this.unwrapResults(rawData);
+      this.searchResults.set(results);
+      this.isLoading.set(false);
       this.showResults.set(true);
       const total = this.contexts.reduce((sum, ctx) =>
-        sum + this.models.reduce((s, m) => s + (this.resultCount(ctx, m)), 0), 0);
+        sum + this.models.reduce((s, m) => s + this.resultCount(ctx, m), 0), 0);
       this.noResults.set(total === 0);
     });
+  }
+
+  private unwrapResults(rawData: unknown): SearchResultMap {
+    const asObj = rawData as { results?: SearchResultMap } | SearchResultMap | null | undefined;
+    if (asObj && typeof asObj === 'object' && 'results' in asObj && asObj.results) {
+      return asObj.results as SearchResultMap;
+    }
+    return (asObj as SearchResultMap) ?? {};
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.globalSearch.showSearch()) {
+      this.closeSearch();
+    }
+  }
+
+  closeSearch() {
+    this.globalSearch.showSearch.set(false);
   }
 
   onInput(event: Event) {
@@ -352,6 +441,10 @@ export class GlobalSearchPanelComponent {
   clearSearch() {
     this.searchInput.set('');
     this.showResults.set(false);
+    this.isLoading.set(false);
+    this.searchResults.set({});
+    this.noResults.set(true);
+    this.searchSubject.next('');
   }
 
   resultCount(context: string, model: string): number {
@@ -374,12 +467,15 @@ export class GlobalSearchPanelComponent {
   }
 
   viewMore(context: string, model: string) {
-    const str = this.searchInput();
+    const str = this.searchInput().trim();
     if (!str) return;
-    const include = `${context}.${model === 'topics' ? 'topic' : 'group'}`;
+    const include = [`${context}.${model === 'topics' ? 'topic' : 'group'}`];
     const offset = this.resultRows(context, model).length;
-    this.searchService.search(str, { include, limit: 5, offset }).subscribe((rawData: unknown) => {
-      const more = rawData as Record<string, Record<string, { count: number; rows: { id: string; name?: string; title?: string }[] }>>;
+    this.searchService.search(str, { include, limit: 5, offset }).pipe(
+      catchError(() => of(null))
+    ).subscribe((rawData: unknown) => {
+      if (!rawData) return;
+      const more = this.unwrapResults(rawData);
       this.searchResults.update(prev => {
         const updated = { ...prev };
         if (!updated[context]) updated[context] = {};

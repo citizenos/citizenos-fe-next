@@ -77,6 +77,7 @@ export class TopicInviteUserService {
     ).pipe(map(res => {
       const data = res.data;
       data.user.isRegistered = res.status.code !== 20002;
+      data['alreadyHasAccess'] = res.status.code === 20001;
       return data;
     }));
   }

@@ -295,18 +295,48 @@ export class ProfileComponent implements OnInit {
 
       removeDialog.afterClosed().subscribe((result) => {
         if (result === true) {
-          this.topicNotificationService.delete(topic.topicId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.topicNotificationService.reload?.();
+          this.topicNotificationService.delete(topic.topicId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: () => {
+              this.topicNotificationService.reload?.();
+            },
+            error: () => {
+              topic.allowNotifications = true;
+              this.notification.error('MSG_ERROR_50000');
+            }
           });
         } else {
           topic.allowNotifications = true;
         }
       });
     } else {
+      const defaultPreferences = {
+        Topic: true,
+        Discussion: true,
+        DiscussionComment: true,
+        TopicDiscussion: true,
+        CommentVote: true,
+        TopicReport: true,
+        TopicVoteList: true,
+        TopicEvent: true,
+        Ideation: true,
+        Idea: true,
+        IdeaVote: true,
+        TopicIdeation: true,
+        IdeaComment: true,
+        IdeaReport: true,
+        CommentReport: true
+      };
       this.topicNotificationService.update(topic.topicId, {
-        allowNotifications: true
-      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-        this.topicNotificationService.reload?.();
+        allowNotifications: true,
+        preferences: defaultPreferences
+      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          this.topicNotificationService.reload?.();
+        },
+        error: () => {
+          topic.allowNotifications = false;
+          this.notification.error('MSG_ERROR_50000');
+        }
       });
     }
   }

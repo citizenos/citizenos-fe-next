@@ -18,6 +18,7 @@ interface ActivityObject extends Record<string, unknown> {
   value?: number | string | null;
   topicId?: string;
   groupId?: string;
+  inviteId?: string;
   connectionId?: string;
   userName?: string;
   object?: ActivityObject;
@@ -189,12 +190,14 @@ export class ActivityService {
 
     return this.http
       .get<ApiResponse<ActivityItem[]>>(url, { withCredentials: true, params: httpParams as Record<string, string | number> })
-      .pipe(map(res => this.processActivities(res.data ?? [], params.offset)));
+      .pipe(map(res => this.processActivities(res.data ?? [], params.offset, params.include ?? undefined)));
   }
 
-  private processActivities(data: ActivityItem[], offset = 0): ActivityGroup[] {
+  private processActivities(data: ActivityItem[], offset = 0, include?: string): ActivityGroup[] {
     const parsed: ActivityItem[] = [];
     let nonViewCount = 0;
+    const currentUserId = this.userStore.isAuthenticated() ? this.userStore.user?.()?.id : undefined;
+    const isSelfOnly = include === 'self';
 
     // 1. First, check if there is a View activity in this incoming batch.
     // If so, update lastViewTime (which represents the time of the previous view).
@@ -233,6 +236,15 @@ export class ActivityService {
         obj &&
         (objFirst?.['@type'] === 'Vote' ||
           (Array.isArray(obj) && (obj[0] as ActivityObject)?.['@type'] === 'VoteOption'))
+      ) {
+        return;
+      }
+
+      if (
+        !isSelfOnly &&
+        currentUserId &&
+        activity.data.actor?.['id'] === currentUserId &&
+        (objFirst?.['@type'] === 'CommentVote' || objFirst?.['@type'] === 'IdeaVote')
       ) {
         return;
       }
@@ -431,10 +443,15 @@ export class ActivityService {
     let state: string[] = [lang];
     let queryParams: Record<string, string> | undefined;
 
+    const currentUserId = this.userStore.isAuthenticated() ? this.userStore.user?.()?.id : undefined;
     if (activityType === 'Invite' && target?.['@type'] === 'User' && objectType === 'Topic' && isValidId(object?.['id'])) {
-      state = [lang, 'topics', object['id']];
+      state = (currentUserId && currentUserId === target['id'] && isValidId(target['inviteId']))
+        ? [lang, 'topics', object['id'], 'invites', 'users', target['inviteId']]
+        : [lang, 'topics', object['id']];
     } else if (activityType === 'Invite' && target?.['@type'] === 'User' && objectType === 'Group' && isValidId(object?.['id'])) {
-      state = [lang, 'groups', object['id']];
+      state = (currentUserId && currentUserId === target['id'] && isValidId(target['inviteId']))
+        ? [lang, 'groups', object['id'], 'invites', 'users', target['inviteId']]
+        : [lang, 'groups', object['id']];
     } else if (objectType === 'Topic' && isValidId(object?.['id'])) {
       state = [lang, 'topics', object['id']];
     } else if (objectType === 'TopicMemberUser' && isValidId(object?.['topicId'])) {

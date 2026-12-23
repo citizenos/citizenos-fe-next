@@ -1,6 +1,8 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
+import { runInInjectionContext, EnvironmentInjector, NO_ERRORS_SCHEMA } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { GroupInviteDialogComponent } from './group-invite-dialog.component';
 import { DIALOG_DATA } from '../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../shared/dialog/dialog-ref';
@@ -21,7 +23,7 @@ const mockGroupJoinService = {
   generateToken: vi.fn().mockReturnValue(of({ token: 'newTok', level: 'read' })),
   updateLevel: vi.fn().mockReturnValue(of({})),
 };
-const mockMemberUserService = { LEVELS: ['read', 'admin'] };
+const mockMemberUserService = { LEVELS: { read: 'read', admin: 'admin' } };
 const mockSearchService = {
   searchUsers: vi.fn().mockReturnValue(of({ results: { public: { users: { rows: [] } } } })),
 };
@@ -129,5 +131,79 @@ describe('GroupInviteDialogComponent', () => {
     comp.updateAllLevels('admin');
     expect(comp.pendingUsers()[0].level).toBe('admin');
     expect(comp.selectedLevel()).toBe('admin');
+  });
+
+  it('close() closes dialogRef without result', () => {
+    const comp = makeComp();
+    comp.close();
+    expect(mockDialogRef.close).toHaveBeenCalledWith();
+  });
+});
+
+describe('GroupInviteDialogComponent (template)', () => {
+  let fixture: ComponentFixture<GroupInviteDialogComponent>;
+  let component: GroupInviteDialogComponent;
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await TestBed.configureTestingModule({
+      imports: [GroupInviteDialogComponent],
+      providers: [
+        provideTranslateService(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: DIALOG_DATA, useValue: { group: mockGroup } },
+        { provide: DialogRef, useValue: mockDialogRef },
+        { provide: GroupInviteUserService, useValue: mockInviteUserService },
+        { provide: GroupJoinService, useValue: mockGroupJoinService },
+        { provide: GroupMemberUserService, useValue: mockMemberUserService },
+        { provide: SearchService, useValue: mockSearchService },
+        { provide: NotificationService, useValue: mockNotification },
+        { provide: DialogService, useValue: mockDialogService },
+        { provide: UserStore, useValue: mockUserStore },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    })
+      .overrideComponent(GroupInviteDialogComponent, {
+        set: { schemas: [NO_ERRORS_SCHEMA] },
+      })
+      .compileComponents();
+
+    fixture = TestBed.createComponent(GroupInviteDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('renders standard dialog shell, tabs, content, and footer', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.dialog_wrap > .dialog')).toBeTruthy();
+    expect(el.querySelector('.dialog_header .title')).toBeTruthy();
+    expect(el.querySelectorAll('.dialog_tabs_wrap .dialog_tab').length).toBe(2);
+    expect(el.querySelector('.dialog_content')).toBeTruthy();
+    expect(el.querySelector('.dialog_footer.with_buttons')).toBeTruthy();
+    expect(el.querySelectorAll('.dialog_footer .button_row cos-button').length).toBe(2);
+  });
+
+  it('switches to share tab and hides invite footer', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const tabs = el.querySelectorAll<HTMLButtonElement>('.dialog_tabs_wrap .dialog_tab');
+    tabs[1].click();
+    fixture.detectChanges();
+
+    expect(component.activeTab()).toBe('share');
+    expect(el.querySelector('.dialog_content.no_footer')).toBeTruthy();
+    expect(el.querySelector('.dialog_footer')).toBeNull();
+    expect(el.querySelector('app-group-share')).toBeTruthy();
+  });
+
+  it('renders pending member row with name, dropdown, and remove button', () => {
+    component.addMember({ userId: 'u1', name: 'Alice Smith' });
+    fixture.detectChanges();
+
+    const row = fixture.nativeElement.querySelector('.members_list .member_row');
+    expect(row).toBeTruthy();
+    expect(row.querySelector('.member_name')?.textContent).toContain('Alice Smith');
+    expect(row.querySelector('cos-dropdown')).toBeTruthy();
+    expect(row.querySelector('.remove_btn')).toBeTruthy();
   });
 });

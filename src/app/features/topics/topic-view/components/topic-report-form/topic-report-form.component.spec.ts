@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { TopicReportFormComponent } from './topic-report-form.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -54,7 +54,7 @@ describe('TopicReportFormComponent', () => {
         { provide: NotificationService, useValue: mockNotificationService }],
     })
       .overrideComponent(TopicReportFormComponent, {
-        set: { imports: [FormRoot, FormField, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, DialogCloseDirective, TranslatePipe, TranslateDirective] },
+        set: { imports: [FormRoot, FormField, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, DialogCloseDirective, TranslatePipe] },
       })
       .compileComponents();
 

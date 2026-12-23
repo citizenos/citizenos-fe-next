@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { TopicReportReviewComponent } from './topic-report-review.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -46,7 +46,7 @@ describe('TopicReportReviewComponent', () => {
         { provide: TopicReportService, useValue: mockTopicReportService },
         { provide: NotificationService, useValue: mockNotificationService }],
     })
-      .overrideComponent(TopicReportReviewComponent, { set: { imports: [ReactiveFormsModule, MockIconComponent, MockButtonComponent, TranslatePipe, TranslateDirective] } })
+      .overrideComponent(TopicReportReviewComponent, { set: { imports: [ReactiveFormsModule, MockIconComponent, MockButtonComponent, TranslatePipe] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(TopicReportReviewComponent);

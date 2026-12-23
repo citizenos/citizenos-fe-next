@@ -144,6 +144,7 @@ export class TypeaheadSelectDirective  {
       border-radius: 8px;
       position: relative;
       width: 100%;
+      box-sizing: border-box;
 
       &.focused {
         border-color: var(--color-border-active);

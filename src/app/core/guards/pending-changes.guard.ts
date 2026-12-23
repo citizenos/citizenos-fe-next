@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { map, switchMap, take } from 'rxjs/operators';
+import { Observable, from, of } from 'rxjs';
+import { catchError, map, switchMap, take } from 'rxjs/operators';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { InterruptDialogComponent } from '../../shared/components/interrupt-dialog/interrupt-dialog.component';
 
@@ -41,14 +41,27 @@ function showInterruptDialog(
   const dialogRef = dialog.open(InterruptDialogComponent);
   return dialogRef.afterClosed().pipe(
     take(1),
-    map((result) => {
+    switchMap((result) => {
       if (result === true) {
         if (component.removeChanges) {
-          component.removeChanges();
+          const res = component.removeChanges();
+          if (res instanceof Observable) {
+            return res.pipe(
+              take(1),
+              map(() => true),
+              catchError(() => of(true))
+            );
+          }
+          if (res && typeof (res as Promise<unknown>).then === 'function') {
+            return from(res as Promise<unknown>).pipe(
+              map(() => true),
+              catchError(() => of(true))
+            );
+          }
         }
-        return true;
+        return of(true);
       }
-      return false;
+      return of(false);
     })
   );
 }

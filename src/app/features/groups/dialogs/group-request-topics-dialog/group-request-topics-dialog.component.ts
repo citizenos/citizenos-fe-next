@@ -68,7 +68,9 @@ export class GroupRequestTopicsDialogComponent {
         this.notification.success('COMPONENTS.GROUP_REQUEST_ADD_TOPICS_DIALOG.MSG_REQUEST_SENT_SUCCESS');
         this.dialogRef.close(true);
       },
-      error: () => this.dialogRef.close(false),
+      error: () => {
+        this.notification.error('MSG_ERROR_50000');
+      },
     });
   }
 }

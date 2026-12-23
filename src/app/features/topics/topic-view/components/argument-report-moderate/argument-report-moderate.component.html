@@ -58,8 +58,8 @@
     </div>
     <div class="dialog_footer with_buttons">
       <div class="button_row">
-        <cos-button variant="secondary" (clicked)="close()" translate="COMPONENTS.ARGUMENT_REPORT_MODERATE.BTN_CANCEL"></cos-button>
-        <cos-button variant="primary" (clicked)="doModerate()" [isDisabled]="report.invalid" translate="COMPONENTS.ARGUMENT_REPORT_MODERATE.BTN_SUBMIT"></cos-button>
+        <cos-button variant="secondary" (clicked)="close()">{{ 'COMPONENTS.ARGUMENT_REPORT_MODERATE.BTN_CANCEL' | translate }}</cos-button>
+        <cos-button variant="primary" (clicked)="doModerate()" [isDisabled]="report.invalid">{{ 'COMPONENTS.ARGUMENT_REPORT_MODERATE.BTN_SUBMIT' | translate }}</cos-button>
       </div>
     </div>
   </div>

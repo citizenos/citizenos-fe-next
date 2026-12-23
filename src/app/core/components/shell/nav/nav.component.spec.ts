@@ -97,6 +97,32 @@ describe('NavComponent', () => {
     expect(component.showNav()).toBe(false);
   });
 
+  it('logout() should not call userStore.logout when navigation is cancelled by guard (#111)', async () => {
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/en/topics/edit/123');
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(false);
+    component.showNav.set(true);
+
+    await component.logout();
+
+    expect(navSpy).toHaveBeenCalledWith(['/', 'en']);
+    expect(userStoreMock.logout).not.toHaveBeenCalled();
+    expect(component.showNav()).toBe(true);
+  });
+
+  it('logout() should still logout when already on home page (#111)', async () => {
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/en');
+    const navSpy = vi.spyOn(router, 'navigate');
+    component.showNav.set(true);
+
+    await component.logout();
+
+    expect(navSpy).not.toHaveBeenCalled();
+    expect(userStoreMock.logout).toHaveBeenCalled();
+    expect(component.showNav()).toBe(false);
+  });
+
   it('doShowLogin() should close nav and navigate to account login view', () => {
     const router = TestBed.inject(Router);
     const navSpy = vi.spyOn(router, 'navigate');

@@ -35,10 +35,16 @@ export class SiteNotificationComponent implements OnInit {
   private configStore = inject(ConfigStore);
 
   ngOnInit() {
-    const isIssueNotificationEnabled = this.configStore.showIssueNotification ? this.configStore.showIssueNotification() : false;
+    const raw = this.configStore.showIssueNotification ? this.configStore.showIssueNotification() : false;
+    const isIssueNotificationEnabled = raw === true || (raw as unknown) === 'true';
+    if (!isIssueNotificationEnabled) {
+      localStorage.removeItem('show-issue-notification');
+      this.showNotification.set(false);
+      return;
+    }
     const isCookieSet = localStorage.getItem('show-issue-notification') === 'true';
 
-    if (isIssueNotificationEnabled && !isCookieSet) {
+    if (!isCookieSet) {
       this.showNotification.set(true);
     }
   }

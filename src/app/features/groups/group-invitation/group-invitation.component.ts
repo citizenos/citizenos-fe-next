@@ -43,6 +43,11 @@ export class GroupInvitationComponent implements OnInit {
         const isLoggedIn = this.userStore.isAuthenticated();
         const currentUser = this.userStore.user();
 
+        if (invite.alreadyHasAccess && isLoggedIn && invite.user?.id === currentUser?.id) {
+          this.router.navigate(['/', this.currentLang, 'groups', groupId]);
+          return;
+        }
+
         if (invite.user.id === currentUser?.id && hasDirectJoin) {
           if (isLoggedIn) {
             this.acceptInvite({ groupId, inviteId });

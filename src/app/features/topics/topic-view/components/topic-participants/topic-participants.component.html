@@ -183,7 +183,7 @@
               }
               @for (group of pagedGroups(); track group.id) {
                 <div class="row_list">
-                  <app-topic-member-group [topic]="topic" [group]="group"></app-topic-member-group>
+                  <app-topic-member-group [topic]="topic" [group]="group" (groupChanged)="reloadGroups(); reloadUsers()"></app-topic-member-group>
                 </div>
               }
             </div>

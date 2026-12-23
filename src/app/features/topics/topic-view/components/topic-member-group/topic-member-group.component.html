@@ -13,7 +13,11 @@
       }
     </div>
     @if (group().permission?.level) {
-      <a class="user_name" [routerLink]="['/my/groups/', group().id]" [innerHtml]="group().name"></a>
+      <a class="user_name" [routerLink]="['/', currentLang, 'my', 'groups', group().id]" [innerHtml]="group().name"></a>
+    } @else if (group().name) {
+      <a class="user_name" [routerLink]="['/', currentLang, 'groups', group().id]" [innerHtml]="group().name"></a>
+    } @else {
+      <i class="user_name disabled">{{ 'VIEWS.MY_TOPICS_TOPICID.LBL_INACCESSIBLE_GROUP' | translate }}</i>
     }
   </div>
   <div class="level">

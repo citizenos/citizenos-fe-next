@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
-import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { take, switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -23,7 +23,6 @@ export interface TopicReportResolveData {
   standalone: true,
   imports: [
     TranslatePipe,
-    TranslateDirective,
     IconComponent,
     ButtonComponent,
     DialogCloseDirective
