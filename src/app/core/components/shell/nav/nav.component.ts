@@ -31,6 +31,9 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
         </a>
       </div>
       <div class="nav_mobile_actions">
+        <button type="button" class="nav_icon_btn mobile_search_btn" (click)="toggleGlobalSearch()" [attr.aria-label]="'COMPONENTS.SEARCH.TITLE' | translate" [attr.aria-expanded]="globalSearch.showSearch()">
+          <cos-icon name="search" [size]="24"></cos-icon>
+        </button>
         <button type="button" class="nav_icon_btn" (click)="uiState.showHelp.update(v => !v)" [attr.aria-label]="'DEFAULT.NAV.LNK_HELP' | translate">
           <div class="icon_wrap">
             <cos-icon name="help" [size]="24"></cos-icon>
@@ -153,7 +156,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
                   <cos-icon name="plus" [size]="24"></cos-icon>
                   <span>{{ 'DEFAULT.NAV.BTN_CREATE' | translate }}</span>
                 </button>
-                <button type="button" class="btn_big_submit tablet_show search_btn" [class.active]="globalSearch.showSearch()" (click)="toggleGlobalSearch()" [attr.aria-expanded]="globalSearch.showSearch()" aria-haspopup="true">
+                <button type="button" class="btn_big_submit tablet_show search_btn" [class.active]="globalSearch.showSearch()" (click)="toggleGlobalSearch()" [attr.aria-expanded]="globalSearch.showSearch()" aria-haspopup="true" [attr.aria-label]="'COMPONENTS.SEARCH.TITLE' | translate">
                   <cos-icon name="search" [size]="24"></cos-icon>
                 </button>
               </div>
@@ -242,7 +245,12 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
 
           @if (!userStore.isAuthenticated()) {
             <div class="big_button_wrap nav_create_wrap">
-              <button type="button" class="btn_big_submit" (click)="doShowLogin()">{{ 'DEFAULT.NAV.BTN_LOGIN' | translate }}</button>
+              <div class="create_search_wrap">
+                <button type="button" class="btn_big_submit login_btn" (click)="doShowLogin()">{{ 'DEFAULT.NAV.BTN_LOGIN' | translate }}</button>
+                <button type="button" class="btn_big_submit tablet_show search_btn" [class.active]="globalSearch.showSearch()" (click)="toggleGlobalSearch()" [attr.aria-expanded]="globalSearch.showSearch()" aria-haspopup="true" [attr.aria-label]="'COMPONENTS.SEARCH.TITLE' | translate">
+                  <cos-icon name="search" [size]="24"></cos-icon>
+                </button>
+              </div>
               <button type="button" class="btn_big_submit_ghost" (click)="doShowRegister()">{{ 'DEFAULT.NAV.BTN_REGISTER' | translate }}</button>
             </div>
             <div class="line_separator"></div>
@@ -414,13 +422,19 @@ export class NavComponent implements OnInit {
   toggleNav() {
     this.showNav.update(v => !v);
     this.showCreateMenu.set(false);
-    if (!this.showNav()) {
+    if (this.showNav()) {
+      this.globalSearch.showSearch.set(false);
+    } else {
       this.showProfileDropdown.set(false);
     }
   }
 
   toggleGlobalSearch() {
-    this.globalSearch.showSearch.update(v => !v);
+    const next = !this.globalSearch.showSearch();
+    this.globalSearch.showSearch.set(next);
+    if (next) {
+      this.closeNav();
+    }
   }
 
   closeNav() {

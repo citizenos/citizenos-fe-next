@@ -106,7 +106,7 @@ type SearchResultMap = Record<string, Record<string, SearchBucket>>;
     .search_overlay {
       position: fixed;
       inset: 0;
-      z-index: 12;
+      z-index: 1002;
       background-color: rgba(44, 59, 71, 0.8);
       cursor: pointer;
     }
@@ -120,7 +120,7 @@ type SearchResultMap = Record<string, Record<string, SearchBucket>>;
       display: flex;
       flex-direction: column;
       background-color: var(--color-background);
-      z-index: 98;
+      z-index: 1003;
       padding: 16px;
       visibility: hidden;
       pointer-events: none;
@@ -196,6 +196,12 @@ type SearchResultMap = Record<string, Record<string, SearchBucket>>;
 
     .search_field::placeholder {
       color: var(--color-text-muted);
+    }
+
+    .search_field:focus,
+    .search_field:focus-visible {
+      outline: none;
+      box-shadow: none;
     }
 
     .clear_search {
@@ -323,7 +329,7 @@ type SearchResultMap = Record<string, Record<string, SearchBucket>>;
         width: 100%;
         right: -100%;
         background-color: var(--color-surfaces);
-        padding: 56px 0 16px;
+        padding: 16px 0;
       }
 
       .search_header,
