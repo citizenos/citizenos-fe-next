@@ -1,147 +1,232 @@
-<div id="modal_group_invite" class="modal_group_invite">
-  <div class="modal_header">
-    <div class="header_text">
-      {{ 'COMPONENTS.GROUP_INVITE_DIALOG.HEADING' | translate }}
+<div class="dialog_wrap">
+  <div id="modal_group_invite" class="dialog">
+    <div class="dialog_header">
+      <div class="header_text">
+        <h4 class="title">{{ 'COMPONENTS.GROUP_INVITE_DIALOG.HEADING' | translate }}</h4>
+        <div class="dialog_close">
+          <button type="button" class="btn_dialog_close icon" dialogClose [attr.aria-label]="'BTN_CLOSE' | translate">
+            <cos-icon name="nav-close"></cos-icon>
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="close_icon" dialogClose>
-      <cos-icon name="close" [size]="24"></cos-icon>
-    </div>
-  </div>
 
-  <div class="modal_content">
-    <div class="tabs_nav">
-      <button type="button" class="tab_button" [class.active]="activeTab() === 'invite'" (click)="activeTab.set('invite')">
+    <div class="dialog_tabs_wrap" role="tablist">
+      <button
+        type="button"
+        class="dialog_tab"
+        role="tab"
+        [class.active]="activeTab() === 'invite'"
+        [attr.aria-selected]="activeTab() === 'invite'"
+        (click)="activeTab.set('invite')"
+      >
         {{ 'COMPONENTS.GROUP_INVITE_DIALOG.TAB_INVITE' | translate }}
       </button>
-      <button type="button" class="tab_button" [class.active]="activeTab() === 'share'" (click)="activeTab.set('share')">
+      <button
+        type="button"
+        class="dialog_tab"
+        role="tab"
+        [class.active]="activeTab() === 'share'"
+        [attr.aria-selected]="activeTab() === 'share'"
+        (click)="activeTab.set('share')"
+      >
         {{ 'COMPONENTS.GROUP_INVITE_DIALOG.TAB_SHARE' | translate }}
       </button>
     </div>
 
-    <div class="tab_content">
-      @if (activeTab() === 'invite') {
-        <div class="invite_tab">
-          <div class="search_section">
-            <cos-typeahead
-              [placeholder]="'COMPONENTS.GROUP_INVITE.PLACEHOLDER_SEARCH' | translate"
-              [(term)]="searchTerm"
-              (search)="onSearch($event)"
-              (select)="addMember($any($event)?.user)"
-              (enterAction)="addEmail($event.text)"
-            >
-              @for (user of searchResults(); track user.id) {
-                <div [typeaheadItem]="{ id: user.id || '', user }" [typeaheadSelect]="{ id: user.id || '', user }" class="user_search_item" role="button" tabindex="0">
-                  <div class="user_info">
-                    <div class="user_name">{{ user.name }}</div>
-                    @if (user.email) {
-                      <div class="user_email">{{ user.email }}</div>
-                    }
-                  </div>
-                </div>
-              }
-            </cos-typeahead>
-          </div>
-
-          <div class="invite_options">
-            <div class="option_item">
-              <label class="label" for="invite_message">{{ 'COMPONENTS.GROUP_INVITE.MESSAGE_DESC' | translate }}</label>
-              <textarea
-                id="invite_message"
-                class="message_area"
-                [ngModel]="inviteMessage()"
-                (ngModelChange)="inviteMessage.set($event)"
-                [placeholder]="'COMPONENTS.GROUP_INVITE.MESSAGE_PLACEHOLDER' | translate"
-                [attr.maxlength]="inviteMessageMaxLength">
-              </textarea>
-              <div class="char_count">
-                {{ inviteMessage().length }}/{{ inviteMessageMaxLength }}
-              </div>
-            </div>
-
-            <div class="option_item">
-              <div class="level_select_header">
-                <div id="all_levels_label" class="label">{{ 'VIEWS.GROUP.ROLE' | translate }}</div>
-                <cos-tooltip
-                  [title]="'VIEWS.GROUP.TOOLTIP_MEMBERS_PERMISSIONS_HEADING' | translate"
-                  [description]="'VIEWS.GROUP.TOOLTIP_MEMBERS_PERMISSIONS_DESCRIPTION' | translate">
-                </cos-tooltip>
-                <cos-dropdown>
-                  <div selection id="all_levels_dropdown">
-                    {{ 'TXT_GROUP_LEVELS_' + selectedLevel().toUpperCase() | translate }}
-                  </div>
-                  <div id="all_levels_options" options role="listbox">
-                    @for (level of LEVELS | keyvalue; track level.key) {
-                      <div class="option" (click)="updateAllLevels(level.value)" (keydown.enter)="updateAllLevels(level.value)" role="option" tabindex="0" aria-selected="{{ selectedLevel() === level.value }}">
-                        {{ 'TXT_GROUP_LEVELS_' + level.value.toUpperCase() | translate }}
+    <div class="dialog_content" [class.no_footer]="activeTab() === 'share'">
+      <div class="content_section">
+        <div class="section_content_wrap">
+          @if (activeTab() === 'invite') {
+            <div class="search_section">
+              <cos-typeahead
+                [placeholder]="'COMPONENTS.GROUP_INVITE.PLACEHOLDER_SEARCH' | translate"
+                [(term)]="searchTerm"
+                (search)="onSearch($event)"
+                (select)="addMember($any($event)?.user)"
+                (enterAction)="addEmail($event.text)"
+              >
+                @if (searchResults().length > 0) {
+                  <div class="search_results">
+                    @for (user of searchResults(); track user.id) {
+                      <div
+                        [typeaheadItem]="{ id: user.id || '', user }"
+                        [typeaheadSelect]="{ id: user.id || '', user }"
+                        class="user_search_item"
+                        role="button"
+                        tabindex="0"
+                      >
+                        <div class="user_avatar">
+                          @if (user.imageUrl) {
+                            <img [src]="user.imageUrl" [alt]="user.name" loading="lazy" />
+                          } @else {
+                            <cos-initials [name]="user.name"></cos-initials>
+                          }
+                        </div>
+                        <div class="user_info">
+                          <div class="user_name">{{ user.name }}</div>
+                          @if (user.email) {
+                            <div class="user_email">{{ user.email }}</div>
+                          }
+                        </div>
                       </div>
                     }
                   </div>
-                </cos-dropdown>
-              </div>
+                }
+              </cos-typeahead>
+            </div>
 
+            @if (invalidEmails().length > 0) {
+              <div class="error_section">
+                <div class="section_header">
+                  <cos-icon name="warning" [size]="16"></cos-icon>
+                  <span>{{ 'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAILS_HEADER' | translate }}</span>
+                </div>
+                <div class="invalid_emails_list">
+                  @for (email of invalidEmails(); track $index; let i = $index) {
+                    <div class="invalid_email_row">
+                      <input
+                        type="text"
+                        [value]="email"
+                        [attr.aria-label]="'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAIL' | translate"
+                        (input)="updateInvalid($any($event.target).value, i)"
+                        (blur)="addCorrectedEmail($any($event.target).value, i)"
+                        (keyup.enter)="addCorrectedEmail($any($event.target).value, i)"
+                      />
+                      @if (isEmailValid(email)) {
+                        <button
+                          type="button"
+                          class="btn_icon_confirm"
+                          (click)="addCorrectedEmail(email, i)"
+                          [attr.aria-label]="'COMPONENTS.GROUP_INVITE_DIALOG.BTN_SAVE' | translate"
+                        >
+                          <cos-icon name="check" [size]="16"></cos-icon>
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="remove_btn"
+                        (click)="removeInvalid(i)"
+                        [attr.aria-label]="'CONTROL.DELETE' | translate"
+                      >
+                        <cos-icon name="nav-close" [size]="16"></cos-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="level_select_header">
+              <div class="level_label_group">
+                <div id="all_levels_label" class="label">{{ 'VIEWS.GROUP.ROLE' | translate }}</div>
+                <cos-tooltip
+                  [title]="'VIEWS.GROUP.TOOLTIP_MEMBERS_PERMISSIONS_HEADING' | translate"
+                  [description]="'VIEWS.GROUP.TOOLTIP_MEMBERS_PERMISSIONS_DESCRIPTION' | translate"
+                >
+                </cos-tooltip>
+              </div>
+              <cos-dropdown>
+                <div selection id="all_levels_dropdown">
+                  {{ 'TXT_GROUP_LEVELS_' + selectedLevel().toUpperCase() | translate }}
+                </div>
+                <div id="all_levels_options" options role="listbox">
+                  @for (level of LEVELS | keyvalue; track level.key) {
+                    <div
+                      class="option"
+                      (click)="updateAllLevels(level.value)"
+                      (keydown.enter)="updateAllLevels(level.value)"
+                      role="option"
+                      tabindex="0"
+                      [attr.aria-selected]="selectedLevel() === level.value"
+                    >
+                      {{ 'TXT_GROUP_LEVELS_' + level.value.toUpperCase() | translate }}
+                    </div>
+                  }
+                </div>
+              </cos-dropdown>
+            </div>
+
+            @if (pendingUsers().length > 0) {
               <div class="members_list">
                 @for (user of pendingUsers(); track user.userId) {
                   <div class="member_row">
                     <span class="member_name">{{ user.name }}</span>
                     <cos-dropdown>
-                      <div selection aria-label="{{ user.name }}">
+                      <div selection [attr.aria-label]="user.name">
                         {{ 'TXT_GROUP_LEVELS_' + user.level.toUpperCase() | translate }}
                       </div>
                       <div [id]="'member_levels_' + user.userId" options role="listbox">
                         @for (level of LEVELS | keyvalue; track level.key) {
-                          <div class="option" (click)="updateLevel(user, level.value)" (keydown.enter)="updateLevel(user, level.value)" role="option" tabindex="0" aria-selected="{{ user.level === level.value }}">
+                          <div
+                            class="option"
+                            (click)="updateLevel(user, level.value)"
+                            (keydown.enter)="updateLevel(user, level.value)"
+                            role="option"
+                            tabindex="0"
+                            [attr.aria-selected]="user.level === level.value"
+                          >
                             {{ 'TXT_GROUP_LEVELS_' + level.value.toUpperCase() | translate }}
                           </div>
                         }
                       </div>
                     </cos-dropdown>
-                    <button type="button" class="btn_icon_close" (click)="removeMember(user)">
-                      <cos-icon name="close" [size]="16"></cos-icon>
+                    <button
+                      type="button"
+                      class="remove_btn"
+                      (click)="removeMember(user)"
+                      [attr.aria-label]="'CONTROL.DELETE' | translate"
+                    >
+                      <cos-icon name="nav-close" [size]="16"></cos-icon>
                     </button>
                   </div>
                 }
               </div>
-            </div>
-          </div>
-          
-          @if (invalidEmails().length > 0) {
-            <div class="error_section">
-              <div class="error_msg">{{ 'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAILS_HEADER' | translate }}</div>
-              <div class="invalid_emails_list">
-                @for (email of invalidEmails(); track $index; let i = $index) {
-                  <div class="invalid_email_row">
-                    <input type="text" [value]="email"
-                      [attr.aria-label]="'COMPONENTS.TOPIC_INVITE_EDITORS.INVALID_EMAIL' | translate"
-                      (input)="updateInvalid($any($event.target).value, i)"
-                      (blur)="addCorrectedEmail($any($event.target).value, i)"
-                      (keyup.enter)="addCorrectedEmail($any($event.target).value, i)" />
-                    @if (isEmailValid(email)) {
-                      <button type="button" class="btn_icon_confirm" (click)="addCorrectedEmail(email, i)" [attr.aria-label]="'COMPONENTS.GROUP_INVITE_DIALOG.BTN_SAVE' | translate">
-                        <cos-icon name="check" [size]="16"></cos-icon>
-                      </button>
-                    }
-                    <button type="button" class="btn_icon_close" (click)="removeInvalid(i)" [attr.aria-label]="'CONTROL.DELETE' | translate">
-                      <cos-icon name="close" [size]="16"></cos-icon>
-                    </button>
-                  </div>
-                }
+            }
+
+            <div class="invite_message_wrap">
+              <label class="label" for="invite_message">{{ 'COMPONENTS.GROUP_INVITE.MESSAGE_DESC' | translate }}</label>
+              <textarea
+                id="invite_message"
+                class="invite_textarea"
+                [ngModel]="inviteMessage()"
+                (ngModelChange)="inviteMessage.set($event)"
+                [placeholder]="'COMPONENTS.GROUP_INVITE.MESSAGE_PLACEHOLDER' | translate"
+                [attr.maxlength]="inviteMessageMaxLength"
+              ></textarea>
+              <div class="char_count">
+                {{ inviteMessage().length }}/{{ inviteMessageMaxLength }}
               </div>
             </div>
-          }
 
-          @if (noUsersSelected()) {
-            <div class="error_msg">{{ 'COMPONENTS.GROUP_INVITE_DIALOG.NO_USERS_SELECTED' | translate }}</div>
+            @if (noUsersSelected()) {
+              <div class="inline_error" role="alert">
+                {{ 'COMPONENTS.GROUP_INVITE_DIALOG.NO_USERS_SELECTED' | translate }}
+              </div>
+            }
+          } @else {
+            <app-group-share [group]="group()"></app-group-share>
           }
-
-          <div class="footer_actions">
-            <cos-button (clicked)="invite()" [isDisabled]="!pendingUsers().length || isSubmitting()">
-              {{ 'COMPONENTS.GROUP_INVITE_DIALOG.BTN_SAVE' | translate }}
-            </cos-button>
-          </div>
         </div>
-      } @else if (activeTab() === 'share') {
-        <app-group-share [group]="group()"></app-group-share>
-      }
+      </div>
     </div>
+
+    @if (activeTab() === 'invite') {
+      <div class="dialog_footer with_buttons">
+        <div></div>
+        <div class="button_row">
+          <cos-button variant="secondary" (clicked)="close()">
+            {{ 'COMPONENTS.GROUP_INVITE_DIALOG.LNK_CANCEL' | translate }}
+          </cos-button>
+          <cos-button
+            variant="primary"
+            (clicked)="invite()"
+            [isDisabled]="(!pendingUsers().length && !searchTerm().trim() && !invalidEmails().length) || isSubmitting()"
+          >
+            {{ 'COMPONENTS.GROUP_INVITE_DIALOG.BTN_SAVE' | translate }}
+          </cos-button>
+        </div>
+      </div>
+    }
   </div>
 </div>
