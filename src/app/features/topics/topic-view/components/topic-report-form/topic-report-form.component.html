@@ -45,8 +45,8 @@
 
     <div class="dialog_footer with_buttons">
       <div class="button_row">
-        <cos-button variant="secondary" (clicked)="close()" translate="COMPONENTS.REPORT_TOPIC.BTN_CANCEL"></cos-button>
-        <cos-button variant="primary" (clicked)="doReport()" [isDisabled]="reportForm().invalid() || isLoading()" translate="COMPONENTS.REPORT_TOPIC.BTN_SUBMIT"></cos-button>
+        <cos-button variant="secondary" (clicked)="close()">{{ 'COMPONENTS.REPORT_TOPIC.BTN_CANCEL' | translate }}</cos-button>
+        <cos-button variant="primary" (clicked)="doReport()" [isDisabled]="reportForm().invalid() || isLoading()">{{ 'COMPONENTS.REPORT_TOPIC.BTN_SUBMIT' | translate }}</cos-button>
       </div>
     </div>
   </div>

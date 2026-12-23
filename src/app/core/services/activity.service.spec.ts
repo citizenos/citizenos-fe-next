@@ -352,4 +352,40 @@ describe('ActivityService', () => {
     expect(navCalls[0]).toEqual([['en', 'topics', 't-1'], { queryParams: { ideaId: 'idea-1' } }]);
     expect(navCalls[1]).toEqual([['en', 'topics', 't-2']]);
   });
+
+  it('routes Invite activities to invite acceptance URL for the invited user and topic/group URL otherwise (#167)', () => {
+    const router = (service as unknown as { router: { navigate: (...args: unknown[]) => unknown } }).router;
+    const userStore = (service as unknown as { userStore: { isAuthenticated: () => boolean; user: () => { id: string } | null } }).userStore;
+    const navCalls: unknown[][] = [];
+    const origNav = router.navigate.bind(router);
+    const origAuth = userStore.isAuthenticated;
+    const origUser = userStore.user;
+    router.navigate = (...args: unknown[]) => {
+      navCalls.push(args);
+      return Promise.resolve(true);
+    };
+    userStore.isAuthenticated = () => true;
+    userStore.user = () => ({ id: 'invitee-1' });
+    try {
+      service.handleActivityRedirect({
+        id: 'a1', updatedAt: '2026-01-01',
+        data: { type: 'Invite', object: { '@type': 'Topic', id: 't-1' }, target: { '@type': 'User', id: 'invitee-1', inviteId: 'inv-1' } }
+      });
+      service.handleActivityRedirect({
+        id: 'a2', updatedAt: '2026-01-01',
+        data: { type: 'Invite', object: { '@type': 'Group', id: 'g-1' }, target: { '@type': 'User', id: 'invitee-1', inviteId: 'inv-2' } }
+      });
+      service.handleActivityRedirect({
+        id: 'a3', updatedAt: '2026-01-01',
+        data: { type: 'Invite', object: { '@type': 'Topic', id: 't-1' }, target: { '@type': 'User', id: 'other-user', inviteId: 'inv-3' } }
+      });
+    } finally {
+      router.navigate = origNav;
+      userStore.isAuthenticated = origAuth;
+      userStore.user = origUser;
+    }
+    expect(navCalls[0]).toEqual([['en', 'topics', 't-1', 'invites', 'users', 'inv-1']]);
+    expect(navCalls[1]).toEqual([['en', 'groups', 'g-1', 'invites', 'users', 'inv-2']]);
+    expect(navCalls[2]).toEqual([['en', 'topics', 't-1']]);
+  });
 });

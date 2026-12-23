@@ -61,8 +61,14 @@ export class TopicNotificationSettingsComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.data.topicId) {
-      this.topicService.get(this.data.topicId).pipe(take(1)).subscribe(topic => {
-        this.topic.set(topic);
+      this.topicService.get(this.data.topicId).pipe(take(1)).subscribe({
+        next: topic => {
+          this.topic.set(topic);
+        },
+        error: () => {
+          this.notificationService.error('MSG_ERROR_50000');
+          this.dialogRef?.close();
+        }
       });
 
       this.topicNotificationService.get(this.data.topicId).pipe(take(1)).subscribe({

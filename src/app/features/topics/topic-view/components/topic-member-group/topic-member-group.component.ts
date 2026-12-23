@@ -1,13 +1,14 @@
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { Component, ChangeDetectionStrategy, input, inject, signal, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 import { take } from 'rxjs';
 
 import { Topic } from '../../../../../core/interfaces/topic';
 import { TopicService } from '../../../../../core/services/topic.service';
 import { TopicMemberGroupService, TopicMemberGroup } from '../../../../../core/services/topic-member-group.service';
+import { NotificationService } from '../../../../../core/services/notification.service';
 import { DialogService } from '../../../../../shared/dialog/dialog.service';
 import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { InitialsComponent } from '../../../../../shared/components/initials/initials.component';
@@ -33,10 +34,17 @@ export class TopicMemberGroupComponent implements OnInit {
   group = input.required<TopicMemberGroup>();
   canUpdate = input<boolean>(false);
   fields = input<string[]>([]);
+  groupChanged = output<void>();
 
   readonly topicService = inject(TopicService);
   private topicMemberGroupService = inject(TopicMemberGroupService);
   private dialogService = inject(DialogService);
+  private notification = inject(NotificationService);
+  private translate = inject(TranslateService);
+
+  get currentLang(): string {
+    return this.translate.currentLang() || 'en';
+  }
 
   readonly groupLevels = Object.values(this.topicService.LEVELS);
 
@@ -47,12 +55,21 @@ export class TopicMemberGroupComponent implements OnInit {
   }
 
   doUpdateMemberGroup(level: string): void {
-    if (level === this.groupLevel()) return;
+    const previousLevel = this.groupLevel();
+    if (level === previousLevel) return;
     this.groupLevel.set(level);
     this.topicMemberGroupService
       .update({ topicId: this.topic().id, groupId: this.group().id, level })
       .pipe(take(1))
-      .subscribe();
+      .subscribe({
+        next: () => {
+          this.groupChanged.emit();
+        },
+        error: () => {
+          this.groupLevel.set(previousLevel);
+          this.notification.error('MSG_ERROR_50000');
+        }
+      });
   }
 
   doDeleteMemberGroup(): void {
@@ -76,7 +93,14 @@ export class TopicMemberGroupComponent implements OnInit {
               groupId: this.group().userId || this.group().id,
             })
             .pipe(take(1))
-            .subscribe();
+            .subscribe({
+              next: () => {
+                this.groupChanged.emit();
+              },
+              error: () => {
+                this.notification.error('MSG_ERROR_50000');
+              }
+            });
         }
       });
   }

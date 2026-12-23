@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
-import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { TopicReportResolveComponent } from './topic-report-resolve.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -45,7 +45,7 @@ describe('TopicReportResolveComponent', () => {
         { provide: TopicReportService, useValue: mockTopicReportService },
         { provide: NotificationService, useValue: mockNotificationService }],
     })
-      .overrideComponent(TopicReportResolveComponent, { set: { imports: [MockIconComponent, MockButtonComponent, TranslatePipe, TranslateDirective] } })
+      .overrideComponent(TopicReportResolveComponent, { set: { imports: [MockIconComponent, MockButtonComponent, TranslatePipe] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(TopicReportResolveComponent);

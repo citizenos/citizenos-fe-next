@@ -83,14 +83,18 @@ export class TopicDiscussionCreateDialogComponent {
       deadline: this.deadline()
     };
 
-    const save$: Observable<Discussion> = t.discussionId
-      ? this.discussionService.update(t.id, t.discussionId, payload)
+    const isUpdate = Boolean(t.discussionId);
+    const wasDraft = Boolean(this.topicService.STATUSES?.draft && t.status === this.topicService.STATUSES.draft);
+
+    const save$: Observable<Discussion> = isUpdate
+      ? this.discussionService.update(t.id, t.discussionId!, payload)
       : this.discussionService.create(t.id, payload);
 
     save$.pipe(
       switchMap((discussion: Discussion) => {
         t.discussionId = discussion.id;
         const needsPatch = Boolean(this.topicService.STATUSES?.inProgress) &&
+          (isUpdate || wasDraft) &&
           t.status !== this.topicService.STATUSES.inProgress;
 
         if (needsPatch) {
@@ -100,6 +104,9 @@ export class TopicDiscussionCreateDialogComponent {
             }),
             map(() => discussion)
           );
+        }
+        if (!isUpdate && !wasDraft && this.topicService.STATUSES?.inProgress) {
+          t.status = this.topicService.STATUSES.inProgress;
         }
         return of(discussion);
       }),
@@ -122,9 +129,13 @@ export class TopicDiscussionCreateDialogComponent {
       },
       error: (err: unknown) => {
         this.isLoading.set(false);
-        const errObj = err as { error?: { status?: { message?: string } } };
-        const msgKey = errObj?.error?.status?.message || 'MSG_ERROR_50000';
-        this.notification.show('error', msgKey);
+        const errObj = err as { error?: { status?: { message?: unknown } } };
+        const serverMsg = errObj?.error?.status?.message;
+        if (typeof serverMsg === 'string' && serverMsg.trim()) {
+          this.notification.showRaw('error', serverMsg);
+        } else {
+          this.notification.error('MSG_ERROR_50000');
+        }
       }
     });
   }

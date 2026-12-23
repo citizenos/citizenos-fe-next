@@ -3,9 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { UpperCasePipe } from '@angular/common';
-import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { TopicReportModerateComponent } from './topic-report-moderate.component';
+import { ButtonComponent } from '../../../../../shared/components/button/button.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
 import { DialogRef } from '../../../../../shared/dialog/dialog-ref';
 import { TopicReportService } from '../../../../../core/services/topic-report.service';
@@ -52,7 +53,7 @@ describe('TopicReportModerateComponent', () => {
         { provide: NotificationService, useValue: mockNotificationService }],
     })
       .overrideComponent(TopicReportModerateComponent, {
-        set: { imports: [ReactiveFormsModule, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, TranslatePipe, TranslateDirective] },
+        set: { imports: [ReactiveFormsModule, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, TranslatePipe] },
       })
       .compileComponents();
 
@@ -107,5 +108,32 @@ describe('TopicReportModerateComponent', () => {
     component.isLoading.set(true);
     component.doModerate();
     expect(mockTopicReportService.moderate).not.toHaveBeenCalled();
+  });
+
+  it('should preserve inner <button> elements when using real ButtonComponent (#212)', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TopicReportModerateComponent],
+      providers: [
+        provideTranslateService(),
+        { provide: DIALOG_DATA, useValue: { topic: MOCK_TOPIC } },
+        { provide: DialogRef, useValue: mockDialogRef },
+        { provide: TopicReportService, useValue: mockTopicReportService },
+        { provide: NotificationService, useValue: mockNotificationService }],
+    })
+      .overrideComponent(TopicReportModerateComponent, {
+        set: { imports: [ReactiveFormsModule, UpperCasePipe, MockIconComponent, ButtonComponent, MockDropdownComponent, TranslatePipe] },
+      })
+      .compileComponents();
+
+    const realFixture = TestBed.createComponent(TopicReportModerateComponent);
+    const realComp = realFixture.componentInstance;
+    realComp.moderateForm.patchValue({ type: 'spam', text: 'real button click reason' });
+    realFixture.detectChanges();
+
+    const buttons = realFixture.nativeElement.querySelectorAll('cos-button button') as NodeListOf<HTMLButtonElement>;
+    expect(buttons.length).toBe(2);
+    buttons[1].click();
+    expect(mockTopicReportService.moderate).toHaveBeenCalledWith('topic-1', 'report-1', { type: 'spam', text: 'real button click reason' });
   });
 });

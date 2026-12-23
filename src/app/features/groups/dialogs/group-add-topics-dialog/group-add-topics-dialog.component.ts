@@ -5,6 +5,7 @@ import { DialogRef } from '../../../../shared/dialog/dialog-ref';
 import { DialogCloseDirective } from '../../../../shared/dialog';
 import { GroupMemberTopicService } from '../../../../core/services/group-member-topic.service';
 import { SearchService } from '../../../../core/services/search.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { TypeaheadComponent, TypeaheadItemDirective, TypeaheadSelectDirective } from '../../../../shared/components/typeahead/typeahead.component';
 import { DropdownComponent } from '../../../../shared/components/dropdown/dropdown.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
@@ -28,6 +29,7 @@ export class GroupAddTopicsDialogComponent {
   private dialogRef = inject(DialogRef);
   private groupMemberTopicService = inject(GroupMemberTopicService);
   private searchService = inject(SearchService);
+  private notification = inject(NotificationService);
   group = this.data.group;
   LEVELS = LEVELS;
 
@@ -73,7 +75,9 @@ export class GroupAddTopicsDialogComponent {
 
     forkJoin(requests).pipe(take(1)).subscribe({
       next: () => this.dialogRef.close(true),
-      error: () => this.dialogRef.close(false),
+      error: () => {
+        this.notification.error('MSG_ERROR_50000');
+      },
     });
   }
 }

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { take, switchMap, catchError, EMPTY, from } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,7 +27,6 @@ export interface TopicReportModerateData {
   imports: [
     UpperCasePipe,
     TranslatePipe,
-    TranslateDirective,
     FormsModule,
     ReactiveFormsModule,
     IconComponent,

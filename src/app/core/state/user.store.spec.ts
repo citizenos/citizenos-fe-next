@@ -118,4 +118,24 @@ describe('UserStore', () => {
     
     await promise;
   });
+
+  it('should clear auth state on logout even when API returns 401 (#85)', async () => {
+    const loginPromise = store.login('u@example.com', 'pw');
+    const loginReq = httpMock.expectOne((r) => r.url.endsWith('/api/auth/login'));
+    loginReq.flush({ data: { id: 'u-1', name: 'Test User' } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const statusReq = httpMock.expectOne((r) => r.url.includes('/api/auth/status'));
+    statusReq.flush({ data: { id: 'u-1', name: 'Test User' } });
+    await loginPromise;
+    expect(store.isAuthenticated()).toBe(true);
+
+    const logoutPromise = store.logout();
+    const logoutReq = httpMock.expectOne((r) => r.url.endsWith('/api/auth/logout'));
+    logoutReq.flush({ status: { code: 40100, message: 'Expired' } }, { status: 401, statusText: 'Unauthorized' });
+    await logoutPromise;
+
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.user()).toBeNull();
+    expect(store.isLoading()).toBe(false);
+  });
 });

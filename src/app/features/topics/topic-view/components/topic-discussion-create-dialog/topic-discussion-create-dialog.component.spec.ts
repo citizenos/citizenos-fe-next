@@ -26,7 +26,7 @@ describe('TopicDiscussionCreateDialogComponent', () => {
   const mockTopicService = {
     reloadTopic: vi.fn(),
     patch: vi.fn().mockReturnValue(of({})),
-    STATUSES: { inProgress: 'inProgress', ideation: 'ideation' }
+    STATUSES: { inProgress: 'inProgress', ideation: 'ideation', draft: 'draft' }
   };
   const mockNotificationService = {
     show: vi.fn(),
@@ -117,7 +117,7 @@ describe('TopicDiscussionCreateDialogComponent', () => {
     expect(mockDialogRef.close).toHaveBeenCalledWith(updatedDiscussion);
   });
 
-  it('should patch topic status to inProgress when saving from ideation status', () => {
+  it('should not redundantly patch topic status when creating discussion from ideation status (#243)', () => {
     const createdDiscussion: Discussion = { id: 'disc-1', question: 'Q?', topicId: 'topic-1' } as unknown as Discussion;
     mockDiscussionService.create.mockReturnValue(of(createdDiscussion));
     component.topic = { ...mockTopic, status: 'ideation' } as unknown as typeof component.topic;
@@ -125,7 +125,7 @@ describe('TopicDiscussionCreateDialogComponent', () => {
     component.save();
 
     expect(mockDiscussionService.create).toHaveBeenCalledWith('topic-1', expect.any(Object));
-    expect(mockTopicService.patch).toHaveBeenCalledWith({ topicId: 'topic-1', status: 'inProgress' });
+    expect(mockTopicService.patch).not.toHaveBeenCalled();
     expect(component.topic.status).toBe('inProgress');
     expect(component.topic.discussionId).toBe('disc-1');
     expect(mockTopicService.reloadTopic).toHaveBeenCalled();
@@ -158,32 +158,44 @@ describe('TopicDiscussionCreateDialogComponent', () => {
     component.question.set('Q?');
     component.save();
 
-    expect(mockNotificationService.show).toHaveBeenCalledWith('error', 'MSG_ERROR_50000');
+    expect(mockNotificationService.error).toHaveBeenCalledWith('MSG_ERROR_50000');
     expect(component.isLoading()).toBe(false);
     expect(mockDialogRef.close).not.toHaveBeenCalled();
   });
 
-  it('should surface API error message key when provided in error response', () => {
+  it('should surface API error message via showRaw when provided in error response', () => {
     mockDiscussionService.create.mockReturnValue(throwError(() => ({
       error: { status: { message: 'MSG_ERROR_CUSTOM_DISCUSSION' } }
     })));
     component.question.set('Q?');
     component.save();
 
-    expect(mockNotificationService.show).toHaveBeenCalledWith('error', 'MSG_ERROR_CUSTOM_DISCUSSION');
+    expect(mockNotificationService.showRaw).toHaveBeenCalledWith('error', 'MSG_ERROR_CUSTOM_DISCUSSION');
     expect(component.isLoading()).toBe(false);
     expect(mockDialogRef.close).not.toHaveBeenCalled();
   });
 
-  it('should handle error when topicService.patch fails: show notification, reset isLoading, keep dialog open', () => {
+  it('should NOT call redundant topicService.patch when creating discussion from ideation (#243)', () => {
     const createdDiscussion: Discussion = { id: 'disc-1', question: 'Q?', topicId: 'topic-1' } as unknown as Discussion;
     mockDiscussionService.create.mockReturnValue(of(createdDiscussion));
-    mockTopicService.patch.mockReturnValue(throwError(() => new Error('Patch error')));
     component.topic = { ...mockTopic, status: 'ideation' } as unknown as typeof component.topic;
     component.question.set('Q?');
     component.save();
 
-    expect(mockNotificationService.show).toHaveBeenCalledWith('error', 'MSG_ERROR_50000');
+    expect(mockTopicService.patch).not.toHaveBeenCalled();
+    expect(component.topic.status).toBe('inProgress');
+    expect(mockDialogRef.close).toHaveBeenCalledWith(createdDiscussion);
+  });
+
+  it('should handle error when topicService.patch fails for draft topic: show notification, reset isLoading, keep dialog open', () => {
+    const createdDiscussion: Discussion = { id: 'disc-1', question: 'Q?', topicId: 'topic-1' } as unknown as Discussion;
+    mockDiscussionService.create.mockReturnValue(of(createdDiscussion));
+    mockTopicService.patch.mockReturnValue(throwError(() => new Error('Patch error')));
+    component.topic = { ...mockTopic, status: 'draft' } as unknown as typeof component.topic;
+    component.question.set('Q?');
+    component.save();
+
+    expect(mockNotificationService.error).toHaveBeenCalledWith('MSG_ERROR_50000');
     expect(component.isLoading()).toBe(false);
     expect(mockDialogRef.close).not.toHaveBeenCalled();
   });

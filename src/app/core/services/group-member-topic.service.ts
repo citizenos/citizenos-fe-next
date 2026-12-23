@@ -45,14 +45,14 @@ export class GroupMemberTopicService {
 
   addTopic(groupId: string, topicId: string, level: string): Observable<unknown> {
     return this.http.post<ApiResponse<unknown>>(
-      this.getAbsoluteUrlApi(`/groups/${groupId}/members/topics`, true),
-      { topicId, level }, { withCredentials: true }
+      this.getAbsoluteUrlApi(`/topics/${topicId}/members/groups`, true),
+      { groupId, topicId, level }, { withCredentials: true }
     ).pipe(map(r => r.data));
   }
 
   removeTopicFromGroup(groupId: string, topicId: string): Observable<unknown> {
     return this.http.delete<ApiResponse<unknown>>(
-      this.getAbsoluteUrlApi(`/groups/${groupId}/members/topics/${topicId}`, true),
+      this.getAbsoluteUrlApi(`/topics/${topicId}/members/groups/${groupId}`, true),
       { withCredentials: true }
     ).pipe(map(r => r.data));
   }

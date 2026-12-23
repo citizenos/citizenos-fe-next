@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
-import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { take, switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -24,7 +24,6 @@ export interface TopicReportReviewData {
   standalone: true,
   imports: [
     TranslatePipe,
-    TranslateDirective,
     FormsModule,
     ReactiveFormsModule,
     IconComponent,

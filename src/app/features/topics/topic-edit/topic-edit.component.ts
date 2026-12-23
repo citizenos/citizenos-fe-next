@@ -671,11 +671,25 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     const topic = this.topic();
     if (topic.id) {
       if (this.dialog.hasOpenDialog?.(TopicInviteDialogComponent)) return;
-      this.dialog.open(TopicInviteDialogComponent, {
-        data: { topic: topic as Topic, allowedLevels: ['edit', 'admin'] }
-      }).afterClosed().subscribe(() => {
-        this.reloadMembers();
-      });
+      const openDialog = (t: Partial<Topic>) => {
+        this.dialog.open(TopicInviteDialogComponent, {
+          data: { topic: t as Topic, allowedLevels: ['edit', 'admin'] }
+        }).afterClosed().subscribe(() => {
+          this.reloadMembers();
+        });
+      };
+      if (this.hasChanges() && topic.title?.trim()) {
+        this.topicService.patch({ ...topic, id: topic.id }).pipe(take(1)).subscribe({
+          next: (patched) => {
+            const updated = { ...topic, ...patched };
+            this.topic.set(updated as Topic);
+            openDialog(updated);
+          },
+          error: () => openDialog(topic)
+        });
+      } else {
+        openDialog(topic);
+      }
     }
   }
 

@@ -14,6 +14,7 @@ export interface GroupInvite {
   level: string;
   createdAt: string;
   inviteId?: string;
+  alreadyHasAccess?: boolean;
 }
 
 export type GroupInvitation = GroupInvite;
@@ -98,7 +99,11 @@ export class GroupInviteUserService {
     return this.http.get<ApiResponse<GroupInvite>>(
       this.getAbsoluteUrlApi(`/groups/${params.groupId}/invites/users/${params.inviteId}`),
       { withCredentials: true }
-    ).pipe(map(res => res.data));
+    ).pipe(map(res => {
+      const data = res.data;
+      data.alreadyHasAccess = res.status.code === 20001;
+      return data;
+    }));
   }
 
   accept(data: { groupId: string; inviteId: string }): Observable<unknown> {

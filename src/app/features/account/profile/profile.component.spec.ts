@@ -233,7 +233,16 @@ describe('ProfileComponent', () => {
     const mockTopic = { topicId: '123', allowNotifications: false };
     component.toggleTopicNotifications(mockTopic, true);
     expect(mockTopic.allowNotifications).toBe(true);
-    expect((mockTopicNotificationService as { update: Mock }).update).toHaveBeenCalledWith('123', { allowNotifications: true });
+    expect((mockTopicNotificationService as { update: Mock }).update).toHaveBeenCalledWith('123', {
+      allowNotifications: true,
+      preferences: expect.objectContaining({
+        Topic: true,
+        Discussion: true,
+        Idea: true,
+        IdeaComment: true,
+        TopicVoteList: true,
+      }),
+    });
     expect((mockTopicNotificationService as { reload: Mock }).reload).toHaveBeenCalled();
   });
 

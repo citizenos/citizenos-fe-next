@@ -42,6 +42,11 @@ export class TopicInvitationComponent implements OnInit {
           const isAuthenticated = this.userStore.isAuthenticated();
           const currentUser = this.userStore.user();
 
+          if (topicInvite['alreadyHasAccess'] && isAuthenticated && topicInvite.user?.id === currentUser?.id) {
+            this.router.navigate(['/', this.currentLang, 'topics', topicId]);
+            return;
+          }
+
           if (hasDirectJoin && topicInvite.user?.id === currentUser?.id && isAuthenticated) {
             this.joinTopic(topicInvite);
             return;

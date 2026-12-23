@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UpperCasePipe } from '@angular/common';
-import { provideTranslateService, TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { TopicAddGroupsDialogComponent } from './topic-add-groups-dialog.component';
 import { DIALOG_DATA } from '../../../../../shared/dialog/dialog-tokens';
@@ -64,7 +64,7 @@ describe('TopicAddGroupsDialogComponent', () => {
         { provide: NotificationService, useValue: mockNotificationService }],
     })
       .overrideComponent(TopicAddGroupsDialogComponent, {
-        set: { imports: [FormsModule, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent, TranslatePipe, TranslateDirective] },
+        set: { imports: [FormsModule, UpperCasePipe, MockIconComponent, MockButtonComponent, MockDropdownComponent, MockTooltipComponent, TranslatePipe] },
       })
       .compileComponents();
 
