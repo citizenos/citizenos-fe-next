@@ -37,6 +37,30 @@ describe('SiteNotificationComponent', () => {
     showIssueNotification: () => true
   };
 
+  it('should clear dismissal flag and hide notification when config disables it (#126)', () => {
+    localStorage.setItem('show-issue-notification', 'true');
+    mockConfigStore.showIssueNotification = () => false;
+    try {
+      fixture.detectChanges();
+      expect(component.showNotification()).toBe(false);
+      expect(localStorage.getItem('show-issue-notification')).toBeNull();
+    } finally {
+      mockConfigStore.showIssueNotification = () => true;
+    }
+  });
+
+  it('should treat string "false" as disabled (#126)', () => {
+    localStorage.setItem('show-issue-notification', 'true');
+    mockConfigStore.showIssueNotification = () => 'false' as unknown as boolean;
+    try {
+      fixture.detectChanges();
+      expect(component.showNotification()).toBe(false);
+      expect(localStorage.getItem('show-issue-notification')).toBeNull();
+    } finally {
+      mockConfigStore.showIssueNotification = () => true;
+    }
+  });
+
   beforeEach(async () => {
     // Clear localStorage before each test
     localStorage.clear();

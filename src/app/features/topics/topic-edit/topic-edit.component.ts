@@ -137,6 +137,9 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     this.invitesResource.reload();
   }
 
+  hasDescriptionOpened = signal(false);
+  private initialRevision: number | null = null;
+
   steps = signal<StepConfig[]>([
     { key: 'info', label: 'VIEWS.TOPIC_CREATE.CREATE_TAB_1', icon: 'edit' as IconName },
     { key: 'settings', label: 'VIEWS.TOPIC_CREATE.CREATE_TAB_2', icon: 'settings' as IconName },
@@ -174,6 +177,8 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
           return;
         }
         this.topic.set(topic);
+        const rev = (topic as Partial<Topic> & { revision?: unknown }).revision;
+        this.initialRevision = (typeof rev === 'number' && Number.isInteger(rev) && rev >= 0) ? rev : null;
         this.updateSteps(topic.status);
 
         if (topic.discussionId) {
@@ -693,14 +698,33 @@ export class TopicEditComponent implements OnInit, PendingChangesComponent {
     }
   }
 
+  onDescriptionOpened() {
+    this.hasDescriptionOpened.set(true);
+  }
+
+  onPadRefreshed(padUrl: string) {
+    this.topic.update(t => ({ ...t, padUrl }));
+  }
+
   hasUnsavedChanges(): boolean {
     return this.hasChanges();
   }
 
-  removeChanges() {
-    const t = this.topic() as Partial<Topic> & { revision?: number };
-    if (t?.id && t?.revision) {
-      this.topicService.revert(t.id, t.revision).pipe(take(1)).subscribe();
+  removeChanges(): Observable<unknown> {
+    const t = this.topic() as Partial<Topic> & { revision?: unknown };
+    const rev = this.initialRevision !== null ? this.initialRevision : t?.revision;
+    if (
+      t?.id &&
+      this.hasDescriptionOpened() &&
+      typeof rev === 'number' &&
+      Number.isInteger(rev) &&
+      rev >= 0
+    ) {
+      return this.topicService.revert(t.id, rev).pipe(
+        take(1),
+        catchError(() => of(null))
+      );
     }
+    return of(null);
   }
 }

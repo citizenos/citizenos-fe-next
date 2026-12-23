@@ -121,6 +121,10 @@ describe('TopicAttachmentsComponent (business logic)', () => {
     });
   });
 
+  it('should read attachment limit from ConfigStore defaulting to 25 (#121)', () => {
+    expect(component.limit).toBe(25);
+  });
+
   it('should open OneDrive and save chosen file on oneDriveSelect', () => {
     const mockOneDrive = {
       open: vi.fn().mockImplementation((options) => {

@@ -247,7 +247,7 @@ export class TopicService {
   }
 
   canReview(topic: Topic): boolean {
-    return !!(topic?.report?.moderatedReasonType);
+    return this.canEdit(topic) && !!(topic?.report?.moderatedReasonType);
   }
 
   canResolve(topic: Topic): boolean {

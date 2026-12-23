@@ -138,4 +138,23 @@ describe('TopicService', () => {
     isAuthenticatedSignal.set(false);
     expect(service.canLeave()).toBe(false);
   });
+
+  it('canReview requires edit permission and moderatedReasonType (#326)', () => {
+    const moderatedEdit = baseTopic({
+      permission: { level: 'edit' },
+      report: { id: 'r1', moderatedReasonType: 'spam' } as unknown as Topic['report']
+    });
+    const moderatedRead = baseTopic({
+      permission: { level: 'read' },
+      report: { id: 'r2', moderatedReasonType: 'spam' } as unknown as Topic['report']
+    });
+    const unmoderatedEdit = baseTopic({
+      permission: { level: 'edit' },
+      report: { id: 'r3' } as unknown as Topic['report']
+    });
+
+    expect(service.canReview(moderatedEdit)).toBe(true);
+    expect(service.canReview(moderatedRead)).toBe(false);
+    expect(service.canReview(unmoderatedEdit)).toBe(false);
+  });
 });

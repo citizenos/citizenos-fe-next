@@ -1,6 +1,7 @@
 /* Global styles */
 @use 'styles/tokens.scss';
 @use 'styles/mixins';
+@use 'styles/topic-content';
 
 :root {
   font-family: var(--font-family-base);

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { EtherpadDirective } from './etherpad.directive';
@@ -7,10 +7,14 @@ import { EtherpadDirective } from './etherpad.directive';
 @Component({
   standalone: true,
   imports: [EtherpadDirective],
-  template: `<iframe [cosEtherpad]="params" width="800" height="600"></iframe>`
+  template: `<iframe [cosEtherpad]="params" (restoreRevision)="onRestore($event)" width="800" height="600"></iframe>`
 })
 class TestHostComponent {
   params = {};
+  restoredRev = signal<number | null>(null);
+  onRestore(rev: number) {
+    this.restoredRev.set(rev);
+  }
 }
 
 describe('EtherpadDirective', () => {
@@ -68,5 +72,27 @@ describe('EtherpadDirective', () => {
     expect(() => {
       window.dispatchEvent(new MessageEvent('message', { origin: etherpadOrigin, data: null }));
     }).not.toThrow();
+  });
+
+  it('should emit restoreRevision on valid ep_restore_revision from etherpad origin (#112)', () => {
+    window.dispatchEvent(new MessageEvent('message', {
+      origin: etherpadOrigin,
+      data: { name: 'ep_restore_revision', data: { rev: 4 } }
+    }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.restoredRev()).toBe(4);
+  });
+
+  it('should ignore ep_restore_revision from untrusted origin or invalid rev (#112)', () => {
+    window.dispatchEvent(new MessageEvent('message', {
+      origin: 'https://evil.example',
+      data: { name: 'ep_restore_revision', data: { rev: 2 } }
+    }));
+    window.dispatchEvent(new MessageEvent('message', {
+      origin: etherpadOrigin,
+      data: { name: 'ep_restore_revision', data: { rev: -1 } }
+    }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.restoredRev()).toBeNull();
   });
 });

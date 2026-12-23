@@ -1,4 +1,5 @@
-import { Component, input, output, signal, effect, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { Component, input, output, signal, computed, effect, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { take, switchMap } from 'rxjs';
 
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../../../shared';
@@ -10,6 +11,10 @@ import { EtherpadDirective } from '../../../../../shared/directives/etherpad.dir
 import { TopicAttachmentsComponent } from '../../../../../shared/components/topic-attachments/topic-attachments.component';
 import { TooltipComponent } from '../../../../../shared/components/tooltip/tooltip.component';
 import { ConfigStore } from '../../../../../core/state/config.store';
+import { TopicService } from '../../../../../core/services/topic.service';
+import { NotificationService } from '../../../../../core/services/notification.service';
+import { DialogService } from '../../../../../shared/dialog';
+import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { isAllowedOriginUrl } from '../../../../../core/utils/url-validation';
 
 @Component({
@@ -31,6 +36,9 @@ import { isAllowedOriginUrl } from '../../../../../core/utils/url-validation';
 export class StepTopicInfoComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private configStore = inject(ConfigStore);
+  private topicService = inject(TopicService, { optional: true });
+  private dialog = inject(DialogService, { optional: true });
+  private notification = inject(NotificationService, { optional: true });
 
   topic = input<Partial<Topic>>({
     title: '',
@@ -42,6 +50,13 @@ export class StepTopicInfoComponent implements OnInit {
   });
   topicUpdate = output<Partial<Topic>>();
   imageFileUpdate = output<File | null>();
+  descriptionOpened = output<void>();
+  padRefreshed = output<string>();
+  restoreRevision = output<number>();
+
+  private _padUrlFetchedAt = 0;
+  private padUrlOverride = signal<string | null>(null);
+  effectivePadUrl = computed(() => this.padUrlOverride() || this.topic().padUrl || '');
 
   titleLimit = 100;
   introLimit = 500;
@@ -64,6 +79,10 @@ export class StepTopicInfoComponent implements OnInit {
   }
 
   private syncBlocksFromTopic(t: Partial<Topic>) {
+    if (t.padUrl && this._padUrlFetchedAt === 0) {
+      this._padUrlFetchedAt = Date.now();
+    }
+    let openedDescription = false;
     this.block.update(b => {
       const updates = { ...b };
       if (t.imageUrl) updates.headerImage = true;
@@ -71,12 +90,16 @@ export class StepTopicInfoComponent implements OnInit {
       if (t.intro) updates.intro = true;
       if (t.description) {
         const hasText = !!t.description.replace(/<[^>]*>/g, '').trim();
-        if (hasText) {
+        if (hasText && !b.description) {
           updates.description = true;
+          openedDescription = true;
         }
       }
       return updates;
     });
+    if (openedDescription) {
+      this.descriptionOpened.emit();
+    }
   }
 
   // Cached so Angular doesn't see a new object on every render and reload the iframe
@@ -84,7 +107,7 @@ export class StepTopicInfoComponent implements OnInit {
   private _cachedSafeUrl!: SafeResourceUrl;
 
   sanitizeURL(): SafeResourceUrl {
-    const padUrl = this.topic().padUrl;
+    const padUrl = this.effectivePadUrl();
     if (
       padUrl &&
       padUrl !== this._cachedPadUrl &&
@@ -100,7 +123,64 @@ export class StepTopicInfoComponent implements OnInit {
   }
 
   toggleBlock(name: keyof ReturnType<typeof this.block>) {
+    const wasOpen = this.block()[name];
     this.block.update(b => ({ ...b, [name]: !b[name] }));
+    if (name === 'description' && !wasOpen) {
+      this.descriptionOpened.emit();
+      const t = this.topic();
+      const padUrl = this.effectivePadUrl();
+      const isStale = !padUrl || Date.now() - this._padUrlFetchedAt > 4 * 60 * 1000;
+      if (t.id && this.topicService && isStale) {
+        this.topicService.get(t.id).pipe(take(1)).subscribe({
+          next: (refreshed) => {
+            if (refreshed?.padUrl) {
+              this._padUrlFetchedAt = Date.now();
+              this._cachedPadUrl = '';
+              this.padUrlOverride.set(refreshed.padUrl);
+              this.padRefreshed.emit(refreshed.padUrl);
+            }
+          }
+        });
+      }
+    }
+  }
+
+  onRestoreRevision(rev: number) {
+    const topicId = this.topic().id;
+    if (!topicId || !Number.isInteger(rev) || rev < 0 || !this.topicService || !this.dialog) {
+      return;
+    }
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        level: 'warn',
+        heading: 'MODALS.TOPIC_RESTORE_REVISION_HEADING',
+        description: 'MODALS.TOPIC_RESTORE_REVISION_DESCRIPTION',
+        confirmBtn: 'MODALS.TOPIC_RESTORE_REVISION_BTN_YES',
+        closeBtn: 'MODALS.TOPIC_RESTORE_REVISION_BTN_NO'
+      }
+    });
+    dialogRef.afterClosed().pipe(take(1)).subscribe((confirmed) => {
+      if (confirmed !== true || !this.topicService) {
+        return;
+      }
+      this.topicService.revert(topicId, rev).pipe(
+        take(1),
+        switchMap(() => this.topicService!.get(topicId).pipe(take(1)))
+      ).subscribe({
+        next: (refreshed) => {
+          this.restoreRevision.emit(rev);
+          if (refreshed?.padUrl) {
+            this._padUrlFetchedAt = Date.now();
+            this._cachedPadUrl = '';
+            this.padUrlOverride.set(refreshed.padUrl);
+            this.padRefreshed.emit(refreshed.padUrl);
+          }
+        },
+        error: () => {
+          this.notification?.error('VIEWS.TOPIC_CREATE.ERROR_SAVE_FAILED');
+        }
+      });
+    });
   }
 
   onUpdate(updates: Partial<Topic>) {

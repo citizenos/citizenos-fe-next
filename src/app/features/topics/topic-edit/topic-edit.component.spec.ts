@@ -262,4 +262,30 @@ describe('TopicEditComponent', () => {
     expect(mockTopicService.readDescription).toHaveBeenCalledWith('topic-1');
     expect(component.currentStep()).toBe('preview');
   });
+
+  it('removeChanges only reverts when description was opened and revision is a non-negative integer (#111)', () => {
+    const revertSpy = vi.fn().mockReturnValue(of({}));
+    (mockTopicService as Record<string, unknown>)['revert'] = revertSpy;
+
+    component.topic.set({ ...mockTopic, id: 'topic-1', revision: 2 } as unknown as Topic);
+    component.removeChanges().subscribe();
+    expect(revertSpy).not.toHaveBeenCalled();
+
+    component.onDescriptionOpened();
+    component.removeChanges().subscribe();
+    expect(revertSpy).toHaveBeenCalledWith('topic-1', 2);
+
+    revertSpy.mockClear();
+    component.topic.set({ ...mockTopic, id: 'topic-1', revision: [] } as unknown as Topic);
+    component.removeChanges().subscribe();
+    expect(revertSpy).not.toHaveBeenCalled();
+  });
+
+  it('onPadRefreshed updates padUrl without marking hasChanges dirty (#316)', () => {
+    component.topic.set({ ...mockTopic, id: 'topic-1', padUrl: 'https://old' } as unknown as Topic);
+    component.hasChanges.set(false);
+    component.onPadRefreshed('https://new');
+    expect(component.topic().padUrl).toBe('https://new');
+    expect(component.hasChanges()).toBe(false);
+  });
 });

@@ -99,4 +99,29 @@ describe('pendingChangesGuard', () => {
       }
     });
   });
+
+  it('should await Observable returned by removeChanges before resolving (#111)', async () => {
+    let completed = false;
+    const mockComponent: PendingChangesComponent = {
+      hasUnsavedChanges: () => true,
+      removeChanges: () => new Observable((subscriber) => {
+        setTimeout(() => {
+          completed = true;
+          subscriber.next(null);
+          subscriber.complete();
+        }, 10);
+      })
+    };
+
+    const result = runInInjectionContext(injector, () => pendingChangesGuard(
+      mockComponent,
+      {} as ActivatedRouteSnapshot,
+      {} as RouterStateSnapshot,
+      {} as RouterStateSnapshot
+    )) as Observable<boolean>;
+
+    const allowed = await new Promise<boolean>((resolve) => result.subscribe(resolve));
+    expect(allowed).toBe(true);
+    expect(completed).toBe(true);
+  });
 });

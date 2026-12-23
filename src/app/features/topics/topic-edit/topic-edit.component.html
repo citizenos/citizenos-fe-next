@@ -26,6 +26,8 @@
         [topic]="topic() | any"
         (topicUpdate)="onTopicUpdate($any($event))"
         (imageFileUpdate)="onImageFileUpdate($any($event))"
+        (descriptionOpened)="onDescriptionOpened()"
+        (padRefreshed)="onPadRefreshed($event)"
       ></cos-step-topic-info>
     }
     @case ('settings') {
