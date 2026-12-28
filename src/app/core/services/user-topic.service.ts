@@ -32,7 +32,9 @@ export class UserTopicService extends ItemsListService<UserTopicParams, Topic> {
   override getItems(params: UserTopicParams): Observable<{ rows: Topic[]; countTotal: number }> {
     let httpParams = new HttpParams()
       .set('limit', String(params.limit))
-      .set('offset', String(params.offset ?? 0));
+      .set('offset', String(params.offset ?? 0))
+      .append('include', 'vote')
+      .append('include', 'event');
 
     if (params.statuses?.length) httpParams = httpParams.set('statuses', params.statuses.join(','));
     if (params.categories?.length) httpParams = httpParams.set('categories', params.categories.join(','));

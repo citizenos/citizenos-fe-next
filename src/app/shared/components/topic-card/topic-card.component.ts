@@ -63,27 +63,27 @@ import { withImageCacheBust } from '../../../core/utils/image-url';
             @switch (topic().status) {
               @case ('draft') {
                 <cos-icon name="status-draft" [size]="16"></cos-icon>
-                <div class="bold" [translate]="'COMPONENTS.TOPICBOX.HEADER_DRAFT'" [translateParams]="{value: topic().comments?.count || 0}"></div>
+                <div class="bold">{{ 'COMPONENTS.TOPICBOX.HEADER_DRAFT' | translate }}</div>
               }
               @case ('inProgress') {
                 <cos-icon name="status-in-progress" [size]="16"></cos-icon>
-                <div class="bold" [translate]="'COMPONENTS.TOPICBOX.HEADER_DISCUSSION'" [translateParams]="{value: topic().comments?.count || 0}"></div>
+                <div class="bold">{{ 'COMPONENTS.TOPICBOX.HEADER_DISCUSSION' | translate: { value: commentsCount() } }}</div>
               }
               @case ('voting') {
                 <cos-icon name="status-voting" [size]="16"></cos-icon>
-                <div class="bold" [translate]="'COMPONENTS.TOPICBOX.HEADER_VOTING'" [translateParams]="{target: topic().members.users.count || 0, value: topic().vote?.votersCount || 0}"></div>
+                <div class="bold">{{ 'COMPONENTS.TOPICBOX.HEADER_VOTING' | translate: { target: membersCount(), value: votersCount() } }}</div>
               }
               @case ('followUp') {
                 <cos-icon name="status-follow-up-inverted" [size]="16"></cos-icon>
-                <div class="bold" translate="COMPONENTS.TOPICBOX.HEADER_FOLLOW_UP" [translateParams]="{value: 0}"></div>
+                <div class="bold">{{ 'COMPONENTS.TOPICBOX.HEADER_FOLLOW_UP' | translate: { value: eventsCount() } }}</div>
               }
               @case ('ideation') {
                 <cos-icon name="status-voting" [size]="16"></cos-icon>
-                <div class="bold" translate="COMPONENTS.TOPICBOX.HEADER_IDEATION" [translateParams]="{value: 0}"></div>
+                <div class="bold">{{ 'COMPONENTS.TOPICBOX.HEADER_IDEATION' | translate: { value: ideasCount() } }}</div>
               }
               @case ('closed') {
                 <cos-icon name="status-voting" [size]="16"></cos-icon>
-                <div class="bold" translate="COMPONENTS.TOPICBOX.HEADER_CLOSED"></div>
+                <div class="bold">{{ 'COMPONENTS.TOPICBOX.HEADER_CLOSED' | translate }}</div>
               }
             }
           </div>
@@ -139,7 +139,7 @@ import { withImageCacheBust } from '../../../core/utils/image-url';
         <div class="data_wrap">
           <div class="participants_count">
             <cos-icon name="users-filled" [size]="16"></cos-icon>
-            <span>{{ topic().members.users.count || 0 }}</span>
+            <span>{{ membersCount() }}</span>
           </div>
           <div class="last_edit">
             <cos-icon name="status-last-edit" [size]="16"></cos-icon>
@@ -433,6 +433,12 @@ export class TopicCardComponent {
 
   topicImageUrl = computed(() => withImageCacheBust(this.topic().imageUrl, this.topic().updatedAt));
 
+  commentsCount = computed(() => Number(this.topic().comments?.count) || 0);
+  votersCount = computed(() => Number(this.topic().vote?.votersCount) || 0);
+  membersCount = computed(() => Number(this.topic().members?.users?.count) || 0);
+  eventsCount = computed(() => Number(this.topic().events?.count) || 0);
+  ideasCount = computed(() => Number(this.topic().ideation?.ideas?.count) || 0);
+
   topicLink = computed(() => {
     const t = this.topic();
     const lang = (this.translate.currentLang() || 'en');
@@ -441,8 +447,10 @@ export class TopicCardComponent {
 
   progressWidth = computed(() => {
     const t = this.topic();
-    if (t.status === 'voting' && t.vote && t.members?.users?.count) {
-      return Math.floor(((t.vote.votersCount || 0) / t.members.users.count) * 100);
+    if (t.status === 'voting') {
+      const members = this.membersCount();
+      if (!members) return 0;
+      return Math.min(100, Math.floor((this.votersCount() / members) * 100));
     }
     return 100;
   });
