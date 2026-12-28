@@ -33,7 +33,9 @@ export class PublicTopicService extends ItemsListService<PublicTopicParams, Topi
   override getItems(params: PublicTopicParams): Observable<{ rows: Topic[]; countTotal: number }> {
     let httpParams = new HttpParams()
       .set('limit', String(params.limit))
-      .set('offset', String(params.offset ?? 0));
+      .set('offset', String(params.offset ?? 0))
+      .append('include', 'vote')
+      .append('include', 'event');
 
     if (params.statuses?.length) httpParams = httpParams.set('statuses', params.statuses.join(','));
     if (params.categories?.length) httpParams = httpParams.set('categories', params.categories.join(','));
@@ -52,9 +54,13 @@ export class PublicTopicService extends ItemsListService<PublicTopicParams, Topi
   }
 
   getPreview(limit: number): Observable<Topic[]> {
+    const params = new HttpParams()
+      .set('limit', String(limit))
+      .append('include', 'vote')
+      .append('include', 'event');
     return this.http.get<ApiResponse<{ rows: Topic[] }>>(
       this.getAbsoluteUrlApi('/topics'),
-      { withCredentials: true, params: { limit } }
+      { withCredentials: true, params }
     ).pipe(map(res => res.data?.rows ?? []));
   }
 }

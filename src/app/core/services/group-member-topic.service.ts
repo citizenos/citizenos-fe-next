@@ -38,6 +38,9 @@ export class GroupMemberTopicService {
         }
       }
     });
+    if (params['include'] == null) {
+      httpParams = httpParams.append('include', 'vote').append('include', 'event');
+    }
 
     return this.http.get<ApiResponse<{ rows: Topic[]; count: number }>>(url, { withCredentials: true, params: httpParams })
       .pipe(map(res => ({ rows: res.data?.rows ?? [], count: res.data?.count ?? 0 })));

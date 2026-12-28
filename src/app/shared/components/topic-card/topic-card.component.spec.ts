@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { TopicCardComponent } from './topic-card.component';
 import { Topic } from '../../../core/interfaces/topic';
 
@@ -46,6 +46,21 @@ describe('TopicCardComponent', () => {
       imports: [TopicCardComponent],
       providers: [provideTranslateService(), provideRouter([])],
     }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      COMPONENTS: {
+        TOPICBOX: {
+          HEADER_DRAFT: 'Draft',
+          HEADER_DISCUSSION: 'Arguments: {{value}}',
+          HEADER_VOTING: '{{value}} of {{target}} votes',
+          HEADER_FOLLOW_UP: '{{value}} updates',
+          HEADER_IDEATION: '{{value}} ideas gathered',
+          HEADER_CLOSED: 'Closed topic',
+        },
+      },
+    });
+    translate.use('en');
 
     fixture = TestBed.createComponent(TopicCardComponent);
     component = fixture.componentInstance;
@@ -164,5 +179,96 @@ describe('TopicCardComponent', () => {
     //returns the key when no translations loaded
     const title = fixture.nativeElement.querySelector('.topic_title');
     expect(title).toBeTruthy();
+  });
+
+  it('should render phase counters for all statuses including string counts and 0 fallbacks', () => {
+    const headerText = () =>
+      (fixture.nativeElement.querySelector('.topic_header .bold')?.textContent || '').trim();
+
+    componentRef.setInput('topic', { ...BASE_TOPIC, status: 'draft' });
+    fixture.detectChanges();
+    expect(headerText()).toBe('Draft');
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'inProgress',
+      comments: { count: 7 },
+    });
+    fixture.detectChanges();
+    expect(headerText()).toBe('Arguments: 7');
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'inProgress',
+      comments: { count: '4' as unknown as number },
+    });
+    fixture.detectChanges();
+    expect(headerText()).toBe('Arguments: 4');
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'ideation',
+      ideation: { id: 'i1', ideas: { count: 9 } },
+    });
+    fixture.detectChanges();
+    expect(headerText()).toBe('9 ideas gathered');
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'ideation',
+      ideation: null,
+    });
+    fixture.detectChanges();
+    expect(headerText()).toBe('0 ideas gathered');
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'voting',
+      vote: { id: 'v1', votersCount: 3 },
+      members: { users: { count: 10 }, groups: { count: 0 } },
+    });
+    fixture.detectChanges();
+    expect(headerText()).toBe('3 of 10 votes');
+    expect(component.progressWidth()).toBe(30);
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'followUp',
+      events: { count: 5 },
+    });
+    fixture.detectChanges();
+    expect(headerText()).toBe('5 updates');
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'followUp',
+      events: null,
+    });
+    fixture.detectChanges();
+    expect(headerText()).toBe('0 updates');
+
+    componentRef.setInput('topic', { ...BASE_TOPIC, status: 'closed' });
+    fixture.detectChanges();
+    expect(headerText()).toBe('Closed topic');
+  });
+
+  it('progressWidth clamps voting progress at 100 and returns 0 when members count is 0', () => {
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'voting',
+      vote: { id: 'v1', votersCount: 15 },
+      members: { users: { count: 10 }, groups: { count: 0 } },
+    });
+    fixture.detectChanges();
+    expect(component.progressWidth()).toBe(100);
+
+    componentRef.setInput('topic', {
+      ...BASE_TOPIC,
+      status: 'voting',
+      vote: { id: 'v1', votersCount: 2 },
+      members: { users: { count: 0 }, groups: { count: 0 } },
+    });
+    fixture.detectChanges();
+    expect(component.progressWidth()).toBe(0);
   });
 });

@@ -79,6 +79,8 @@ export interface Topic {
   voteId: string | null;
   vote?: TopicVote;
   ideationId?: string | null;
+  ideation?: { id?: string | null; ideas?: { count: number } } | null;
+  events?: { count: number } | null;
   discussionId: string | null;
   comments: { count: number } | null;
   padUrl: string | null;
