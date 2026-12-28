@@ -110,14 +110,16 @@ describe('NavComponent', () => {
     expect(component.showCreateMenu()).toBe(false);
   });
 
-  it('should render mobile top-bar and sidebar search buttons when logged out', () => {
+  it('should render mobile top-bar search button and only Login/Register in sidebar when logged out', () => {
     userStoreMock.isAuthenticated.set(false);
     fixture.detectChanges();
 
     const mobileSearchBtn = fixture.nativeElement.querySelector('.nav_mobile_actions .mobile_search_btn');
     const sidebarSearchBtn = fixture.nativeElement.querySelector('.nav_create_wrap .search_btn');
+    const sidebarButtons = fixture.nativeElement.querySelectorAll('.nav_create_wrap button');
     expect(mobileSearchBtn).not.toBeNull();
-    expect(sidebarSearchBtn).not.toBeNull();
+    expect(sidebarSearchBtn).toBeNull();
+    expect(sidebarButtons.length).toBe(2);
   });
 
   it('logout() should call userStore.logout and close nav', async () => {

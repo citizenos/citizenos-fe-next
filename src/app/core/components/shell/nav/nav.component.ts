@@ -245,12 +245,7 @@ import { ActivitiesButtonComponent } from '../../../../shared/components/activit
 
           @if (!userStore.isAuthenticated()) {
             <div class="big_button_wrap nav_create_wrap">
-              <div class="create_search_wrap">
-                <button type="button" class="btn_big_submit login_btn" (click)="doShowLogin()">{{ 'DEFAULT.NAV.BTN_LOGIN' | translate }}</button>
-                <button type="button" class="btn_big_submit tablet_show search_btn" [class.active]="globalSearch.showSearch()" (click)="toggleGlobalSearch()" [attr.aria-expanded]="globalSearch.showSearch()" aria-haspopup="true" [attr.aria-label]="'COMPONENTS.SEARCH.TITLE' | translate">
-                  <cos-icon name="search" [size]="24"></cos-icon>
-                </button>
-              </div>
+              <button type="button" class="btn_big_submit" (click)="doShowLogin()">{{ 'DEFAULT.NAV.BTN_LOGIN' | translate }}</button>
               <button type="button" class="btn_big_submit_ghost" (click)="doShowRegister()">{{ 'DEFAULT.NAV.BTN_REGISTER' | translate }}</button>
             </div>
             <div class="line_separator"></div>
