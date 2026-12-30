@@ -186,4 +186,19 @@ describe('GroupCardComponent', () => {
     fixture.detectChanges();
     expect(component.latestTopic()).toEqual({ id: 't1', title: 'Latest' });
   });
+
+  it('prevents shrinking .group below fixed width in flex containers even with short names', () => {
+    componentRef.setInput('mode', 'member');
+    componentRef.setInput('group', { ...BASE_GROUP, name: 'A' });
+    fixture.detectChanges();
+
+    const groupEl = fixture.nativeElement.querySelector('.group') as HTMLElement;
+    expect(groupEl).toBeTruthy();
+    expect(groupEl.classList.contains('member')).toBe(true);
+
+    const styles = Array.from(document.querySelectorAll('style'))
+      .map((s) => s.textContent || '')
+      .join('\n');
+    expect(styles).toMatch(/\.group[^{]*\{[^}]*flex-shrink:\s*0/);
+  });
 });

@@ -301,4 +301,138 @@ describe('GroupDetailComponent template', () => {
     expect(infoArea?.classList.contains('open')).toBe(false);
     expect(collapse?.classList.contains('open')).toBe(false);
   });
+
+  it('expands via #view_more, updates aria attributes, animates descriptionMaxHeight, and unlocks on transitionend', () => {
+    vi.useFakeTimers();
+    const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => {
+      return setTimeout(() => cb(performance.now()), 0) as unknown as number;
+    });
+    const fixture = TestBed.createComponent(GroupDetailComponent);
+    fixture.componentInstance.group.set(mockGroup);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const descEl = el.querySelector('#group_description') as HTMLElement;
+    const viewMoreBtn = el.querySelector('#view_more') as HTMLButtonElement;
+    const collapse = el.querySelector('.extra-info-collapse') as HTMLElement;
+    Object.defineProperty(descEl, 'scrollHeight', { configurable: true, value: 240 });
+    Object.defineProperty(descEl, 'offsetHeight', { configurable: true, value: 60 });
+    descEl.getBoundingClientRect = () => ({ height: 60 } as DOMRect);
+
+    try {
+      expect(viewMoreBtn.getAttribute('aria-expanded')).toBe('false');
+      expect(collapse.getAttribute('aria-hidden')).toBe('true');
+
+      viewMoreBtn.click();
+      fixture.detectChanges();
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.moreInfo()).toBe(true);
+      expect(collapse.classList.contains('open')).toBe(true);
+      expect(collapse.getAttribute('aria-hidden')).toBe('false');
+      expect(fixture.componentInstance.descriptionMaxHeight()).toBe('240px');
+
+      fixture.componentInstance.onDescriptionTransitionEnd({
+        target: descEl,
+        propertyName: 'max-height',
+      } as unknown as TransitionEvent);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.descriptionMaxHeight()).toBeNull();
+    } finally {
+      rafSpy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('collapses via #close_info and clears inline descriptionMaxHeight after animation frame', () => {
+    vi.useFakeTimers();
+    const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => {
+      return setTimeout(() => cb(performance.now()), 0) as unknown as number;
+    });
+    const fixture = TestBed.createComponent(GroupDetailComponent);
+    fixture.componentInstance.group.set(mockGroup);
+    fixture.componentInstance.moreInfo.set(true);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const descEl = el.querySelector('#group_description') as HTMLElement;
+    const closeBtn = el.querySelector('#close_info') as HTMLButtonElement;
+    const collapse = el.querySelector('.extra-info-collapse') as HTMLElement;
+    Object.defineProperty(descEl, 'scrollHeight', { configurable: true, value: 240 });
+    descEl.getBoundingClientRect = () => ({ height: 240 } as DOMRect);
+
+    try {
+      closeBtn.click();
+      expect(fixture.componentInstance.moreInfo()).toBe(false);
+      expect(fixture.componentInstance.descriptionMaxHeight()).toBe('240px');
+
+      fixture.detectChanges();
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+
+      expect(collapse.classList.contains('open')).toBe(false);
+      expect(collapse.getAttribute('aria-hidden')).toBe('true');
+      expect(fixture.componentInstance.descriptionMaxHeight()).toBeNull();
+    } finally {
+      rafSpy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('toggles moreInfo immediately without inline descriptionMaxHeight when prefers-reduced-motion is enabled', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      media: '(prefers-reduced-motion: reduce)',
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    });
+    const fixture = TestBed.createComponent(GroupDetailComponent);
+    fixture.componentInstance.group.set(mockGroup);
+    fixture.detectChanges();
+
+    try {
+      fixture.componentInstance.toggleMoreInfo(true);
+      expect(fixture.componentInstance.moreInfo()).toBe(true);
+      expect(fixture.componentInstance.descriptionMaxHeight()).toBeNull();
+
+      fixture.componentInstance.toggleMoreInfo(false);
+      expect(fixture.componentInstance.moreInfo()).toBe(false);
+      expect(fixture.componentInstance.descriptionMaxHeight()).toBeNull();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('renders consistent 16px icons and status colors in #info_items_wrap', () => {
+    const fixture = TestBed.createComponent(GroupDetailComponent);
+    fixture.componentInstance.group.set(mockGroup);
+    fixture.detectChanges();
+
+    const icons = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('#info_items_wrap .info_item cos-icon')
+    );
+    expect(icons.length).toBe(6);
+
+    const expected: { name: string; color: string | null }[] = [
+      { name: 'users-filled', color: null },
+      { name: 'topic', color: null },
+      { name: 'status-in-progress', color: '#1168A8' },
+      { name: 'status-ideation', color: '#E4B722' },
+      { name: 'status-voting', color: '#5AB467' },
+      { name: 'status-follow-up', color: '#DA7AB1' },
+    ];
+
+    expected.forEach((spec, idx) => {
+      const icon = icons[idx] as HTMLElement & { size?: number };
+      expect(icon.getAttribute('name')).toBe(spec.name);
+      expect(icon.getAttribute('color')).toBe(spec.color);
+      expect(icon.size).toBe(16);
+    });
+  });
 });
