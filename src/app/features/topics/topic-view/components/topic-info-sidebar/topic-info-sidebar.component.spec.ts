@@ -309,4 +309,44 @@ describe('TopicInfoSidebarComponent', () => {
     expect(el.textContent).toContain('Test Group');
     expect(el.textContent).toContain('TXT_TOPIC_CATEGORY_ENVIRONMENT');
   });
+
+  it('should keep collapsible sections collapsed initially with matching aria attributes', () => {
+    const sections = fixture.nativeElement.querySelectorAll('.info_items_wrap.info_collapsible');
+    expect(sections.length).toBe(3);
+
+    sections.forEach((section: Element) => {
+      const trigger = section.querySelector('.info_title') as HTMLElement;
+      const icon = trigger.querySelector('.icon') as HTMLElement;
+      const collapse = section.querySelector('.info_items_collapse') as HTMLElement;
+
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(icon.classList.contains('open')).toBe(false);
+      expect(collapse.classList.contains('open')).toBe(false);
+      expect(collapse.getAttribute('aria-hidden')).toBe('true');
+    });
+  });
+
+  it('should toggle open state, chevron icon class, and aria attributes on click and Space key', () => {
+    const sections = Array.from(fixture.nativeElement.querySelectorAll('.info_items_wrap.info_collapsible')) as HTMLElement[];
+
+    sections.forEach((section) => {
+      const trigger = section.querySelector('.info_title') as HTMLElement;
+      const icon = trigger.querySelector('.icon') as HTMLElement;
+      const collapse = section.querySelector('.info_items_collapse') as HTMLElement;
+
+      trigger.click();
+      fixture.detectChanges();
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      expect(icon.classList.contains('open')).toBe(true);
+      expect(collapse.classList.contains('open')).toBe(true);
+      expect(collapse.getAttribute('aria-hidden')).toBe('false');
+
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', cancelable: true }));
+      fixture.detectChanges();
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(icon.classList.contains('open')).toBe(false);
+      expect(collapse.classList.contains('open')).toBe(false);
+      expect(collapse.getAttribute('aria-hidden')).toBe('true');
+    });
+  });
 });
