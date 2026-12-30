@@ -28,6 +28,13 @@
             "stylePreprocessorOptions": {
               "includePaths": ["src/styles"]
             },
+            "allowedCommonJsDependencies": [
+              "easymde",
+              "codemirror",
+              "codemirror-spell-checker",
+              "marked",
+              "qrcode"
+            ],
             "assets": [
               {
                 "glob": "**/*",
@@ -61,7 +68,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "750kB",
                   "maximumError": "1.5MB"
                 },
                 {
