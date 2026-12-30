@@ -13,7 +13,7 @@
     </div>
   }
 
-  <div id="topic_text_wrap" #topicText [class.read_more_open]="readMore()">
+  <div id="topic_text_wrap" #topicText [class.read_more_open]="readMore()" [style.max-height]="maxHeight()" (transitionend)="onTransitionEnd($event)">
     <div class="topic_title" [ngClass]="{ tablet_tab_open: !!tabTablet() }">
       <h1 class="main_heading" [innerHTML]="topic().title"></h1>
     </div>
@@ -29,11 +29,10 @@
     @if (readMoreButton() && !tabTablet()) {
       <div class="button_wrap" [ngClass]="{ open: readMore() }">
         <button type="button" class="btn_medium_secondary" (click)="toggleReadMore()" [attr.aria-expanded]="readMore()">
+          <cos-icon class="read_more_chevron" [class.rotated]="readMore()" name="chevron-down" [size]="24" color="#1168A8"></cos-icon>
           @if (!readMore()) {
-            <cos-icon name="chevron-down" [size]="24" color="#1168A8"></cos-icon>
             <span translate="VIEWS.TOPICS_TOPICID.BTN_READ_MORE"></span>
           } @else {
-            <cos-icon name="chevron-up" [size]="24" color="#1168A8"></cos-icon>
             <span translate="VIEWS.TOPICS_TOPICID.BTN_READ_LESS"></span>
           }
         </button>

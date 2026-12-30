@@ -150,68 +150,80 @@
   </div>
 
   <!-- Attachments -->
-  <div class="info_items_wrap">
+  <div class="info_items_wrap info_collapsible">
     <div class="info_title" (click)="showAttachments.set(!showAttachments())"
-      (keydown.enter)="showAttachments.set(!showAttachments())" tabindex="0" role="button">
+      (keydown.enter)="showAttachments.set(!showAttachments())"
+      (keydown.space)="$event.preventDefault(); showAttachments.set(!showAttachments())"
+      [attr.aria-expanded]="showAttachments()" tabindex="0" role="button">
       <div>
         <span>{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_TITLE_ATTACHMENTS' | translate }}</span>
         <span> ({{ attachments().length }})</span>
       </div>
-      <span class="icon">
-        <cos-icon [name]="showAttachments() ? 'chevron-up' : 'chevron-down'" size="24"></cos-icon>
+      <span class="icon" [class.open]="showAttachments()">
+        <cos-icon name="chevron-down" size="24"></cos-icon>
       </span>
     </div>
-    <div class="info_items" [class.closed]="!showAttachments()">
-      @for (attachment of attachments(); track attachment.id) {
-      <button type="button" class="info_item btn_link" (click)="onDownloadAttachment($event, attachment)">
-        <cos-icon name="download" size="14"></cos-icon>
-        {{ attachment.name }}
-      </button>
-      } @empty {
-      <div class="info_item">{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_NO_ATTACHMENTS' | translate }}</div>
-      }
+    <div class="info_items_collapse" [class.open]="showAttachments()" [attr.aria-hidden]="!showAttachments()">
+      <div class="info_items" [class.closed]="!showAttachments()">
+        @for (attachment of attachments(); track attachment.id) {
+        <button type="button" class="info_item btn_link" (click)="onDownloadAttachment($event, attachment)">
+          <cos-icon name="download" size="14"></cos-icon>
+          {{ attachment.name }}
+        </button>
+        } @empty {
+        <div class="info_item">{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_NO_ATTACHMENTS' | translate }}</div>
+        }
+      </div>
     </div>
   </div>
 
   <!-- Groups -->
-  <div class="info_items_wrap">
-    <div class="info_title" (click)="showGroups.set(!showGroups())" (keydown.enter)="showGroups.set(!showGroups())"
-      tabindex="0" role="button">
+  <div class="info_items_wrap info_collapsible">
+    <div class="info_title" (click)="showGroups.set(!showGroups())"
+      (keydown.enter)="showGroups.set(!showGroups())"
+      (keydown.space)="$event.preventDefault(); showGroups.set(!showGroups())"
+      [attr.aria-expanded]="showGroups()" tabindex="0" role="button">
       <span>{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_TITLE_GROUPS' | translate }}</span>
-      <span class="icon">
-        <cos-icon [name]="showGroups() ? 'chevron-up' : 'chevron-down'" size="24"></cos-icon>
+      <span class="icon" [class.open]="showGroups()">
+        <cos-icon name="chevron-down" size="24"></cos-icon>
       </span>
     </div>
-    <div class="info_items" [class.closed]="!showGroups()">
-      @for (group of groups(); track group.id) {
-      <a class="info_item" [routerLink]="['/', lang(), 'groups', group.id]">
-        <cos-icon name="groups" size="14"></cos-icon>
-        {{ group.name }}
-      </a>
-      } @empty {
-      <div class="info_item">{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_NO_GROUPS' | translate }}</div>
-      }
+    <div class="info_items_collapse" [class.open]="showGroups()" [attr.aria-hidden]="!showGroups()">
+      <div class="info_items" [class.closed]="!showGroups()">
+        @for (group of groups(); track group.id) {
+        <a class="info_item" [routerLink]="['/', lang(), 'groups', group.id]">
+          <cos-icon name="groups" size="14"></cos-icon>
+          {{ group.name }}
+        </a>
+        } @empty {
+        <div class="info_item">{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_NO_GROUPS' | translate }}</div>
+        }
+      </div>
     </div>
   </div>
 
   <!-- Categories -->
-  <div class="info_items_wrap">
+  <div class="info_items_wrap info_collapsible">
     <div class="info_title" (click)="showCategories.set(!showCategories())"
-      (keydown.enter)="showCategories.set(!showCategories())" tabindex="0" role="button">
+      (keydown.enter)="showCategories.set(!showCategories())"
+      (keydown.space)="$event.preventDefault(); showCategories.set(!showCategories())"
+      [attr.aria-expanded]="showCategories()" tabindex="0" role="button">
       <span>{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_TITLE_CATEGORIES' | translate }}</span>
-      <span class="icon">
-        <cos-icon [name]="showCategories() ? 'chevron-up' : 'chevron-down'" size="24"></cos-icon>
+      <span class="icon" [class.open]="showCategories()">
+        <cos-icon name="chevron-down" size="24"></cos-icon>
       </span>
     </div>
-    <div class="info_items" [class.closed]="!showCategories()">
-      @for (category of topic().categories || []; track category) {
-      <div class="info_item">
-        {{ ('TXT_TOPIC_CATEGORY_' + category.toUpperCase()) | translate : { default: category } }}
+    <div class="info_items_collapse" [class.open]="showCategories()" [attr.aria-hidden]="!showCategories()">
+      <div class="info_items" [class.closed]="!showCategories()">
+        @for (category of topic().categories || []; track category) {
+        <div class="info_item">
+          {{ ('TXT_TOPIC_CATEGORY_' + category.toUpperCase()) | translate : { default: category } }}
+        </div>
+        }
+        @empty {
+        <span class="info_item">{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_NO_CATEGORIES' | translate }}</span>
+        }
       </div>
-      }
-      @empty {
-      <span class="info_item">{{ 'VIEWS.TOPICS_TOPICID.SECTION_INFO_NO_CATEGORIES' | translate }}</span>
-      }
     </div>
   </div>
 </div>
