@@ -1,6 +1,12 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  ElementRef,
+  Injector,
+  OnDestroy,
+  ViewChild,
+  afterNextRender,
+  AfterRenderRef,
   inject,
   signal,
   computed,
@@ -71,7 +77,13 @@ import { withImageCacheBust } from '../../../core/utils/image-url';
   templateUrl: './group-detail.component.html',
   styleUrls: ['./group-detail.component.scss'],
 })
-export class GroupDetailComponent {
+export class GroupDetailComponent implements OnDestroy {
+  private readonly DESCRIPTION_COLLAPSED_HEIGHT = 60;
+  private injector = inject(Injector);
+  private rafId?: number;
+  private pendingRenderRef?: AfterRenderRef;
+  @ViewChild('groupDescription') groupDescriptionEl?: ElementRef<HTMLElement>;
+
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private translate = inject(TranslateService);
@@ -107,6 +119,7 @@ export class GroupDetailComponent {
     { id: 'members', label: 'VIEWS.GROUP.TAB_MEMBERS' },
   ]);
   moreInfo = signal(false);
+  descriptionMaxHeight = signal<string | null>(null);
   moreFilters = signal(false);
   removeTopics = signal(false);
   groupActionsOpen = signal(false);
@@ -492,6 +505,79 @@ export class GroupDetailComponent {
       this.fetchTopics(0);
       this.fetchMembers(0);
     });
+  }
+
+  ngOnDestroy() {
+    this.cancelPendingDescriptionAnimation();
+  }
+
+  private cancelPendingDescriptionAnimation() {
+    if (this.rafId !== undefined) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = undefined;
+    }
+    this.pendingRenderRef?.destroy();
+    this.pendingRenderRef = undefined;
+  }
+
+  toggleMoreInfo(open?: boolean) {
+    this.cancelPendingDescriptionAnimation();
+    const nextOpen = open ?? !this.moreInfo();
+    const el = this.groupDescriptionEl?.nativeElement;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!el || prefersReducedMotion) {
+      this.descriptionMaxHeight.set(null);
+      this.moreInfo.set(nextOpen);
+      return;
+    }
+
+    if (nextOpen) {
+      const startHeight = el.getBoundingClientRect().height || el.offsetHeight || this.DESCRIPTION_COLLAPSED_HEIGHT;
+      this.descriptionMaxHeight.set(`${startHeight}px`);
+      this.moreInfo.set(true);
+      this.pendingRenderRef = afterNextRender(() => {
+        this.pendingRenderRef = undefined;
+        const target = this.groupDescriptionEl?.nativeElement;
+        if (!target || !this.moreInfo()) return;
+        void target.offsetHeight;
+        this.rafId = requestAnimationFrame(() => {
+          this.rafId = undefined;
+          if (!this.moreInfo()) return;
+          const fullHeight = target.scrollHeight;
+          this.descriptionMaxHeight.set(fullHeight > startHeight ? `${fullHeight}px` : null);
+        });
+      }, { injector: this.injector });
+    } else {
+      const startHeight = el.getBoundingClientRect().height || el.scrollHeight || this.DESCRIPTION_COLLAPSED_HEIGHT;
+      el.style.maxHeight = `${startHeight}px`;
+      void el.offsetHeight;
+      this.descriptionMaxHeight.set(`${startHeight}px`);
+      this.moreInfo.set(false);
+      this.pendingRenderRef = afterNextRender(() => {
+        this.pendingRenderRef = undefined;
+        const target = this.groupDescriptionEl?.nativeElement;
+        if (!target || this.moreInfo()) return;
+        void target.offsetHeight;
+        this.rafId = requestAnimationFrame(() => {
+          this.rafId = undefined;
+          if (this.moreInfo()) return;
+          this.descriptionMaxHeight.set(null);
+        });
+      }, { injector: this.injector });
+    }
+  }
+
+  onDescriptionTransitionEnd(event: TransitionEvent) {
+    if (event.target !== this.groupDescriptionEl?.nativeElement || event.propertyName !== 'max-height') {
+      return;
+    }
+    if (this.moreInfo()) {
+      this.descriptionMaxHeight.set(null);
+    }
   }
 
   leaveGroup() {

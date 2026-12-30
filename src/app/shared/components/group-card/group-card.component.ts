@@ -106,6 +106,8 @@ import { ButtonComponent } from '../button/button.component';
       display: flex;
       flex-direction: column;
       width: 280px;
+      flex-shrink: 0;
+      box-sizing: border-box;
       background-color: var(--color-surfaces);
       border-radius: 16px;
       padding: 16px;
@@ -252,6 +254,8 @@ import { ButtonComponent } from '../button/button.component';
         padding: 16px 0 0 0;
 
         a {
+          min-width: 0;
+          max-width: 100%;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;

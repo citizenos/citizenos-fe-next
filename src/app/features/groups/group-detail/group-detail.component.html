@@ -86,9 +86,9 @@
               </div>
               <h1 class="medium_heading" [innerHTML]="group.name"></h1>
             </div>
-            <div id="group_description" [class.open]="moreInfo()" [innerHTML]="group.description"></div>
+            <div id="group_description" #groupDescription [class.open]="moreInfo()" [style.max-height]="descriptionMaxHeight()" (transitionend)="onDescriptionTransitionEnd($event)" [innerHTML]="group.description"></div>
             @if (!moreInfo()) {
-              <button type="button" id="view_more" class="tablet_hidden" (click)="moreInfo.set(true)">
+              <button type="button" id="view_more" class="view_more_link tablet_hidden" (click)="toggleMoreInfo(true)" [attr.aria-expanded]="moreInfo()">
                 <div class="bold">{{ 'VIEWS.GROUP.LNK_MORE_INFO' | translate }}</div>
                 <cos-icon name="chevron-down" [size]="24" color="#1168A8"></cos-icon>
               </button>
@@ -99,12 +99,12 @@
             <cos-activities-button [groupId]="group.id"></cos-activities-button>
             <div id="info_items_wrap">
               <div class="info_item">
-                <cos-icon name="user" size="24"></cos-icon>
-                <div class="info_value b1"><span class="bold">{{ group.members.users.count }}</span> <span class="mobile_show">{{ 'VIEWS.GROUP.TAB_MEMBERS' | translate }}</span></div>
+                <cos-icon name="users-filled" [size]="16"></cos-icon>
+                <div class="info_number">{{ group.members.users.count }}</div>
               </div>
               <div class="info_item">
-                <cos-icon name="topic" size="24"></cos-icon>
-                <div class="info_value b1"><span class="bold">{{ group.members.topics?.count?.total || 0 }}</span> <span class="mobile_show">{{ 'VIEWS.GROUP.TAB_TOPICS' | translate }}</span></div>
+                <cos-icon name="topic" [size]="16"></cos-icon>
+                <div class="info_number">{{ group.members.topics?.count?.total || 0 }}</div>
               </div>
               <div class="info_item">
                 <cos-icon name="status-in-progress" [size]="16" color="#1168A8"></cos-icon>
@@ -115,7 +115,7 @@
                 <div class="info_number">{{ group.members.topics?.count?.ideation || 0 }}</div>
               </div>
               <div class="info_item">
-                <cos-icon name="status-voting" size="24"></cos-icon>
+                <cos-icon name="status-voting" [size]="16" color="#5AB467"></cos-icon>
                 <div class="info_number">{{ group.members.topics?.count?.voting || 0 }}</div>
               </div>
               <div class="info_item">
@@ -128,13 +128,13 @@
 
         @if (!moreInfo()) {
           <div class="mobile_hidden" id="more_info_btn_wrap">
-            <button type="button" id="view_more" class="tablet_show" (click)="moreInfo.set(true)">
+            <button type="button" id="view_more_tablet" class="view_more_link tablet_show" (click)="toggleMoreInfo(true)" [attr.aria-expanded]="moreInfo()">
               <div class="bold">{{ 'VIEWS.GROUP.LNK_MORE_INFO' | translate }}</div>
               <cos-icon name="chevron-down" [size]="24" color="#1168A8"></cos-icon>
             </button>
           </div>
           <div class="button_wrap mobile_show">
-            <button type="button" class="btn_medium_secondary" id="view_more_btn" (click)="moreInfo.set(true)">
+            <button type="button" class="btn_medium_secondary" id="view_more_btn" (click)="toggleMoreInfo(true)" [attr.aria-expanded]="moreInfo()">
               <cos-icon name="chevron-down" [size]="24" color="#1168A8"></cos-icon>
               <span>{{ 'VIEWS.GROUP.LNK_MORE_INFO' | translate }}</span>
             </button>
@@ -142,7 +142,7 @@
         }
 
       <!-- EXTRA INFO (expanded) -->
-        <div class="extra-info-collapse" [class.open]="moreInfo()">
+        <div class="extra-info-collapse" [class.open]="moreInfo()" [attr.aria-hidden]="!moreInfo()">
           <div id="group_extra_info_container">
             <div id="group_extra_info">
               <div id="extra_info_left">
@@ -196,23 +196,19 @@
                 </div>
               </div>
             </div>
+            <div class="line_separator"></div>
+            <button type="button" id="close_info" class="view_more_link tablet_hidden" (click)="toggleMoreInfo(false)" [attr.aria-expanded]="moreInfo()">
+              <div class="bold">{{ 'VIEWS.GROUP.LNK_CLOSE_INFO' | translate }}</div>
+              <cos-icon name="chevron-up" [size]="24" color="#1168A8"></cos-icon>
+            </button>
+            <div class="button_wrap tablet_show">
+              <button type="button" class="btn_medium_secondary" id="close_info_btn" (click)="toggleMoreInfo(false)" [attr.aria-expanded]="moreInfo()">
+                <cos-icon name="chevron-up" [size]="24" color="#1168A8"></cos-icon>
+                <span>{{ 'VIEWS.GROUP.LNK_CLOSE_INFO' | translate }}</span>
+              </button>
+            </div>
           </div>
         </div>
-
-
-      @if (moreInfo()) {
-        <div class="line_separator"></div>
-        <button type="button" id="close_info" class="tablet_hidden" (click)="moreInfo.set(false)">
-          <div class="bold">{{ 'VIEWS.GROUP.LNK_CLOSE_INFO' | translate }}</div>
-          <cos-icon name="chevron-up" [size]="24" color="#1168A8"></cos-icon>
-        </button>
-        <div class="button_wrap tablet_show">
-          <button type="button" class="btn_medium_secondary" id="view_more_btn" (click)="moreInfo.set(false)">
-            <cos-icon name="chevron-up" [size]="24" color="#1168A8"></cos-icon>
-            <span>{{ 'VIEWS.GROUP.LNK_CLOSE_INFO' | translate }}</span>
-          </button>
-        </div>
-      }
       </div>
 
     </div>
